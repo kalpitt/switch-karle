@@ -202,4 +202,7 @@ export const HINDI_PENDING: string[] = [
   'resignation-letter.verdictNext',
   'source.last-working-day',
   'sourceNote.last-working-day',
+  'receipt.summary',
+  'receipt.summaryOne',
+  'receipt.showAll',
 ]

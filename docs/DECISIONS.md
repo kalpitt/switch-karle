@@ -203,6 +203,14 @@ chose this over keeping the whole list visible. The other tools keep the full
 receipt: theirs are short. `PRODUCT.md` rule 3 still holds, since the section
 and the date checked are one tap from the number.
 
+**Amended 2026-11-28 (wording only).** After the round 3 persona review, where
+three reviewers asked "a list of what?" and one read the line's dates as
+contradicting the footer's, the line reads "Sources: N documents behind this
+answer, checked <first> – <last>" and the toggle "Show the sources behind this
+answer". Same count, same dates, same list behind the tap; the footer's
+site-wide "Sources checked" range is unchanged. Findings are in the project
+files, not this repo.
+
 ## 2026-11-13 — No "70–90% of target" for variable pay
 
 **Decided by Kalpit (project thread, 2026-11-13).** The offer-comparison
