@@ -272,7 +272,10 @@ function Body() {
       : result.netPayable < 0
         ? t('fnf-checker.verdict.owe', { amount: formatINR(-result.netPayable) })
         : t('fnf-checker.verdict.pay', { amount: formatINR(result.netPayable) })
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  // Typing after arriving from the laid-off page keeps the estimate on the next
+  // visit too, which may not come from that page (the reload's referrer would hide this).
+  const set = (patch: Partial<Draft>) =>
+    setDraft((d) => ({ ...d, ...(d.mode == null && arrivalMode === 'estimate' ? { mode: arrivalMode } : {}), ...patch }))
   const fromPlan = stillFromPlan(draft, seeded, PLAN_MAP)
   /** Both dates are the plan's, so only figures can still be samples. */
   const planDated = fromPlan.joinDate !== undefined && fromPlan.lastWorkingDay !== undefined

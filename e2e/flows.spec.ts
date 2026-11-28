@@ -510,6 +510,10 @@ test('F&F from the laid-off page: estimate mode, Neha’s total with salary and 
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'I don’t have it yet' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[data-result-hero]')).toContainText('₹1,95,249')
+  // A later visit that does not come from the laid-off page keeps the estimate she typed into.
+  await open(page, '/fnf-checker/')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'I don’t have it yet' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('F&F opened directly stays the sheet checker, and a tapped choice is kept', async ({ page }) => {

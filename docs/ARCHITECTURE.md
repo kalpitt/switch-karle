@@ -380,7 +380,7 @@ lives on the current-job record, never the plan.
 |---|---|---|
 | `src/data/currentJob.ts` | `switchkarle.current-job.v1` | facts about the employer: pay, `noticePeriodDays`, `joinDate`, `workWeekDays`, `coveredByAct` |
 | `src/data/plan.ts` | `switchkarle.plan.v1` | what the plan invented: `reason`, `hikeCreditMonth` + `hikeCreditYear`, `resignDate`, `lookingSince`, `ticks`, `companies`, `hasBond`, `calendarAddedOn` |
-| `src/tools/fnf-checker/index.tsx` | `switchkarle.fnf.v1` | the F&F checker's draft: dates, basic, gross, unpaid leave, notice recovery, the gratuity toggle, the two mail names, and since 2026-11-28 `mode` (`checker` or `estimate`, written only when the person taps a choice) and `leaveDays` (estimate mode) |
+| `src/tools/fnf-checker/index.tsx` | `switchkarle.fnf.v1` | the F&F checker's draft: dates, basic, gross, unpaid leave, notice recovery, the gratuity toggle, the two mail names, and since 2026-11-28 `mode` (`checker` or `estimate`, written when the person taps a choice, or as `estimate` on their first edit after arriving from the laid-off page) and `leaveDays` (estimate mode) |
 
 **The F&F checker has two modes (2026-11-28).** "I have HR's settlement
 sheet" is the checker as it always was: `auditFnF`, claimed against
