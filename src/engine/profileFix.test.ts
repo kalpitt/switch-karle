@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanResume, guardFacts, numbersIn, parseProfileFix, resumeProblem, type ProfileFix } from './profileFix'
+import { cleanJobPost, cleanResume, guardFacts, numbersIn, parseProfileFix, resumeProblem, type ProfileFix } from './profileFix'
 
 const RESUME = `Rahul Kumar Sharma
 Email: rahul.sharma@example.com | +91 98765 43210 | linkedin.com/in/rahulks
@@ -206,5 +206,38 @@ describe('guardFacts: only facts already in the resume', () => {
     const r = guardFacts(cleaned, f)
     expect(r.fix.bullets[0]!.hint).toBe('')
     expect(r.dropped).toContain('hint')
+  })
+})
+
+describe('cleanResume: the name again, and personal details', () => {
+  const RESUME = `Ravi Kumar Sharma
+Technology Analyst, an IT services company (2020 - 2025)
+- Built 12 Power BI dashboards used by the risk team.
+
+Personal Details
+Father's Name: Suresh Sharma
+Marital Status: Married
+Gender: Male
+Nationality: Indian
+Name: Ravi Kumar Sharma
+
+DECLARATION
+I, Ravi Kumar Sharma, hereby declare that the above information is true.
+Place: Pune
+(RAVI KUMAR SHARMA)`
+
+  it('removes every later copy of the name and the personal-details lines', () => {
+    const { text, removed } = cleanResume(RESUME)
+    expect(text).not.toMatch(/ravi|suresh|married|male|indian|pune|hereby/i)
+    expect(text).toContain('Built 12 Power BI dashboards used by the risk team.')
+    expect(removed.map((r) => r.kind)).toEqual(['name', 'personal'])
+  })
+})
+
+describe('cleanJobPost', () => {
+  it('keeps the title and takes out a recruiter email', () => {
+    const text = cleanJobPost('Talent Acquisition Specialist\nWe need 3+ years hiring. Mail hr@example.com')
+    expect(text).toContain('Talent Acquisition Specialist')
+    expect(text).not.toContain('hr@example.com')
   })
 })

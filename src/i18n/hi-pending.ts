@@ -126,6 +126,7 @@ export const HINDI_PENDING: string[] = [
   'fix-my-profile.removed.dob',
   'fix-my-profile.removed.pan',
   'fix-my-profile.removed.aadhaar',
+  'fix-my-profile.removed.personal',
   'fix-my-profile.tooShort',
   'fix-my-profile.tooLong',
   'fix-my-profile.role',

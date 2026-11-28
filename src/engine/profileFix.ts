@@ -20,7 +20,7 @@ export const RESUME_MAX_CHARS = 12_000
 export const ROLE_MAX_CHARS = 80
 export const JOB_POST_MAX_CHARS = 6_000
 
-export type RemovedKind = 'email' | 'phone' | 'link' | 'pan' | 'aadhaar' | 'dob' | 'address' | 'name'
+export type RemovedKind = 'email' | 'phone' | 'link' | 'pan' | 'aadhaar' | 'dob' | 'address' | 'name' | 'personal'
 
 export interface Removed {
   kind: RemovedKind
@@ -37,6 +37,16 @@ const LINE_RULES: { kind: RemovedKind; re: RegExp }[] = [
   // the rewrite needs. Removed line and all.
   { kind: 'dob', re: /^[^\S\n]*(?:d\.?\s?o\.?\s?b\.?|date of birth|born on)\b.*$/gim },
   { kind: 'address', re: /^[^\S\n]*(?:permanent |current |residential |home )?address\s*[:\-–].*$/gim },
+  // A "Name:" line anywhere, not only at the top.
+  { kind: 'name', re: /^[^\S\n]*(?:full |candidate'?s? )?name\s*[:\-–].*$/gim },
+  // The personal-details block many Indian resumes carry: family, marital status,
+  // gender, nationality, religion, caste. None of it helps a rewrite.
+  {
+    kind: 'personal',
+    re: /^[^\S\n]*(?:father'?s?|mother'?s?|husband'?s?|wife'?s?|spouse'?s?|guardian'?s?)(?:\s+name)?\s*[:\-–].*$|^[^\S\n]*(?:marital status|gender|sex|nationality|religion|caste|category)\s*[:\-–].*$/gim,
+  },
+  // A declaration names and signs the person; the rewrite never needs it.
+  { kind: 'personal', re: /^[^\S\n]*(?:declaration\b.*|i,?\s.*hereby declare.*|place\s*[:\-–].*|date\s*[:\-–]\s*$)$/gim },
 ]
 
 const INLINE_RULES: { kind: RemovedKind; re: RegExp }[] = [
@@ -83,9 +93,15 @@ export function cleanResume(raw: string): CleanResult {
   const lines = text.split('\n')
   const nameAt = nameLineIndex(lines)
   if (nameAt !== -1) {
+    const name = lines[nameAt]!.trim()
     lines.splice(nameAt, 1)
     bump('name', 1)
     text = lines.join('\n')
+    // The same name again later: a signature "(Ravi Kumar Sharma)" or "I, Ravi Kumar
+    // Sharma, hereby declare". Any spacing, any case.
+    const escaped = name.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+    const again = new RegExp(`(?<![\\p{L}])${escaped}(?![\\p{L}])`, 'giu')
+    text = text.replace(again, ' ')
   }
 
   for (const rule of LINE_RULES) {
@@ -111,9 +127,20 @@ export function cleanResume(raw: string): CleanResult {
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 
-  const order: RemovedKind[] = ['name', 'phone', 'email', 'link', 'address', 'dob', 'pan', 'aadhaar']
+  const order: RemovedKind[] = ['name', 'phone', 'email', 'link', 'address', 'dob', 'personal', 'pan', 'aadhaar']
   const removed = order.filter((k) => counts.has(k)).map((kind) => ({ kind, count: counts.get(kind)! }))
   return { text, removed }
+}
+
+/**
+ * A job post is not the visitor's data, so only the inline rules run on it: an
+ * email, phone or link a recruiter left in. The name and line rules would delete
+ * its title ("Talent Acquisition Specialist" reads like a name).
+ */
+export function cleanJobPost(raw: string): string {
+  let text = raw.replace(/\r\n?/g, '\n')
+  for (const rule of INLINE_RULES) text = text.replace(rule.re, ' ')
+  return text.replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
 }
 
 export type ResumeProblem = 'empty' | 'tooShort' | 'tooLong'

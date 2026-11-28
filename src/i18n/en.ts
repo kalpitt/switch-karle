@@ -1626,6 +1626,7 @@ export const en: Record<string, string> = {
   'fix-my-profile.removed.dob': 'your date of birth',
   'fix-my-profile.removed.pan': 'your PAN',
   'fix-my-profile.removed.aadhaar': 'your Aadhaar number',
+  'fix-my-profile.removed.personal': 'family and other personal details',
   'fix-my-profile.tooShort': 'This looks incomplete. Paste your full resume.',
   'fix-my-profile.tooLong': 'Too long for one resume. Paste only your resume text.',
   'fix-my-profile.role': 'Role you want next (optional)',

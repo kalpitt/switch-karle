@@ -12,6 +12,7 @@
  */
 import { extractJsonObject } from '../lib/extractJsonObject'
 import {
+  cleanJobPost,
   cleanResume,
   guardFacts,
   JOB_POST_MAX_CHARS,
@@ -161,7 +162,7 @@ export async function handleFix(request: Request, env: Env): Promise<Response> {
   const problem = resumeProblem(resume)
   if (problem === 'empty' || problem === 'tooShort') return fail('tooShort')
   if (problem === 'tooLong') return fail('tooLong')
-  const cleanJob = jobPost ? cleanResume(jobPost).text : ''
+  const cleanJob = jobPost ? cleanJobPost(jobPost) : ''
 
   const model = env.MODEL ?? DEFAULT_MODEL
   // Qwen3 thinks out loud unless told not to; the thinking costs tokens we pay for.
