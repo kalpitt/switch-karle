@@ -67,6 +67,13 @@ function Body() {
         ? 'epf-transfer.verdict.okWithdraw'
         : 'epf-transfer.verdict.transfer'
     : 'epf-transfer.verdict.transfer'
+  // One thing to do first, never a list (PRODUCT.md rule 9; round 3): an
+  // unmarked date of exit freezes the transfer, then a KYC mismatch blocks the
+  // claim, else the claim itself. A flag used here is not repeated below.
+  const firstFlag =
+    result?.flags.find((f) => f.id === 'doe-unmarked') ??
+    result?.flags.find((f) => f.id === 'name-mismatch' || f.id === 'dob-mismatch')
+  const doFirst = firstFlag ? t(`epf-transfer.flag.${firstFlag.id}`) : t('epf-transfer.step.form13')
 
   return (
     <div data-tool="epf-transfer" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
@@ -77,13 +84,17 @@ function Body() {
           label={t('hero.epf-transfer')}
           value={String(result?.completedYears ?? 0)}
           verdict={t(verdictKey, { years: result?.completedYears ?? 0 })}
-          tone={result?.prematureWithdrawalTrap ? 'alarm' : result && result.flags.length > 0 ? 'amber' : 'leaf'}
+          tone={result?.prematureWithdrawalTrap ? 'alarm' : 'neutral'}
         >
           <Receipt ids={TOOL_SOURCES['epf-transfer']} />
         </ResultHero>
         {result && (
           <Card className="space-y-2">
-            {result.flags.map((f) => (
+            <div data-do-first className="rounded-xl bg-paper px-3 py-2.5">
+              <p className="text-[12px] font-semibold text-ink-soft">{t('epf-transfer.doFirst.label')}</p>
+              <p className="mt-0.5 text-[14px] font-semibold leading-relaxed text-ink">{doFirst}</p>
+            </div>
+            {result.flags.filter((f) => f.id !== firstFlag?.id).map((f) => (
               <p key={f.id} className={`text-[13px] leading-relaxed ${f.severity === 'red' ? 'text-alarm' : f.severity === 'amber' ? 'text-amberflag' : 'text-ink-soft'}`}>
                 {t(`epf-transfer.flag.${f.id}`)}
               </p>
@@ -94,6 +105,7 @@ function Body() {
                 <li key={id}>{t(`epf-transfer.step.${id}`)}</li>
               ))}
             </ol>
+            <p className="text-[14px] leading-relaxed text-ink-soft">{t('epf-transfer.uan.line')}</p>
             <p className="text-[13px]">
               <a href={EPFO_MEMBER_PORTAL} className="font-semibold underline" target="_blank" rel="noreferrer">
                 {t('epf-transfer.portal')}

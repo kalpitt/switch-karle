@@ -836,7 +836,7 @@ export const hiSuite: Record<string, string> = {
   'notice-tracker.formTitle': 'आपकी notice dates',
   'notice-tracker.resign': 'Resign करने की date',
   'notice-tracker.notice': 'Notice period',
-  'notice-tracker.verdict.left': 'Last working day ({lwd}) तक {days} दिन।',
+  'notice-tracker.verdict.left': 'Last working day: {lwd}।',
   'notice-tracker.verdict.served': 'Notice serve हो गया है। Last working day {lwd} था।',
   'notice-tracker.item.handover': 'Team के साथ Handover doc',
   'notice-tracker.item.fnf-docs': 'Payroll को F&F inputs (bank, address, claims)',

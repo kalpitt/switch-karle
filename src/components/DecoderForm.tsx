@@ -53,6 +53,7 @@ export function DecoderForm({
         <NumberField
           integer
           label={t('decoder.field.notice.label')}
+          hint={t('decoder.field.notice.hint')}
           suffix={t('unit.days')}
           value={value.noticePeriodDays}
           onChange={(v) => set({ noticePeriodDays: v })}
@@ -220,6 +221,7 @@ export function DecoderForm({
         <span className="tnum text-xs font-medium text-ink-soft">
           {t('decoder.field.hra.value', { percent: value.hraPercentOfBasic })}
         </span>
+        <span className="mt-1 block text-xs leading-snug text-ink-faint">{t('decoder.field.hra.hint')}</span>
       </label>
     </Card>
   )
