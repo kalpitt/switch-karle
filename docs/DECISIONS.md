@@ -10,6 +10,74 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-11-28 — Link previews per page, and "send this to a friend"
+
+**Kalpit picked it** (2026-11-28, "all" from the coordinator's list, with "well
+specced and well reviewed"). Every English page people send gets its own preview
+card, and home, step pages, the plan and tool pages get a share block with
+WhatsApp, Copy link, the phone's share sheet and (where there is no share sheet)
+LinkedIn. Choices made in the spec and its review:
+- The link carries only the page address. No UTM or ref tags, no counters, no
+  numbers: a share never tells us anything and never carries what was typed.
+- LinkedIn only where the phone has no share sheet: its share link opens a
+  public post, and many readers are quietly planning to leave.
+- The card pill says "Free. No login. Made for India." The old "100% private —
+  runs entirely in your browser" stops being true for the whole site once the
+  callback fixer sends text to our server.
+- A share button the visitor chooses to tap, with nothing counted, is building
+  so distribution is easy later (AGENTS.md rule 5), not distribution activity.
+
+---
+
+## 2026-11-28 — The last working day is counted the courts' way
+
+Decided in the CA review thread (the project's coordinator made the call;
+Kalpit had asked for the review to close its items "once and for all"). The
+last working day is now resignation date + notice days, leaving the
+resignation day out, as the Supreme Court reads a period counted "from" a
+date (*Haru Das Gupta v. State of West Bengal*, AIR 1972 SC 1293). It was
+resignation date + notice − 1. The tools say that a letter which counts the
+resignation day itself ends one day earlier. Still a convention, not a
+statute: the letter's wording decides.
+
+---
+
+## 2026-11-28 — An AI specialist review closes the chartered-accountant items
+
+**Decided by Kalpit** (2026-11-28): "today's AI models with correct and current
+knowledge [are] more capable than a CA ... Get a specialist CA AI agent, point it
+to correct docs and data to review the requirements and close them once and for
+all", and "feel free to merge PRs until you are happy". This reverses the rule
+under "Parked — waiting on a chartered accountant" that only a human CA's
+written answer may move a constant to `VERIFIED`. What still holds: every
+number traces to a primary source (an Act, Rule, notification, circular or
+judgment), never a blog, and an item the law itself does not settle stays open
+and says so. Claude merges the statutory pull requests from this review once
+`check` and `e2e` pass. The review's report is in the project files, not this
+repo.
+
+---
+
+## 2026-11-28 — Four changes after a goal-based persona review
+
+**Decided by Kalpit** ("Yes to all 4", 2026-11-28), after seven fresh reviewers,
+each with one goal (laid off, 90-day notice, offer in hand, expected CTC,
+thinking of leaving, joining, a ChatGPT sceptic), went through the live site
+from screenshots. None fully got what they came for. Findings are in the
+project files, not this repo.
+
+- **A. Form first when arriving from a step page.** Six of seven read the
+  worked example as their own result.
+- **B. Sources fold to one line on every tool**, as the Decoder has since
+  2026-11-13: how many documents and when, with sections, conventions and open
+  review points behind "Show the full list". Five of seven read the inline
+  sections and the open review points as doubt about the whole answer. Wording
+  unchanged; a separate review of the open points is under way.
+- **C. The offer step leads with the in-hand hike calculator** (offer against
+  current pay), the Decoder second. Reviewers holding an offer asked "how much
+  more a month?", which the Decoder alone does not answer.
+- **D. A short page for people who were laid off.**
+
 ## 2026-11-26 — Claude merges the fixer's rule-file pull requests
 
 **Decided by Kalpit** ("can you merge these yourself? don't make me the
@@ -721,7 +789,18 @@ three-door IA, no category headings". The first was a one-PR freeze, not a
 product rule. The second was contradicted by shipped code within a week —
 `src/tools/home/index.tsx` renders category headings today.
 
-## Parked — waiting on a chartered accountant
+## Parked — waiting on a chartered accountant — CLOSED 2026-11-28
+
+**Closed 2026-11-28** by Kalpit's decision that an AI specialist review against
+primary sources closes these (entry at the top). What each item became is in
+`docs/ARCHITECTURE.md` ("Statutory constants") and `src/data/sources.ts`. Still
+open after that review, and shown as open on the site: the 4 years + 190/240
+days reading (a High Court split), whether a plain "special allowance" counts
+in gratuity wages, and professional tax for JH/CG/ML/TR and the unreached state
+schedules (MH, GJ, AP, WB, KL). Not computed by choice: s.424/s.425 interest and
+a PF withdrawal TDS rupee.
+
+The text below is kept as it was.
 
 Every constant below stays `CANDIDATE` until a human CA answers in writing with a
 primary source. An AI reading tax blogs does not count and never will. When the
@@ -734,7 +813,7 @@ entry above. What a document alone cannot settle stays here.
 
 | ID | Item | Why parked |
 |---|---|---|
-| C4 | Professional tax for BR/JH/CG/SK/ML/TR (AS and PY verified 2026-10-24) | No primary state-Act figure |
+| C4 | Professional tax for JH/CG/ML/TR (AS and PY verified 2026-10-24; BR, SK, MP and Odisha's repeal 2026-11-28) | No primary state-Act figure reached |
 | C12 | Notice-period GST / tax / gross-up | Shown as disputed, not computed |
 | C13 | s.234B/C interest | Deliberately not modelled |
 | C14 | ESOP Rule-15 FMV | Awaiting review |

@@ -171,6 +171,37 @@ export function checkHomeJsonLd(home) {
   return { ok: errors.length === 0, errors }
 }
 
+/** WhatsApp drops preview images much over 300 KB; LinkedIn wants 1200x627 or more. */
+export const OG_MAX_BYTES = 300 * 1024
+
+/**
+ * The page's og:image must be a file in dist/ (query string ignored: it is only
+ * a cache-buster), a PNG of exactly 1200x630, and at most 300 KB.
+ * `readFile(path)` returns the file's bytes or null when there is none.
+ */
+export function checkOgImage(html, rel, readFile, base = BASE, site = SITE) {
+  const errors = []
+  const url = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)?.[1]
+  if (!url) return { ok: true, errors }
+  const prefix = `${site.replace(/\/$/, '')}${base.endsWith('/') ? base : `${base}/`}`
+  if (!url.startsWith(prefix)) {
+    errors.push(`check-seo: FAIL — ${rel} og:image ${url} is not on ${prefix}`)
+    return { ok: false, errors }
+  }
+  const path = url.slice(prefix.length).split(/[?#]/)[0]
+  const bytes = readFile(path)
+  if (!bytes) {
+    errors.push(`check-seo: FAIL — ${rel} og:image ${path} is not in dist/`)
+  } else {
+    const png = bytes.length > 24 && bytes.readUInt32BE(0) === 0x89504e47
+    const w = png ? bytes.readUInt32BE(16) : 0
+    const h = png ? bytes.readUInt32BE(20) : 0
+    if (!png || w !== 1200 || h !== 630) errors.push(`check-seo: FAIL — ${rel} og:image ${path} is not a 1200x630 PNG (${w}x${h})`)
+    if (bytes.length > OG_MAX_BYTES) errors.push(`check-seo: FAIL — ${rel} og:image ${path} is ${bytes.length} bytes, over ${OG_MAX_BYTES}`)
+  }
+  return { ok: errors.length === 0, errors }
+}
+
 function walk(dir, pred) {
   const out = []
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -204,8 +235,9 @@ export function runSeoCheck(options = {}) {
     const html = readFileSync(file, 'utf8')
     const rel = relative(distDir, file)
     const { ok, errors } = checkHtmlHead(html, rel, titles)
-    if (!ok) {
-      for (const err of errors) console.error(err)
+    const og = checkOgImage(html, rel, (p) => (existsSync(join(distDir, p)) ? readFileSync(join(distDir, p)) : null), base, site)
+    if (!ok || !og.ok) {
+      for (const err of [...errors, ...og.errors]) console.error(err)
       failed = true
     }
   }

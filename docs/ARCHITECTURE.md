@@ -44,7 +44,7 @@ src/
   pages/[tool].astro + pages/hi/[tool].astro  EN and Hindi twins
   pages/tools.astro + pages/hi/tools.astro    the all-tools list
   pages/resign-date.astro (+ hi/)             the plan's own page (PLAN_PAGE)
-  pages/start/[door].astro (+ hi/)            the five step pages (data/doors.ts)
+  pages/start/[door].astro (+ hi/)            the five step pages + /start/laid-off/ (data/doors.ts)
 ```
 
 **Step pages and the plan's page (the front-door rebuild, 2026-11-16).**
@@ -52,7 +52,13 @@ src/
 as the page's only dark button, up to four more as rows (`components/ToolRow.tsx`,
 shared with `/tools/`), and a link to that door's section of `/tools/`. A step
 page passes `current='start/<id>'` to `IslandRoot`, never the bare id, so the
-language switch and `slugFromPath` see the two-part path. `/resign-date/`
+language switch and `slugFromPath` see the two-part path. `/start/laid-off/`
+(`LAID_OFF`, decision D 2026-11-28) is a sixth page from the same component: not
+a home card, no stage, no `/tools/` section; the home page's and the notice
+step's "Laid off or asked to leave?" lines link to it. Arriving on any page from
+a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
+(same-origin referrer only), and `index.css` puts the tool's form before its
+worked example on a phone (decision A). `/resign-date/`
 (`tools/plan/page.tsx`) renders `Plan` with `current=PLAN_PAGE`; since
 2026-11-19 it is the plan's only page, and every link back to the plan (the
 last "Next" link, search, the step page, the calendar file's event link via
@@ -66,7 +72,10 @@ wired to `VerdictBanner` + `Disclaimer` + `NextStep` → registry row with its
 `journey` stage → a `NEXT_STEP` entry in `data/journey.ts` → `en.ts` keys**. The
 catch-all picks up the slug. `node scripts/new-tool.mjs <slug>` scaffolds that
 loop (and patches `ToolIslands.astro` with one static import — Astro cannot hydrate a
-variable component).
+variable component). A new tool also gets a link-preview card: run
+`UPDATE_OG=1 npx vitest run src/data/ogCards.test.ts && node scripts/make-og-images.mjs`
+(see "Head contract"); the same command after changing a tool's title or short
+description.
 
 **Journey stages and the "Next" link.** Each tool's stage is `ToolDef.journey`
 (one of the seven in `PRODUCT.md`, mapping approved 2026-10-31). `NEXT_STEP` in
@@ -128,15 +137,31 @@ the plan before stage 6 (the person just backed out of an offer).
 
 Every prerendered HTML route has a unique `<title>`, meta description, canonical,
 OG title/description/url/image, `og:site_name`, `og:locale` and `og:image:alt`
-(1200×630: `public/og/default.png` on English pages, `public/og/default-hi.png`
-on Hindi ones, each about 16 KB, rendered by `scripts/make-og-images.mjs` from
-`app.tagline`), `twitter:card=summary_large_image`, and `hreflang` en + hi +
-x-default. Hindi
+and `og:image:type` (1200×630 PNG), `twitter:card=summary_large_image`, and
+`hreflang` en + hi + x-default.
+
+**Preview cards (2026-11-28).** Every English page people send has its own
+card: home, `/tools/`, `/resign-date/`, the six `/start/<id>/` pages and every
+tool page, at `public/og/p/<name>.png` (`start/offer` → `start-offer`, home →
+`home`), each about 20 KB. The list and its text are one function,
+`ogCards()` in `src/data/ogCards.ts`: title from the page's own name
+(`titleKey`, `door.<id>.name`, `home.headline`, ...), one line from the tool's
+`descKey` or an `og.*` key, and the `og.pill` footer. Other English pages (about,
+privacy, terms, sources, the 404) use `public/og/default.png`; Hindi pages keep
+`public/og/default-hi.png` until the Hindi pass redraws it. The image URL ends
+in `?v=<hash of the card text>` so WhatsApp, LinkedIn and Facebook caches pick
+up a redrawn card; `og:image:alt` is the card's title and line.
+`ogCards.test.ts` fails when a card's text differs from `scripts/og-cards.json`
+(the text each PNG was drawn with) or a PNG is missing; the fix is
+`UPDATE_OG=1 npx vitest run src/data/ogCards.test.ts && node scripts/make-og-images.mjs`
+(by hand, needs Chromium; the build never does). The generator fails if text
+overflows. `check-seo` fails when a page's og:image is not a 1200×630 PNG in
+`dist/` under 300 KB. `og/**` stays out of the service worker precache. Hindi
 titles use `— स्विच कर ले` so they do not collide with English. Home adds JSON-LD
 `WebApplication`. `/hi/` twins live at `src/pages/hi/`.
 
 `sitemap.xml` and `robots.txt` are generated from the registry plus `/tools/`,
-`/resign-date/`, the five `/start/<id>/` pages and the info pages (EN + HI locs).
+`/resign-date/`, the six `/start/<id>/` pages (five steps and laid-off) and the info pages (EN + HI locs).
 Allow-all. Generated ≠ submitted. No sitemap-index. No analytics scripts —
 `check-seo.mjs` greps `dist/` for `googletagmanager|gtag|plausible|umami|fathom`.
 
@@ -193,6 +218,15 @@ their own AI tab; user exports JSON (the tracker's board export, or the
 footer's "Back up or restore", `src/lib/backup.ts`, which writes every
 `switchkarle.*` key to one file on the device and restores from it); user
 downloads a share image.
+
+**"Send this to a friend" (2026-11-28).** `ShareBlock` (rendered by `Shell`
+between `<main>` and the footer, English pages only) on home, step pages, the
+plan and tool pages: WhatsApp (`wa.me`), LinkedIn (`share-offsite`, only where
+the phone has no share sheet, because it opens a public post), Copy link, and
+the phone's share sheet. Links are built by `shareLinks()` in `src/lib/share.ts`
+from `SITE` + `BASE` + the path: no query string, no tracking tags, nothing typed
+or stored. The one hash kept is a What to say situation. Plain links only: no
+counter, no third-party script.
 
 Local-first is the **default**, not the boundary — that changed on 2026-08-30.
 User data may leave the device only to deliver a feature the user explicitly
@@ -413,7 +447,7 @@ tool's draft on a first visit only (a saved tool draft wins, exactly like a
 holds, which drives the "From your plan" line (`PlanDatesNote`). Readers:
 `resignation-letter` and `notice-tracker` (resign date), `gratuity` and
 `fnf-checker` (join date, last working day). The last working day rests on the
-day-one count in `lastWorkingDay()`, a convention, so those two tools add the
+count in `lastWorkingDay()` (resignation date + notice, the resignation day left out; the courts' default since 2026-11-28, was + notice − 1), a convention, so those two tools add the
 `last-working-day` source to their receipt whenever they show a plan-derived
 one. Gratuity drops the Example chip only when nothing on screen is a fixture:
 basic + DA and the work week from the record, both dates from the plan.
@@ -527,25 +561,30 @@ Ship with goldens. A constant's status lives beside its code:
 | SD + PT deduction §19 · 80C cap §123 · new regime §202 | `src/engine/tax.ts`, `src/engine/salary.ts` comments | VERIFIED 2026-08-23 (ITA 2025 PDF) |
 | FY 2026-27 slabs, rebate amounts, cess, surcharge | `src/engine/tax.ts` | Golden-tested; last verified 2026-07-20 |
 | Gratuity: eligibility §53(1) + §54 (190/240-WORKING-day rule, days actually worked under §54(B)(a) and its Explanation, not calendar days), payable years §53(2) Expl.3, 10-employee First Schedule | `src/engine/gratuity.ts`, `src/engine/dates.ts` (`workingDaysBetween`, `nthWorkingDayFrom`) | VERIFIED 2026-09-27 (Code on Social Security, 2020 PDF + S.O. 5319(E)). Was PGA 1972, repealed 21-Nov-2025. Public holidays/unearned leave not modelled: date shown is the earliest possible |
-| Gratuity ₹20L cap (Code §53(3), "as may be notified") | `src/engine/gratuity.ts` `GRATUITY_CAP` | Candidate; no notification under the Code found. 2026-10-24: Code §164(2)(a) carries old notifications over on its words, and MoLE's Labour Codes FAQ (30.12.2025, Q12) says "currently ₹ 20 lakhs"; S.O. 1420(E) not re-read. CA R1. Also for the CA: ITA 2025 §19 Table Sl. 5 still points at the repealed 1972 Act |
-| Gratuity base: basic + DA, a floor of the Code's "wages" (§2(88) 50% add-back) | `src/engine/gratuity.ts` | Floor by construction; the tool says so. Wages from CTC parked for CA |
+| Gratuity ₹20L cap (Code §53(3), "as may be notified") | `src/engine/gratuity.ts` `GRATUITY_CAP` | **VERIFIED 2026-11-28** (Code §164(2)(a) carries S.O. 1420(E) of 29-Mar-2018 over; MoLE FAQ 30.12.2025 Q12 "currently ₹ 20 lakhs"). Tax side: ITA 2025 §19 Table Sl. 5 still names the repealed 1972 Act; General Clauses Act §8(1) reads it as the Code's §53 |
+| Gratuity base: basic + DA, a floor of the Code's "wages" (§2(88) 50% add-back) | `src/engine/gratuity.ts` | **VERIFIED 2026-11-28 as a floor** (Code §2(88); MoLE FAQs 30.12.2025 and 16.03.2026). Add-back not computed: whether a plain "special allowance" counts is not settled |
 | Punjab State Development Tax ₹2,400 | `src/engine/professionalTax.ts` | VERIFIED 2026-08-23 (PSDT Act 2018); other listed states stay ₹0 + `PT_AMOUNT_UNVERIFIED` by design |
 | Karnataka professional tax ₹2,500/year | `src/engine/professionalTax.ts` | **VERIFIED 2026-09-28** (Karnataka Act No. 33 of 2025, in force 1 April 2025) |
 | EPF 12% / ₹25,000 wage ceiling | `src/engine/salary.ts` | **VERIFIED 2026-09-27** (S.O. 5109(E), 17 Sep 2026) |
 | Gratuity accrual 4.81% of basic | `src/engine/salary.ts` | Candidate |
 | Leave encashment exempt to ₹25,00,000, resignation and retirement alike (s.19(1) Sl.14 + s.536(2) + Notification 31/2023); D.P. Malhotra (Bom HC) on "retirement ... or otherwise" covering resignation | `src/engine/leaveEncash.ts` | **VERIFIED 2026-09-28** (ITA 2025 PDF + CBDT Notification No. 31/2023). Two limbs (30 days/year of service; 10 months' average salary) not computed — named in the verdict, can only lower the exempt amount |
 | HRA exemption three limbs (Rule 279, Income-tax Rules, 2026) | `src/engine/salary.ts` `hraExemptionAnnual` | **VERIFIED 2026-09-27** (Income-tax Rules, 2026, G.S.R. 198(E)) |
-| Joining-bonus tax delta (gross-repay convention) | `src/engine/clawback.ts` | Candidate; contractual. Bonus is salary under ITA 2025 §18(1)(b)(i); same-year TDS adjustment §392(5)(c); no later-year relief found — CA |
-| ESOP perquisite at exercise: (FMV on exercise − amount paid) × shares, s.17(1)(d) + s.17(4)(h) ITA 2025 | `src/engine/esop.ts` | **VERIFIED 2026-10-24** (ITA 2025 as enacted, Gazette 21-Aug-2025, ICAI copy; FA 2026 text not re-read). Start-up deferral s.392(3)/s.289(3) — 60 months, sale, or leaving the job — not modelled |
-| PF five-year rule (Sch. XI Pt A para 8, earlier transferred service counts under para 8(2)) · TDS 10% at ₹50,000+ (s.392(7)), 20% without PAN (s.397(2)(b)) | `src/engine/epf.ts` | **VERIFIED 2026-10-24** (ITA 2025 as enacted). **No TDS rupee computed.** Interest after exit: Candidate, CA. Tenure counts this employer only |
-| Tamil Nadu (Chennai) ₹2,500 · Odisha ₹2,500 · Telangana ₹2,400 · Assam ₹2,496 · Puducherry ₹2,500 professional tax | `src/engine/professionalTax.ts` | **VERIFIED 2026-10-24** (GCC press release 04.08.2026; odishatax.gov.in rate chart; tgct.gov.in First Schedule; Assam Taxation Dept. schedule w.e.f. 15-10-2014; Puducherry Act No. 4 of 2017 + G.O.Ms. 24/F3/2017). TN was ₹2,190, OD was ₹2,400, AS and PY were ₹0. TN is Chennai's rate; other TN local bodies set their own |
-| Relocation PT table | `src/engine/professionalTax.ts`, `src/engine/relocation.ts` | Incomplete by design (unverified states → ₹0: BR, JH, CG, SK, ML, TR, Other). MH, GJ, AP, WB, MP, KL figures not primary-verified; see the file header for what was and was not reached |
+| Joining-bonus tax delta (gross-repay convention) · repayment in a later year | `src/engine/clawback.ts` | Gross repay: convention. Later-year repayment: **VERIFIED 2026-11-28** (tribunal authority: ITAT Delhi 24-Feb-2026, ITAT Mumbai 28-Sep-2026 reduce the repayment year's salary; tax already paid is not refunded) |
+| ESOP perquisite at exercise: (FMV on exercise − amount paid) × shares, s.17(1)(d) + s.17(4)(h) ITA 2025 | `src/engine/esop.ts` | **VERIFIED 2026-11-28** (ITA 2025 as amended by the Finance Act 2026, ICAI April 2026 edition: unchanged; Rule 15(6)(d) merchant-banker FMV for unlisted shares). Start-up deferral s.392(3)/s.289(3) — 60 months, sale, or leaving the job — not modelled |
+| PF five-year rule (Sch. XI Pt A para 8, earlier transferred service counts under para 8(2)) · TDS 10% at ₹50,000+ (s.392(7)), 20% without PAN (s.397(2)(b)) · interest after exit taxable year by year (para 2(g)) | `src/engine/epf.ts` | **VERIFIED 2026-10-24**; interest after exit **VERIFIED 2026-11-28** (Sch. XI Pt A para 2(g); ITAT Bangalore 2017, ITAT Lucknow 2014). **No TDS rupee computed.** Tenure counts this employer only |
+| Tamil Nadu (Chennai) ₹2,500 · Telangana ₹2,400 · Assam ₹2,496 · Puducherry ₹2,500 professional tax | `src/engine/professionalTax.ts` | **VERIFIED 2026-10-24** (GCC press release 04.08.2026; odishatax.gov.in rate chart; tgct.gov.in First Schedule; Assam Taxation Dept. schedule w.e.f. 15-10-2014; Puducherry Act No. 4 of 2017 + G.O.Ms. 24/F3/2017). TN was ₹2,190, AS and PY were ₹0. TN is Chennai's rate; other TN local bodies set their own |
+| Odisha ₹0 (repealed from 1 Apr 2026) · Madhya Pradesh ₹2,500 · Bihar ₹2,500 (income above ₹10 lakh) · Sikkim ₹2,400 professional tax | `src/engine/professionalTax.ts` | **VERIFIED 2026-11-28** (Odisha Ordinance 02 of 2026, Gazette Extraordinary No. 1496, 21 Apr 2026; MP Act 20 of 2018 Schedule; Bihar Act 2011 Schedule entry 3; Sikkim Act 5 of 2006 Schedule 1(iv), as enacted). OD was ₹2,500 (₹2,400 before 2026-10-24); BR and SK were ₹0 |
+| Relocation PT table | `src/engine/professionalTax.ts`, `src/engine/relocation.ts` | Incomplete by design (unverified states → ₹0: JH, CG, ML, TR, Other). MH, GJ, AP, WB, KL figures not primary-verified; see the file header for what was and was not reached |
+| Form 16 combined: one standard deduction per person (s.19(1) Sl. 2, s.15(2)) · advance-tax interest s.404/s.424/s.425 (not computed) | `src/engine/form16.ts` | **VERIFIED 2026-11-28** (ITA 2025 as amended by the Finance Act 2026) |
+| Old Form 12B is Form No. 122 (Rule 204(1)) | `src/engine/taxDeclaration.ts`, form16-shock and tax-declaration copy | **VERIFIED 2026-11-28** (Income-tax Rules, 2026) |
+| Notice pay: no GST (Circular 178 para 7.5; Madras HC GE T&D 2019); leave against notice needs the employer's agreement (Delhi HC Adarsh Kalhia 2026) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-11-28** |
+| Gratuity at 4 years + 190/240 days | `src/engine/gratuity.ts` | **Unsettled in law**: Madras, Kerala and Calcutta High Courts yes; Karnataka no. Shown as `unsettled` |
 | Decoder in-hand (uses the engine) | `/decoder/` | Shipped; inherits row statuses above |
 
 What the user sees of this table comes from `src/data/sources.ts`: one entry per rule, copied from the
 markers above, rendered as the receipt under each statutory verdict (`Receipt` in `src/components/ui.tsx`),
-the footer chip (oldest and newest verified date) and `/sources/`. On the Decoder the receipt is `compact`: one line
-(how many documents, checked between which dates) with the same list behind a tap. Change a marker, then its entry;
+the footer chip (oldest and newest verified date) and `/sources/`. Every receipt is `compact` (the Decoder since 2026-11-13, every tool since 2026-11-28): one line
+(how many documents, checked between which dates) with the same list, open review points included, behind a tap. Change a marker, then its entry;
 `src/data/sources.test.ts` fails if a statutory tool has none. Stale engine should look stale.
 
 A `VERIFIED` marker records that a number matches a document. It does not

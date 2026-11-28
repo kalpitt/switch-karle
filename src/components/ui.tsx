@@ -103,6 +103,15 @@ function Field({
   )
 }
 
+/**
+ * While a tool still shows its worked example, the first tap on a box selects
+ * the sample figure so typing replaces it (persona review, 2026-11-28).
+ */
+function selectIfExample(el: HTMLInputElement) {
+  if (!el.closest('[data-tool]')?.querySelector('[data-example-bar]')) return
+  requestAnimationFrame(() => el.select())
+}
+
 export function NumberField(props: {
   label: string
   hint?: string
@@ -133,6 +142,7 @@ export function NumberField(props: {
           min={min}
           max={props.max}
           step={props.step ?? 1}
+          onFocus={(e) => selectIfExample(e.currentTarget)}
           onChange={(e) => {
             if (props.allowBlank && e.target.value === '') {
               props.onChange(NaN)
@@ -516,9 +526,10 @@ export function MoneyField(props: {
           className="tnum w-full bg-transparent py-2.5 text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-ink-faint"
           placeholder={props.placeholder}
           value={text}
-          onFocus={() => {
+          onFocus={(e) => {
             setFocused(true)
             if (props.value) setText(String(props.value))
+            selectIfExample(e.currentTarget)
           }}
           onBlur={() => {
             setFocused(false)
@@ -615,7 +626,7 @@ function UseMine() {
     field.focus({ preventScroll: true })
   }
   return (
-    <button ref={ref} type="button" onClick={jump} className={`no-print ${buttonClass('ghost', 'sm')} -ml-3.5 shrink-0 sm:-mr-2 sm:ml-0`}>
+    <button ref={ref} type="button" data-use-mine onClick={jump} className={`no-print ${buttonClass('secondary', 'sm')} mt-2 w-full shrink-0 sm:mt-0 sm:w-auto`}>
       {t('ui.useMine')}
       <ArrowDown size={14} />
     </button>
@@ -855,11 +866,15 @@ export function InheritNote({ text, linkLabel, href }: { text: string; linkLabel
  */
 export function Receipt({
   ids,
-  compact = false,
+  compact = true,
   className = '',
 }: {
   ids: readonly string[]
-  /** One line (how many documents, checked when) with the full list behind a tap. Decoder, decided 2026-11-13. */
+  /**
+   * One line (how many documents, checked when) with the full list behind a tap.
+   * Decoder, decided 2026-11-13; every tool since 2026-11-28 (Kalpit, decision B:
+   * reviewers read the inline sections and open review points as doubt).
+   */
   compact?: boolean
   className?: string
 }) {
@@ -887,37 +902,44 @@ export function Receipt({
     if (e.status === 'convention') parts.push(t('receipt.convention', { text: t(`source.${e.id}`) }))
   }
   // Open questions sit behind one tap: the answer and its sources stay short to scan.
-  const open = (['awaiting-lawyer', 'awaiting-ca'] as const).flatMap((status) =>
+  const open = (['unsettled', 'unchecked'] as const).flatMap((status) =>
     entries.filter((e) => e.status === status).map((e) => t(`receipt.${status}`, { text: t(`source.${e.id}`) })),
   )
 
 
   const verified = entries.filter((e) => e.status === 'verified')
-  if (compact && verified.length > 0) {
+  if (compact) {
     const docCount = new Set(verified.map((e) => e.doc)).size
     const dates = verified.map((e) => e.checked).sort()
-    const when = formatDateRange(dates[0]!, dates[dates.length - 1]!, lang)
+    const when = dates.length ? formatDateRange(dates[0]!, dates[dates.length - 1]!, lang) : ''
+    const lines = [...parts, ...open]
     return (
       <div data-receipt className={`text-[12px] leading-relaxed text-ink-soft ${className}`}>
         <p>
           <span className="font-semibold">{t('receipt.label')}</span>{' '}
-          {t(docCount === 1 ? 'receipt.summaryOne' : 'receipt.summary', { n: docCount, when })}
-          {' · '}
+          {docCount > 0 && (
+            <>
+              {t(docCount === 1 ? 'receipt.summaryOne' : 'receipt.summary', { n: docCount, when })}
+              {' · '}
+            </>
+          )}
           <a href={withLang(lang, 'sources')} className="font-semibold text-ink underline">
             {t('receipt.link')}
           </a>
         </p>
-        <details className="mt-1">
-          <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 font-semibold text-ink [&::-webkit-details-marker]:hidden">
-            <ChevronRight size={14} className="transition-transform [details[open]_&]:rotate-90" />
-            {t('receipt.showAll')}
-          </summary>
-          <ul className="list-disc space-y-1 pl-4">
-            {[...parts, ...open].map((line, i) => (
-              <li key={i}>{line}</li>
-            ))}
-          </ul>
-        </details>
+        {lines.length > 0 && (
+          <details className="mt-1">
+            <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <ChevronRight size={14} className="transition-transform [details[open]_&]:rotate-90" />
+              {t('receipt.showAll')}
+            </summary>
+            <ul className="list-disc space-y-1 pl-4">
+              {lines.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     )
   }

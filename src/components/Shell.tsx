@@ -13,6 +13,7 @@ import { withLang } from '../lib/langPath'
 import { CommandPalette } from './CommandPalette'
 import { EraseData } from './EraseData'
 import { BackupData } from './BackupData'
+import { ShareBlock } from './ShareBlock'
 import { LogoMark, ShieldCheck } from './icons'
 
 export function Shell({ current, children }: { current: string; children: ReactNode }) {
@@ -128,6 +129,8 @@ export function Shell({ current, children }: { current: string; children: ReactN
         )}
         {children}
       </main>
+
+      <ShareBlock current={current} />
 
       {/* VIS-19: the trust claim leads on the left; the links sit in one list on the right. */}
       <footer className="no-print border-t border-line bg-paper">

@@ -19,7 +19,7 @@ export const en: Record<string, string> = {
   'plan.q.noticeHint': 'We add this to your resign date to get your last working day. Enter your notice in days.',
   'plan.q.noticeSuffix': 'days',
   'plan.q.hike': 'Which month will your current job credit your hike?',
-  'plan.q.hikeHint': 'Companies often cancel a hike if you are on notice. Pick when the higher pay hits your bank, not when announced. Skip if no hike is coming.',
+  'plan.q.hikeHint': 'Hikes are often cancelled on notice. Pick the month the raise reaches your bank.',
   'plan.q.hikeSkip': 'No hike at current job, skip',
   'plan.q.next': 'See my options',
   'plan.q.loading': 'Loading…',
@@ -232,6 +232,24 @@ export const en: Record<string, string> = {
   'app.dismiss': 'OK',
   'app.noscript': 'Switch Karle runs in your browser and needs JavaScript turned on. Nothing you type leaves your device, except in the profile fixer, which clearly shows what it sends.',
   'app.ogImageAlt': 'Switch Karle: the whole job switch, from “I’m done here” to surviving notice and day 90.',
+  'og.home.sub': 'Calculators and letters for salary, notice, gratuity, PF and tax.',
+  'og.tools.sub': 'From deciding to leave to your first 90 days in the new job.',
+  'og.plan.sub': 'Three questions, no salary needed. Get the first safe day to resign.',
+  'og.door.leaving.sub': 'Find the first day you can resign, and what leaving costs you.',
+  'og.door.applying.sub': 'See what a CTC really pays each month, before you quote a number.',
+  'og.door.offer.sub': 'See how much more the offer puts in your bank each month.',
+  'og.door.notice.sub': 'Resignation letter, talk with your manager, notice, final settlement.',
+  'og.door.joining.sub': 'Move your PF, plan your tax and prepare for the background check.',
+  'og.door.laid-off.sub': 'Check your final settlement, gratuity, leave pay and health cover gap.',
+  'og.pill': 'Free. No login. Made for India.',
+  'share.heading': 'Know someone who is also switching?',
+  'share.whatsapp': 'WhatsApp',
+  'share.linkedin': 'LinkedIn',
+  'share.copy': 'Copy link',
+  'share.copied': 'Copied',
+  'share.more': 'More',
+  'share.message': 'This might be useful. It’s free and needs no login: {title}',
+  'share.label': 'Share this page',
 
   'nav.home': 'Home',
   'nav.main': 'Main',
@@ -320,13 +338,15 @@ export const en: Record<string, string> = {
   'door.applying.leadWhy': 'Try any CTC and see how much more reaches your bank each month, before you quote a number.',
   'door.offer.name': 'I have an offer',
   'door.offer.what': 'See your real in-hand salary and real hike.',
-  'door.offer.leadWhy': 'Turn the CTC on your offer into the amount that reaches your bank each month.',
+  'door.offer.leadWhy': 'Put the offer beside your current pay and see how much more reaches your bank each month.',
   'door.notice.name': 'Notice period and exit',
   'door.notice.what': 'Notice period, final settlement, relieving letter.',
-  'door.notice.leadWhy': 'Track your notice period, check your final settlement, and get your relieving letter.',
+  'door.notice.leadWhy': 'Write your resignation letter, with your last working day worked out.',
   'door.joining.name': 'Joining a new job',
   'door.joining.what': 'PF transfer, tax and your background check.',
   'door.joining.leadWhy': 'Move your PF to the new employer, and fix what usually blocks it.',
+  'door.laid-off.name': 'Laid off or asked to leave',
+  'door.laid-off.leadWhy': 'Put the final settlement HR gives you beside your own numbers, line by line, and get an email asking for what is missing.',
   'tool.moreFor': 'More for:',
   'seeAlso.notice-buyout': 'Asking HR how your buyout is worked out?',
   'seeAlso.buyout-ask': 'Want the amount first?',
@@ -337,7 +357,7 @@ export const en: Record<string, string> = {
   'door.planTitle': 'Resign-date plan',
   'door.notice.which': 'Already resigned or on notice? Go to the notice period checklist.',
   'door.applying.when.expected-ctc': 'Asked for your expected CTC:',
-  'door.offer.when.real-hike': 'Offer against your current pay:',
+  'door.offer.when.decoder': 'Only the offer, without your current pay:',
   'door.offer.when.offer-comparison': 'Two or three offers:',
   'door.seoTitle': '{name}: where to start',
   'planPage.seoTitle': 'When to resign: your gratuity and hike dates',
@@ -361,6 +381,7 @@ export const en: Record<string, string> = {
   'ui.exampleChip': 'Example',
   'ui.exampleNote': 'Worked example with sample numbers — nothing about you has been checked yet.',
   'ui.useMine': 'Use my numbers',
+  'ui.exampleFormHint': 'These are sample numbers. Type over them with your own.',
   'ui.print': 'Print or save as PDF',
   'ui.disclaimer':
     'Estimate, not tax or legal advice. FY 2026-27 rules. Your payroll’s exact structure will differ a little.',
@@ -396,16 +417,21 @@ export const en: Record<string, string> = {
   'real-hike.desc': 'See how much more reaches your bank, not just how much bigger the CTC is.',
   'real-hike.formTitle': 'This job → next job',
   'real-hike.currentCtc': 'Current CTC',
+  'real-hike.currentCtcHint': 'Your yearly CTC today, from your latest offer or appraisal letter.',
   'real-hike.currentVariable': 'Current variable',
+  'real-hike.currentVariableHint': 'Performance bonus inside that CTC. 0 if none.',
   'real-hike.currentState': 'Current state',
   'real-hike.nextCtc': 'New CTC',
+  'real-hike.nextCtcHint': 'Yearly CTC in the new offer letter.',
   'real-hike.nextVariable': 'New variable',
+  'real-hike.nextVariableHint': 'Performance bonus inside the new CTC. 0 if none.',
   'real-hike.nextBasic': 'New offer: basic as % of fixed pay',
-  'real-hike.nextBasicHint': 'Basic ÷ (CTC minus variable). A lower basic means less PF and less gratuity. It is on the salary structure sheet.',
+  'real-hike.nextBasicHint': 'Basic ÷ (CTC minus variable), from the salary breakup. Lower basic means less PF and gratuity.',
   'real-hike.nextState': 'New state',
   'real-hike.haircut': 'Assume variable pays 70%',
   'real-hike.haircutHint': 'A round number we picked to show a weak year — not a market average. Off = count the full quoted variable.',
-  'real-hike.verdict': '{bank}% more in-hand. {paper}% more on paper.',
+  'real-hike.verdict': 'You take home {more} more a month. In-hand is up {bank}%. CTC on paper: {paper}%.',
+  'real-hike.verdict.less': 'You take home {less} less a month. In-hand is down {bank}%. CTC on paper: {paper}%.',
   'real-hike.row.paper': 'CTC as quoted',
   'real-hike.row.bank': 'In-hand per month',
   'real-hike.bonusNote': 'Joining bonus is a one-off — it is not in the monthly in-hand.',
@@ -481,7 +507,8 @@ export const en: Record<string, string> = {
   'esop-reality.cliffed': 'Still cliffed — zero vested',
   'esop-reality.vested': '{n} vested',
   'esop-reality.illiquid': 'This is private-company paper. Post-exit exercise windows are short, and there may be no buyer.',
-  'esop-reality.provisional': 'Not yet reviewed by a chartered accountant. Treat this as provisional, not tax advice.',
+  'esop-reality.provisional':
+    'Checked against the Income-tax Act, 2025 as amended by the Finance Act 2026, and Rule 15 of the Income-tax Rules, 2026. An estimate, not tax advice.',
 
   'relocation.title': 'City move calculator',
   'relocation.desc': 'See how your in-hand changes when the same CTC moves to another city.',
@@ -494,7 +521,7 @@ export const en: Record<string, string> = {
   'relocation.fromRent': 'Rent here / month',
   'relocation.toRent': 'Rent there / month',
   'relocation.rentHint': 'HRA exemption needs actual rent. 0 = no exemption. Rent above ₹1 lakh/year usually needs the landlord’s PAN for the employer to allow it.',
-  'relocation.ptApprox': 'Professional tax is approximate. Bihar, Jharkhand and other newly listed states are in the dropdown at ₹0 until a primary schedule is sourced. Tamil Nadu shows Chennai’s rate; other Tamil Nadu towns set their own. Punjab levies State Development Tax (₹2,400). “Other” is also ₹0.',
+  'relocation.ptApprox': 'Professional tax is approximate. Jharkhand and other newly listed states are in the dropdown at ₹0 until a primary schedule is sourced. Tamil Nadu shows Chennai’s rate; other Tamil Nadu towns set their own. Punjab levies State Development Tax (₹2,400). “Other” is also ₹0.',
   'relocation.hraNewRegime': 'HRA exemption does not change new-regime tax. The row is shown for old-regime comparison only.',
   'relocation.verdict.nil': 'In-hand does not move. National tax slabs are the same in every state.',
   'relocation.verdict.delta': 'Same CTC, {amount}/month {dir} in-hand after the move.',
@@ -567,12 +594,14 @@ export const en: Record<string, string> = {
   'notice-buyout.leaveDays': 'Leave days set against notice',
   'notice-buyout.leaveDaysHint': '0 if they will not let you offset. Never more than the unserved days.',
   'notice-buyout.leaveApplied': '{days} leave days applied — {net} unserved days left. Without them the quote is {before}.',
-  'notice-buyout.leaveCandidate': 'Whether leave may be set against notice at all is your appointment letter and company policy, not a statute. Get it in writing before you count on it.',
+  'notice-buyout.leaveCandidate':
+    'Whether leave may be set against notice is your appointment letter and company policy, not a statute, and your employer has to agree (Delhi High Court, Adarsh Kalhia v. WAPCOS, 2026). Get it in writing before you count on it.',
   'notice-buyout.divisor': 'Most letters divide the monthly figure by 30, not 26 and not the actual calendar month. That is contractual practice, not a law.',
   'notice-buyout.bothBases': 'Both bases, side by side',
   'notice-buyout.row.basic': 'On monthly basic',
   'notice-buyout.row.gross': 'On monthly cash gross',
-  'notice-buyout.gstNote': 'GST / income-tax treatment of a notice buyout is disputed and fact-specific — this tool does not compute any tax on it.',
+  'notice-buyout.gstNote':
+    'No GST is due on notice pay you pay your employer (CBIC Circular 178/10/2022 para 7.5; Madras High Court, GE T&D India, 2019). Notice pay recovered from your salary or F&F is not taxed as your income. If your new employer reimburses the buyout, that is taxable salary. This tool does not compute tax on it.',
 
   'gratuity.title': 'Gratuity calculator',
   'gratuity.desc': 'Find the date you qualify for gratuity and roughly how much you get.',
@@ -614,7 +643,8 @@ export const en: Record<string, string> = {
   'leave-encashment.verdict.resign': '{amount} for your unused leave, tax-free up to ₹25,00,000 under s.19(1) of the Income-tax Act, 2025.',
   'leave-encashment.verdict.retire': '{amount} for your unused leave, tax-free up to ₹25,00,000 under s.19(1) of the Income-tax Act, 2025.',
   'leave-encashment.caseNote': 'The Bombay High Court held in CIT v. D.P. Malhotra that "retirement, whether on superannuation or otherwise" covers resignation too.',
-  'leave-encashment.limbsNote': 'Two limbs this tool cannot compute, 30 days of leave per year of service and 10 months\' average salary, can only lower this amount, never raise it. Confirm with a CA.',
+  'leave-encashment.limbsNote':
+    'Two limbs this tool cannot compute, 30 days of leave per year of service and 10 months\' average salary, can only lower this amount, never raise it.',
   'leave-encashment.gross': 'Gross',
   'leave-encashment.exempt': 'Tax-free (as worked out here)',
   'leave-encashment.taxable': 'Taxable',
@@ -626,12 +656,16 @@ export const en: Record<string, string> = {
   'fnf-checker.formTitle': 'What the sheet claims',
   'fnf-checker.join': 'Join date',
   'fnf-checker.lwd': 'Last working day',
+  'fnf-checker.lwdHint': 'Your last day at work, as in HR’s acceptance mail or relieving letter.',
   'fnf-checker.basic': 'Monthly basic',
+  'fnf-checker.basicHint': 'The fixed core of your pay, from your last payslip. Not CTC.',
   'fnf-checker.gross': 'Monthly gross (claimed)',
+  'fnf-checker.grossHint': 'Monthly pay before any cuts, from your payslip.',
   'fnf-checker.unpaid': 'Unpaid leave days',
   'fnf-checker.noticeAmt': 'Notice recovery they deducted',
   'fnf-checker.noticeHint': '0 if they did not recover unserved notice.',
   'fnf-checker.gratuity': 'Include gratuity (you believe you are eligible)',
+  'fnf-checker.gratuityHint': 'A lump sum for long service, usually after 5 years with one employer.',
   'fnf-checker.salary': 'Salary / month in F&F',
   'fnf-checker.notice': 'Notice recovery',
   'fnf-checker.verdict.pay': 'Recomputed net payable to you: {amount}.',
@@ -681,16 +715,19 @@ export const en: Record<string, string> = {
   'form16-shock.e1tds': 'First employer: TDS',
   'form16-shock.e2gross': 'Second employer: taxable salary',
   'form16-shock.e2tds': 'Second employer: TDS',
-  'form16-shock.verdict.owe': 'After combining, about {amount} may still be due. Hand Form 12B to employer 2 in month 1.',
+  'form16-shock.verdict.owe':
+    'After combining, about {amount} may still be due. Hand Form No. 122 (old Form 12B) to employer 2 in month 1.',
   'form16-shock.verdict.ok': 'TDS already covers the combined bill, with {amount} of slack on this simplified picture.',
   'form16-shock.taxable': 'Combined taxable (one standard deduction)',
   'form16-shock.tax': 'Tax if this were one employer',
   'form16-shock.tds': 'TDS already deducted',
   'form16-shock.stdNote': 'Each payroll likely gave you a full standard deduction. The return allows one.',
-  'form16-shock.omit234': 'Advance-tax interest (s.424/425 of the Income-tax Act, 2025 — the old 234B/234C) is omitted until a CA reviews it — this is the tax gap, not a penalty model.',
-  'form16-shock.form12bTitle': 'Form 12B text to hand employer 2',
+  'form16-shock.omit234':
+    'If the tax still due after TDS is ₹10,000 or more, it was advance tax: interest under s.424 (1% a month from 1 April) and s.425 (on missed instalments) is added on top. Paying before 31 March limits it. This tool shows the tax gap only and does not compute that interest.',
+  'form16-shock.form12bTitle':
+    'Form No. 122 (old Form 12B) text to hand employer 2',
   'form16-shock.form12b':
-    'Previous employer this FY: salary/gross {gross}, TDS {tds}. Please deduct tax on my remaining salary considering this income (Form 12B).',
+    'Previous employer this FY: salary/gross {gross}, TDS {tds}. Please deduct tax on my remaining salary considering this income (Form No. 122, Rule 204).',
   'form16-shock.form12bNote': 'This is a plain summary, not the statutory form — payroll uses it to size your remaining TDS.',
 
   'resignation-letter.title': 'Resignation letter',
@@ -837,34 +874,39 @@ export const en: Record<string, string> = {
   'epf-transfer.desc': 'Move your PF to the new employer and fix what usually blocks it.',
   'epf-transfer.formTitle': 'Your PF account',
   'epf-transfer.intent': 'What you want to do',
+  'epf-transfer.intentHint': 'Transfer moves your PF to the new job. Withdraw takes it out as cash.',
   'epf-transfer.intent.transfer': 'Transfer to the new employer (Form 13)',
   'epf-transfer.intent.withdraw': 'Withdraw the balance in cash',
   'epf-transfer.join': 'Joined this employer',
-  'epf-transfer.tenureScope': 'Years counted here are this employer only. Prior PF you already transferred is not added — if aggregate continuous service is already past 5 years, confirm on the portal / with a CA.',
+  'epf-transfer.tenureScope':
+    'Years counted here are this employer only. Prior PF you already transferred is not added — if aggregate continuous service is already past 5 years, confirm your service dates on the EPFO member portal.',
   'epf-transfer.exit': 'Last working day / date of exit',
   'epf-transfer.doe': 'Old employer has marked date of exit on EPFO',
+  'epf-transfer.doeHint': 'The leaving date your old employer files with EPFO. Check it on the member portal.',
   'epf-transfer.name': 'Name on UAN matches Aadhaar',
+  'epf-transfer.nameHint': 'UAN is your one PF number across jobs. The name on it must match Aadhaar.',
   'epf-transfer.dob': 'Date of birth on UAN matches Aadhaar',
   'epf-transfer.verdict.transfer': '{years} completed years. Transferring with Form 13 keeps your PF balance and its interest in the fund.',
   'epf-transfer.verdict.withdraw': '{years} completed years. A cash withdrawal before 5 years is usually the taxable path — transfer instead.',
   'epf-transfer.verdict.okWithdraw': '{years} completed years. A withdrawal after 5 years of continuous service is the usual exempt case — still confirm on the portal.',
   'epf-transfer.flag.prefer-transfer': 'Do not withdraw to “start clean”. Transfer is the switcher’s move.',
   'epf-transfer.flag.premature-withdrawal':
-    'Premature withdrawal of a recognised PF can attract TDS and tax on employer contribution plus interest. This tool does not invent a rupee figure. Transfer instead, then confirm with a CA.',
+    'Premature withdrawal of a recognised PF can attract TDS and tax on employer contribution plus interest. This tool does not invent a rupee figure. Transfer instead.',
   'epf-transfer.flag.doe-unmarked': 'Online transfer often freezes until the old employer marks date of exit. Raise it on the member portal and mail HR the same day.',
   'epf-transfer.flag.name-mismatch': 'Name mismatch vs Aadhaar blocks claims. Get KYC updated through the employer before you file Form 13.',
   'epf-transfer.flag.dob-mismatch': 'Date-of-birth mismatch vs Aadhaar blocks claims. Same remedy: employer KYC, then retry.',
   'epf-transfer.flag.interest-after-exit':
-    'Interest credited after you leave employment can become taxable if the balance sits untransferred. Transferring keeps it inside the recognised fund.',
+    'Interest credited after you leave is taxable each year it is credited, as income from other sources: the exemption covers only the balance on the day you leave. Transfer the balance to your new employer\'s PF to keep it inside the exemption.',
   'epf-transfer.flag.five-year-exempt':
-    'After 5 years of continuous recognised-PF service a withdrawal is the usual exempt case. Confirm on the portal and with a CA. This tool does not invent a rupee.',
-  'epf-transfer.steps': 'Form 13 path (member portal)',
-  'epf-transfer.step.activate-uan': 'Activate / log in to your UAN on the EPFO member portal.',
+    'After 5 years of continuous recognised-PF service a withdrawal is the usual exempt case. Confirm your service dates on the portal. This tool does not invent a rupee.',
+  'epf-transfer.steps': 'Transfer steps: Form 13 on the member portal',
+  'epf-transfer.step.activate-uan': 'Activate / log in to your UAN (your PF number for all jobs) on the EPFO member portal.',
   'epf-transfer.step.kyc': 'Seed Aadhaar, PAN and bank. Name and DOB must match Aadhaar.',
   'epf-transfer.step.form13': 'File the online transfer claim (Form 13) against the new member ID once date of exit is marked.',
   'epf-transfer.step.track-claim': 'Track the claim. If it sits, the usual blocker is unmarked date of exit or a KYC mismatch.',
   'epf-transfer.portal': 'EPFO member portal',
-  'epf-transfer.provisional': 'PF withdrawal tax is not yet reviewed by a chartered accountant. Treat this as provisional, not tax advice.',
+  'epf-transfer.provisional':
+    'Checked against Schedule XI of the Income-tax Act, 2025 as amended by the Finance Act 2026. An estimate, not tax advice.',
 
   'bgv-prep.title': 'Background check (BGV) prep',
   'bgv-prep.desc': 'Know what the background check will find and have the papers ready.',
@@ -929,17 +971,18 @@ export const en: Record<string, string> = {
   'tax-declaration.proof.80d': '80D: health-premium receipts if you declared them.',
   'tax-declaration.proof.form16-prev': 'Previous employer Form 16 often arrives weeks after you leave. You still need it to file. Chase it like a relieving letter.',
   'tax-declaration.proof.form12b':
-    'Hand Form 12B (previous income/TDS) to the new payroll in month 1. s.392(4)(a)(i) of the Income-tax Act, 2025 multi-employer withholding — confirm the exact mechanism with a CA.',
+    'Hand Form No. 122 (old Form 12B: previous employer\'s salary and TDS) to the new payroll in month 1. Rule 204 of the Income-tax Rules, 2026, under s.392(4)(a) of the Income-tax Act, 2025.',
 
   'notice-tracker.title': 'Notice period checklist',
-  'notice-tracker.desc': 'Count down your notice and tick off F&F, laptop return, PF and insurance.',
+  'notice-tracker.desc': 'Count down your notice and tick off full-and-final (F&F), laptop return, PF and insurance.',
   'notice-tracker.formTitle': 'Your notice dates',
   'notice-tracker.resign': 'Resignation date',
   'notice-tracker.notice': 'Notice period',
+  'notice-tracker.noticeHint': 'Days you must serve after resigning. See your offer or appointment letter.',
   'notice-tracker.verdict.left': '{days} days to last working day ({lwd}).',
   'notice-tracker.verdict.served': 'Notice is served. Last working day was {lwd}.',
   'notice-tracker.item.handover': 'Handover doc with the team',
-  'notice-tracker.item.fnf-docs': 'F&F inputs to payroll (bank, address, claims)',
+  'notice-tracker.item.fnf-docs': 'Give payroll your F&F details (bank, address, claims)',
   'notice-tracker.item.asset-return': 'Laptop, ID card, SIM, access cards',
   'notice-tracker.item.insurance-end': 'Group mediclaim ends',
   'notice-tracker.item.pf-doe': 'Ask HR to mark PF date of exit',
@@ -973,7 +1016,7 @@ export const en: Record<string, string> = {
   'bond-scanner.flag.post-exit-noncompete':
     'Post-employment non-competes are generally void under Contract Act s.27. During employment is a different question.',
   'bond-scanner.flag.training-bond':
-    'A bond sum is a ceiling, not a price: the employer still has to show real training and actual loss. In *Sicpa India v. Manas Pratim Deb* (Delhi HC, 2011) the “training” trips were business trips, and the bond sums were not enforced. A number in the letter is not automatically owed — confirm with a lawyer.',
+    'A bond sum is a ceiling, not a price: the employer still has to show real training and actual loss. In *Sicpa India v. Manas Pratim Deb* (Delhi HC, 2011) the “training” trips were business trips, and the bond sums were not enforced. A number in the letter is not automatically owed. A minimum-service bond is not void just because it limits resigning: the Supreme Court upheld a 3-year, ₹2 lakh bond in *Vijaya Bank v. Prashant Narnaware* (2025). Whether the full sum is owed still depends on actual loss — confirm with a lawyer.',
   'bond-scanner.flag.liquidated-damages':
     'Liquidated damages are a ceiling that still needs proof of actual loss where loss can be proved (*Kailash Nath Associates v. DDA*, Supreme Court, 2015). Fact-specific — confirm with a lawyer.',
   'bond-scanner.flag.probation-extend': 'Probation extendable at discretion means confirmation is not a date you can bank on. Get the max extension in writing.',
@@ -1027,13 +1070,15 @@ export const en: Record<string, string> = {
   'decoder.seeded':
     'CTC and notice period carried from a tracker card. Everything else is from the offer you last saved here, so check it before you trust the result.',
   'decoder.field.ctc.label': 'Total CTC',
+  'decoder.field.ctc.labelHint': 'Yearly CTC from your offer or appraisal letter, variable included.',
   'decoder.field.variable.label': 'Variable in CTC',
+  'decoder.field.variable.labelHint': 'Performance bonus inside CTC, not the joining bonus. 0 if none.',
   'decoder.field.basic.label': 'Basic',
-  'decoder.field.basic.hint': '% of fixed pay',
+  'decoder.field.basic.hint': '% of fixed pay (CTC minus variable)',
   'decoder.field.notice.label': 'Notice period',
   'decoder.field.state.label': 'Work state',
   'decoder.toggle.employerPf.label': 'Employer PF inside CTC',
-  'decoder.toggle.employerPf.hint': 'Almost always yes — check the annexure',
+  'decoder.toggle.employerPf.hint': 'Your employer’s PF share. Almost always inside CTC. Check the offer letter.',
   'decoder.toggle.gratuity.label': 'Gratuity inside CTC',
   'decoder.toggle.gratuity.hint': 'Money you only get after 5 years',
   'decoder.toggle.pfFull.label': 'PF on full basic',
@@ -1347,10 +1392,12 @@ export const en: Record<string, string> = {
   'receipt.label': 'Sources:',
   'receipt.checked': '{items} (checked {date})',
   'receipt.convention': 'Convention, not law: {text}',
-  'receipt.awaiting-ca': 'Not yet reviewed by a chartered accountant: {text}',
-  'receipt.awaiting-lawyer': 'Not yet reviewed by a lawyer: {text}',
-  'receipt.open': '{n} points still to be reviewed by a chartered accountant or lawyer',
-  'receipt.openOne': '1 point still to be reviewed by a chartered accountant or lawyer',
+  'receipt.unsettled': 'The law or the courts leave this open: {text}',
+  'receipt.unchecked': 'Primary source not yet opened: {text}',
+  'receipt.open':
+    '{n} points still open',
+  'receipt.openOne':
+    '1 point still open',
   'receipt.link': 'How we check numbers',
   'receipt.summary': '{n} documents, checked {when}',
   'receipt.summaryOne': '1 document, checked {when}',
@@ -1361,7 +1408,7 @@ export const en: Record<string, string> = {
   'ui.disclaimerContract': 'Estimate, not tax or legal advice. Your own contract and letters decide.',
   'ui.resultHeading': 'Your result',
   'resignation-letter.verdictNext':
-    'This counts the resignation day as day one. If your letter says notice runs “from” that date, it may be {lwdNext}. Put the date your letter’s wording gives.',
+    'This counts notice from the day after you resign, the courts\' default. If your letter counts the resignation day itself, your last day is one day earlier: {lwdNext}.',
 
   'app.footer.madeBy': 'Made by Kalpit Tiwari.',
   'app.footer.reportGithub': 'Report on GitHub',
@@ -1391,7 +1438,7 @@ export const en: Record<string, string> = {
     'The whole switch, from “I’m done here” to your first 90 days in the new job: what an offer really pays, the dates that matter before you resign, what to say to your manager and HR, what you are owed when you leave, and the PF, insurance and tax steps after you join.',
   'about.checks.title': 'How the numbers are checked',
   'about.checks.p':
-    'Every tax and legal rule comes from the Act, notification or judgment itself, and carefully built AI agents check each number against that text. No chartered accountant has reviewed them yet, and every answer says what is still open.',
+    'Every tax and legal rule comes from the Act, notification or judgment itself, and carefully built AI agents check each number against that text. No human chartered accountant signs them off. Where the law still leaves a point open, the answer says so.',
   'about.promise.title': 'What it costs you',
   'about.who.title': 'Who makes it',
   'about.who': 'Switch Karle is made by Kalpit Tiwari.',
@@ -1410,14 +1457,15 @@ export const en: Record<string, string> = {
   'sources.how.p1':
     'A rule comes only from a primary document: an Act, the Rules under it, a gazette notification, an official rate chart or circular, or a court judgment. Never from a tax blog, and never from an AI’s memory.',
   'sources.how.p2':
-    'The checking is done by carefully built AI agents. They open those documents and match each number against the text, section by section. “Checked” means that match was made on that date. It does not mean a chartered accountant has reviewed it: none has yet. Rules still waiting for that review say so, here and under the tool’s answer.',
+    'The checking is done by carefully built AI agents. They open those documents and match each number against the text, section by section. “Checked” means that match was made on that date. No human chartered accountant or lawyer signs them off. Where the law or the courts leave a point open, it says so, here and under the tool’s answer.',
   'sources.how.p3':
     'Some numbers are not law at all, only how most employers and letters do it. Those say “convention, not law”, and your own contract decides.',
   'sources.how.code': 'Each source is also written next to the code that uses it, and the code is public.',
   'sources.checked.title': 'Checked against the source',
-  'sources.open.title': 'Still being checked',
+  'sources.open.title':
+    'Still open',
   'sources.open.intro':
-    'These rules are in use, but no chartered accountant or lawyer has signed them off yet. Treat a number that rests on one as provisional.',
+    'These rules are in use, but the law or the courts do not settle them yet, or we could not open the primary document. Treat a number that rests on one as provisional.',
   'sources.conventions.title': 'Conventions, not law',
   'sources.conventions.intro': 'No statute fixes these. They are how most employers and letters do it. Your own contract decides.',
   'sources.corrections.title': 'Corrections',
@@ -1427,8 +1475,8 @@ export const en: Record<string, string> = {
   'sources.labelledOn': 'Labelled {date}',
   'sources.usedBy': 'Used in: {tools}',
   'sources.status.verified': 'Checked against the source',
-  'sources.status.awaiting-ca': 'Not yet checked by a chartered accountant',
-  'sources.status.awaiting-lawyer': 'Not yet checked by a lawyer',
+  'sources.status.unsettled': 'Left open by the law or the courts',
+  'sources.status.unchecked': 'Primary source not yet opened',
   'sources.status.convention': 'Convention, not law',
 
   'source.ita-new-regime': 'The new tax regime',
@@ -1442,7 +1490,12 @@ export const en: Record<string, string> = {
   'source.pt-KA': 'Karnataka professional tax',
   'source.pt-PB': 'Punjab State Development Tax, in place of professional tax',
   'source.pt-TN': 'Tamil Nadu professional tax (Chennai’s rate)',
-  'source.pt-OD': 'Odisha professional tax',
+  'source.form-122': 'Form No. 122, the old Form 12B',
+  'source.notice-pay-tax': 'GST and income tax on notice pay',
+  'source.pt-OD': 'Odisha professional tax (repealed from 1 April 2026)',
+  'source.pt-MP': 'Madhya Pradesh professional tax',
+  'source.pt-BR': 'Bihar professional tax',
+  'source.pt-SK': 'Sikkim professional tax',
   'source.pt-TG': 'Telangana professional tax',
   'source.pt-AS': 'Assam professional tax',
   'source.pt-PY': 'Puducherry professional tax',
@@ -1457,7 +1510,7 @@ export const en: Record<string, string> = {
   'source.notice-buyout-divisor': 'Notice buyout: monthly pay ÷ 30 × unserved days',
   'source.unpaid-leave-divisor': 'Unpaid-leave recovery: monthly gross ÷ 30 × days',
   'source.last-working-day':
-    'Last working day: we count the resignation day as day one. Notice that runs “from” a date may end a day later.',
+    'Last working day: notice counted from the day after you resign. If your letter counts the resignation day itself, it is one day earlier.',
   'source.clawback-gross': 'Joining-bonus clawback: letters usually ask for the gross amount back',
   'source.clawback-later-year': 'Getting tax back when you repay a bonus in a later tax year',
   'source.esop-perquisite': 'ESOP tax at exercise: market value minus what you pay, taxed as salary',
@@ -1469,6 +1522,12 @@ export const en: Record<string, string> = {
   'source.epf-interest-after-exit': 'Tax on PF interest credited after you leave',
   'source.declaration-rule-205': 'HRA proofs and landlord PAN for your new employer (Form No. 124)',
 
+  'corrections.pt-od-br-sk':
+    'Odisha professional tax was shown as ₹2,500 a year. Odisha repealed it from 1 April 2026, so it is now ₹0. Bihar and Sikkim were left at ₹0; their Acts set ₹2,500 (income above ₹10 lakh) and ₹2,400 a year.',
+  'corrections.form-12b':
+    'The previous-employer statement was called Form 12B. Under the Income-tax Rules, 2026 it is Form No. 122 (Rule 204).',
+  'corrections.advance-tax-interest':
+    'The Form 16 tool said advance-tax interest waited for a chartered accountant. The rule is clear: it applies when the tax left after TDS is ₹10,000 or more (s.404 and s.424 of the Income-tax Act, 2025).',
   'corrections.pt-tn-od':
     'Tamil Nadu professional tax was shown as ₹2,190 a year (the rate before 2018) and Odisha’s as ₹2,400. Both are ₹2,500; Tamil Nadu’s is Chennai’s rate.',
   'corrections.pt-as-py':
@@ -1536,7 +1595,8 @@ export const en: Record<string, string> = {
     'Everything here is an estimate, not tax, legal or financial advice. For a decision that matters, check it with a chartered accountant or a lawyer.',
   'terms.contract':
     'Your own contract, offer letter and payroll decide. Where a tool uses a convention, such as notice pay ÷ 30, leave ÷ 26 or ÷ 30, or how the last working day is counted, your documents override it.',
-  'terms.fy': 'Tax rules are for FY 2026-27. Some are provisional or not yet checked by a chartered accountant, and “How we check numbers” lists them.',
+  'terms.fy':
+    'Tax rules are for FY 2026-27. A few points are still open, and “How we check numbers” lists them.',
   'terms.drafts': 'Letters, scripts and prompts are drafts. You edit them, send them, and stand behind them yourself.',
   'terms.asis':
     'The site is free and comes as it is, without any warranty. The code is under the MIT licence, which says the same for the software. You decide what to do with an answer, and you act on it yourself.',
@@ -1550,37 +1610,39 @@ export const en: Record<string, string> = {
   'sourceNote.pt-TN':
     "Chennai’s rate. Other Tamil Nadu towns set their own.",
   'sourceNote.pt-other':
-    "Not checked against a primary source yet: the Maharashtra, Gujarat, Andhra Pradesh, West Bengal, Madhya Pradesh and Kerala amounts. Delhi, Haryana, Uttar Pradesh and Rajasthan show ₹0 because no professional-tax Act was found, which does not prove there is none. Bihar, Jharkhand, Chhattisgarh, Sikkim, Meghalaya, Tripura and other states are left at ₹0.",
+    "Not checked against a primary source yet, because the states' official sites could not be reached: the Maharashtra, Gujarat, Andhra Pradesh, West Bengal and Kerala amounts. Delhi, Haryana, Uttar Pradesh and Rajasthan show ₹0 because no professional-tax Act was found, which does not prove there is none. Jharkhand, Chhattisgarh, Meghalaya, Tripura and other states are left at ₹0.",
   'sourceNote.gratuity-four-years-plus':
-    "The section sets the 190 / 240-day count. Reading it as a way into the fifth year is the courts’ reading, and no judgment is named in our code yet.",
+    'The section sets the 190 / 240-day count. The Madras, Kerala and Calcutta High Courts read it as completing the fifth year (R. Mathan, 2025; BSNL v. Tony K. John, 2025; PNB, 2026); the Karnataka High Court did not (BEML, 2022). In Karnataka, plan on a full five years.',
   'sourceNote.gratuity-wages':
-    "“Wages” start from basic + DA and add back pay above half of the total. The tool uses basic + DA only, so its figure is a floor.",
+    '“Wages” start from basic + DA and add back pay above half of the total. HRA, conveyance, LTA, employer PF and statutory bonus count toward that half; variable pay, ESOPs and reimbursements do not (Labour Ministry FAQs). Whether a plain “special allowance” counts is not settled. The tool uses basic + DA only, so its figure is a floor.',
   'sourceNote.gratuity-cap':
-    "s.53(3) caps gratuity at an amount the Central Government notifies. No notification under the Code was found. ₹20 lakh carries over from 2018 only if the saving clause keeps it.",
+    's.53(3) caps gratuity at a notified amount. The 2018 notification (₹20 lakh) carries over under s.164(2)(a), and the Labour Ministry confirms ₹20 lakh. No higher limit has been notified.',
   'sourceNote.leave-daily-rate':
     "No statute fixes the daily rate. Your employer’s leave policy decides.",
   'sourceNote.notice-buyout-divisor':
     "No statute fixes the basis or the ÷ 30. The Code on Wages proviso covers ten or more employees absent together, not one person resigning. Your contract decides.",
+  'sourceNote.notice-pay-tax':
+    'No GST on notice pay an employee pays (the circular\'s para 7.5, and the Madras High Court). Recovered from salary or F&F, only the net salary is taxed. Reimbursed by a new employer, it is taxable salary (s.18(1)(b)(i)).',
   'sourceNote.unpaid-leave-divisor':
     "No statute fixes the ÷ 30. The Code on Wages caps a deduction for absence in proportion to the days absent, and all deductions at 50% of wages.",
   'sourceNote.last-working-day':
-    "No statute governs a resignation notice. Section 9 binds Central Acts, not contracts. The Supreme Court in Haru Das Gupta left out the first day of a period counted “from” a date. Your letter’s wording decides.",
+    'No statute governs a resignation notice. Section 9 binds Central Acts, not contracts. The Supreme Court in Haru Das Gupta left out the first day of a period counted “from” a date, so we do too. Your letter’s wording decides.',
   'sourceNote.clawback-gross':
     "No statute sets the repayment: asking for the gross amount is contract practice. A joining bonus is taxed as salary.",
   'sourceNote.clawback-later-year':
-    "Your employer can adjust TDS within the same tax year. No provision was found that gives relief when the repayment falls in a later year.",
+    'Your employer can adjust TDS within the same tax year. No section covers a repayment in a later year, but tax tribunals let you reduce that later year\'s salary by the amount actually repaid (ITAT Delhi, 2026; ITAT Mumbai, 2026). The tax already paid is not refunded. Keep proof of repayment; your Form 16 may not show it.',
   'sourceNote.esop-perquisite':
-    "Read from the Act as enacted (ICAI’s copy). The Finance Act 2026 text was not re-read.",
+    'Checked against the Act as amended by the Finance Act 2026: these sections are unchanged. Leaving the job ends a start-up\'s deferral; the tax is then due within 14 days (s.289(3)).',
   'sourceNote.form16-combined':
-    "The tool takes one standard deduction on the combined salary and leaves out other deductions and exemptions.",
+    'One standard deduction per person, on total salary from every employer (s.19(1) Sl. 2; s.15(2) counts a former employer). The tool leaves out other deductions and exemptions, so the gap it shows is an upper estimate.',
   'sourceNote.advance-tax-interest':
-    "These are the old 234B and 234C. The interest is not computed; whether to model it waits for a chartered accountant.",
+    'Advance tax is due when the tax left after TDS is ₹10,000 or more (s.404); only TDS actually deducted counts. Residents aged 60 or more with no business income owe none (s.403(3)). The tool does not compute the interest.',
   'sourceNote.epf-five-years':
     "Read from the Act as enacted (ICAI’s copy). Service with an earlier employer counts when its PF was transferred in.",
   'sourceNote.epf-tds':
     "Read from the Act as enacted (ICAI’s copy). The tool does not compute a TDS amount.",
   'sourceNote.epf-interest-after-exit':
-    "The Act’s text does not cover it. It rests on case law and CBDT practice.",
+    'The Act exempts the balance “on the day he ceases to be an employee” (Sch. XI Pt A para 2(g)). Tax tribunals tax later interest year by year (ITAT Bangalore, Dilip Ranjrekar, 2017; ITAT Lucknow, Anurag Singh, 2014).',
 
   // ---- The answer's headline (ResultHero): a short label over the one big figure ----
   'hero.gratuity': 'Gratuity on these numbers',
@@ -1601,8 +1663,9 @@ export const en: Record<string, string> = {
   'hero.epf-transfer': 'Completed years of service',
   'hero.tax-declaration': 'Cheaper regime on this CTC',
   'hero.notice-tracker': 'Days to your last working day',
-  'hero.real-hike': 'Rise in your monthly in-hand',
-  'hero.real-hike.paper': 'CTC says {paper}%',
+  'hero.real-hike': 'Extra in-hand per month',
+  'hero.real-hike.less': 'Less in-hand per month',
+  'hero.real-hike.paper': 'In-hand {bank}% · CTC on paper {paper}%',
   'fix-my-profile.title': 'Fix your profile for more recruiter calls',
   'fix-my-profile.desc': 'Paste or upload your resume. Get Naukri and LinkedIn headlines, skills and sharper resume lines to copy. Free, no login.',
   'fix-my-profile.resume': 'Your resume',
