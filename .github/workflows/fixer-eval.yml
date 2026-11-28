@@ -1,0 +1,51 @@
+# The profile fixer's launch eval (DEPLOY.md, "The profile fixer's Worker").
+# Runs 14 made-up resumes through the real Worker code and the real model, scores
+# them, and uploads the report. Uses about 20 to 40 model calls of the free daily
+# quota, so it runs only when the eval or the fixer's code changes, or by hand.
+# Needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets; without them it
+# says so and passes.
+name: Profile fixer eval
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/fixer-eval/**'
+      - 'src/prompts/**'
+      - 'src/engine/profileFix.ts'
+      - 'src/worker/**'
+      - '.github/workflows/fixer-eval.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixer-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run scripts/fixer-eval
+      - name: Run the eval against the real model
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No Cloudflare secrets: eval skipped."; exit 0; fi
+          npx --yes tsx@4 scripts/fixer-eval/run.ts --out fixer-eval-out
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fixer-eval-report
+          path: fixer-eval-out/
+          if-no-files-found: ignore

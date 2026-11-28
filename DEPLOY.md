@@ -108,6 +108,23 @@ model, change `MODEL` in `wrangler.toml` and deploy again. To take the tool
 offline, delete the Worker's route in the Cloudflare dashboard (Workers &
 Pages → switchkarle-fix → Settings → Domains & Routes).
 
+### The fixer's launch eval
+
+`scripts/fixer-eval/` runs 14 made-up resumes (`cases.ts`) through the real
+Worker code and the real model, and scores each answer (`score.ts`): nothing
+identifying sent, no numbers the resume lacks, no placeholders, no notice
+period in the headlines, headline lengths, and the inventions each case is most
+likely to tempt. It also counts what the fact guard had to remove. Run it before
+a model or prompt change goes live, or let `.github/workflows/fixer-eval.yml`
+run it on the pull request (same two secrets; it uploads `report.md`):
+
+```bash
+CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... npx tsx scripts/fixer-eval/run.ts
+```
+
+It uses about 20 to 40 calls of the free daily quota, so run it the day before
+inviting people, not the same morning.
+
 ## Rollback
 
 If a deploy breaks the site:
