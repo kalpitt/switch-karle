@@ -1400,9 +1400,9 @@ export const en: Record<string, string> = {
   'receipt.openOne':
     '1 point still open',
   'receipt.link': 'How we check numbers',
-  'receipt.summary': '{n} documents, checked {when}',
-  'receipt.summaryOne': '1 document, checked {when}',
-  'receipt.showAll': 'Show the full list',
+  'receipt.summary': '{n} documents behind this answer, checked {when}',
+  'receipt.summaryOne': '1 document behind this answer, checked {when}',
+  'receipt.showAll': 'Show the sources behind this answer',
   'ui.privacyLine': 'Nothing you type is sent anywhere. It is saved in this browser so you do not retype it.',
   'ui.privacyErase': 'Erase',
   'ui.privacyCheck': 'How to check',
