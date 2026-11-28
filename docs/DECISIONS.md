@@ -10,6 +10,38 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-11-28 — The F&F checker estimates what you are owed when you have no sheet
+
+**Kalpit's decision D** (the laid-off page, 2026-11-28) carried into its lead
+tool. A laid-off reviewer with no settlement sheet typed her own pay into the
+checker and got her gross echoed back as "Recomputed net payable" with a green
+tick, and her gratuity in small orange text. She wanted "HR should pay you
+about ₹X: salary, leave, gratuity, total". So the checker opens with a
+two-way choice: "I have HR's settlement sheet" (the checker, unchanged) or "I
+don't have it yet" (an estimate: last month's salary, gratuity, unused leave,
+less unpaid leave, one total). Arriving from `/start/laid-off/` opens the
+estimate; a tapped choice is saved.
+
+- The final month is gross × day of the month ÷ days in that month, a
+  convention with its own source entry (`final-month-salary`), not the
+  unpaid-leave ÷ 30.
+- Gratuity in the estimate is the Code's floor on these dates, whether or not
+  the checker's toggle is on, and is shown inside the total with its working
+  (years × basic × 15/26). Code on Social Security, 2020 s.53(1)(b) pays
+  gratuity on "retirement or resignation" after five years, and s.2(70) defines
+  retirement as "termination of the service of an employee otherwise than on
+  superannuation", so a layoff is covered; s.53(6) forfeiture is for
+  termination for misconduct only.
+- Leave is the gross amount only; the tax exemption needs history this mode
+  does not ask.
+- New fields in `switchkarle.fnf.v1`: `mode` and `leaveDays`. Old drafts load
+  unchanged.
+
+The standing line "F&F is claimed-vs-recomputed" below is amended: it still
+holds for the checker mode.
+
+---
+
 ## 2026-11-28 — Link previews per page, and "send this to a friend"
 
 **Kalpit picked it** (2026-11-28, "all" from the coordinator's list, with "well
@@ -750,6 +782,9 @@ and not repeated here. Two more are recorded only here:
 - Notice-buyout: formula unchanged, dual basis displayed, Decoder seeds cash
   gross, GST and tax treatment shown as **disputed — not computed**.
 - F&F is claimed-vs-recomputed. No dispute-mail feature.
+  **Amended 2026-11-28:** that is the "I have HR's settlement sheet" mode; a
+  second mode estimates what is owed when there is no sheet yet (see the
+  2026-11-28 entry above).
 - Punjab ₹2,400 is State Development Tax (PSDT Act 2018). BR/JH/CG/SK/ML/TR
   stay ₹0 with `PT_AMOUNT_UNVERIFIED`. KA is ₹2,500 (Karnataka Act No. 33 of
   2025, in force 1 April 2025) — see the 2026-09-28 entry above. AS ₹2,496,

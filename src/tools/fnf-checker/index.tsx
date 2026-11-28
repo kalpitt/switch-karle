@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { auditFnF, disputeItems } from '../../engine/fnf'
+import { auditFnF, disputeItems, estimateFnF, type FnFEstimate } from '../../engine/fnf'
+import { dayOfMonth } from '../../engine/dates'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import {
@@ -8,6 +9,7 @@ import {
   CopyButton,
   DateField,
   Disclaimer,
+  Ledger,
   MoneyField,
   NumberField,
   Receipt,
@@ -19,16 +21,28 @@ import {
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { NextStep } from '../../components/NextStep'
 import { PlanDatesNote } from '../../components/PlanDatesNote'
-import { TOOL_SOURCES } from '../../data/sources'
+import { FNF_MODE_SOURCES } from '../../data/sources'
+import { doorPath, LAID_OFF } from '../../data/doors'
 import { fillFromCurrentJob, loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
 import { loadPlanDates, seedFromPlan, stillFromPlan, type PlanDateMap, type PlanDates } from '../../data/planDates'
 import { readJson, writeJson } from '../../lib/storage'
 import { useLang, useT, type Lang } from '../../i18n'
 import { formatLongDate } from '../../lib/formatDate'
+import { englishPath } from '../../lib/langPath'
+import { withBase } from '../../lib/base'
 
 const STORAGE_KEY = 'switchkarle.fnf.v1' as const
 
+/**
+ * `checker`: the person has HR's settlement sheet and checks it (the tool as it
+ * always was). `estimate` (2026-11-28): no sheet yet, often after a layoff, so
+ * the tool works out what HR should pay instead.
+ */
+type Mode = 'checker' | 'estimate'
+
 interface Draft {
+  /** Set only when the person taps a choice. Drafts saved before 2026-11-28 have none. */
+  mode?: Mode
   joinDate: string
   lastWorkingDay: string
   monthlyBasic: number
@@ -36,6 +50,8 @@ interface Draft {
   unpaidLeaveDays: number
   noticeRecovery: number
   gratuityEligible: boolean
+  /** Earned leave left, estimate mode only. 0 adds no leave line. */
+  leaveDays: number
   /** Only used to address the dispute mail. Never leaves the device. */
   hrName: string
   yourName: string
@@ -49,9 +65,29 @@ const DEFAULT_DRAFT: Draft = {
   unpaidLeaveDays: 0,
   noticeRecovery: 0,
   gratuityEligible: true,
+  leaveDays: 0,
   hrName: '',
   yourName: '',
 }
+
+/**
+ * Someone who opened this from the laid-off page (decision D, 2026-11-28) has
+ * usually not been given a sheet yet. Same-origin referrer only, read here
+ * rather than in Base.astro's inline script, whose CSP hash stays put.
+ */
+function arrivedFromLaidOff(): boolean {
+  try {
+    if (!document.referrer) return false
+    const from = new URL(document.referrer)
+    const base = import.meta.env.BASE_URL || '/'
+    return from.origin === location.origin && englishPath(from.pathname, base) === withBase(doorPath(LAID_OFF))
+  } catch {
+    return false
+  }
+}
+
+/** A draft without its mode: switching modes is not typing a number, so the Example bar stays. */
+const figures = (d: Draft): string => JSON.stringify({ ...d, mode: undefined })
 
 /** The plan's join date and last working day land here on a first visit (UX-16). */
 const PLAN_MAP = { joinDate: 'joinDate', lastWorkingDay: 'lastWorkingDay' } as const satisfies PlanDateMap<Draft>
@@ -85,6 +121,9 @@ function Body() {
   // the gratuity tool. Gratuity is paid on basic + DA, so when it is known the
   // gratuity line uses it rather than this tool's plain-basic field (N4).
   const [basicDA, setBasicDA] = useState<number | undefined>(undefined)
+  // The mode when the draft has none: estimate when the person came from the
+  // laid-off page, otherwise the checker. A tapped choice is saved and wins.
+  const [arrivalMode, setArrivalMode] = useState<Mode>('checker')
 
   useEffect(() => {
     // Basic is shared. Gross is seed-only: the field is what the F&F sheet
@@ -96,6 +135,7 @@ function Body() {
     setWorkWeekDays(job.workWeekDays)
     setCoveredByAct(job.coveredByAct)
     setBasicDA(job.monthlyBasicDA)
+    if (arrivedFromLaidOff()) setArrivalMode('estimate')
     const saved = readJson<Partial<Draft> | null>(STORAGE_KEY, null)
     const fill = (d: Draft) =>
       fillFromCurrentJob(
@@ -107,7 +147,10 @@ function Body() {
     if (saved) {
       // Spread over the default so a draft saved before the mail fields existed
       // hydrates with empty names instead of undefined.
-      setDraft(fill({ ...DEFAULT_DRAFT, ...saved }))
+      // A draft from before 2026-11-28 has no mode and no leave days: the
+      // default fills leave days, and a missing or unknown mode is left unset.
+      const mode = saved.mode === 'checker' || saved.mode === 'estimate' ? saved.mode : undefined
+      setDraft(fill({ ...DEFAULT_DRAFT, ...saved, mode }))
       setExample(null)
     } else {
       // No draft here yet: the plan's dates replace the sample ones. The
@@ -175,8 +218,53 @@ function Body() {
     }
   }, [input, result])
 
+  const mode: Mode = draft.mode ?? arrivalMode
+  const estimating = mode === 'estimate'
+  const estimate = useMemo<FnFEstimate | null>(() => {
+    if (!estimating) return null
+    try {
+      return estimateFnF({
+        joinDate: draft.joinDate,
+        lastWorkingDay: draft.lastWorkingDay,
+        monthlyBasic: draft.monthlyBasic,
+        monthlyBasicDA: basicDA,
+        monthlyGross: draft.monthlyGross,
+        unpaidLeaveDays: draft.unpaidLeaveDays,
+        leaveDays: draft.leaveDays,
+        // No sheet, so nothing has been recovered yet: the notice field is the checker's.
+        recoveries: [],
+        workWeekDays,
+        coveredByAct,
+      })
+    } catch {
+      return null
+    }
+  }, [estimating, draft, basicDA, workWeekDays, coveredByAct])
+  const estimateGratuity = estimate?.lines.find((l) => l.id === 'gratuity')?.amount ?? 0
+  // Same rule as the checker's line below: say the five-day assumption only where it changes the answer.
+  const estimateWeekMatters = useMemo(() => {
+    if (!estimating || workWeekDays !== undefined || estimate == null) return false
+    try {
+      const six = estimateFnF({
+        joinDate: draft.joinDate,
+        lastWorkingDay: draft.lastWorkingDay,
+        monthlyBasic: draft.monthlyBasic,
+        monthlyBasicDA: basicDA,
+        monthlyGross: draft.monthlyGross,
+        unpaidLeaveDays: draft.unpaidLeaveDays,
+        leaveDays: draft.leaveDays,
+        recoveries: [],
+        workWeekDays: 6,
+        coveredByAct,
+      })
+      return six.total !== estimate.total
+    } catch {
+      return false
+    }
+  }, [estimating, estimate, draft, basicDA, workWeekDays, coveredByAct])
+
   /** Nothing typed in this tool yet = worked example, even where the record filled a field. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(example ?? DEFAULT_DRAFT)
+  const isExample = figures(draft) === figures(example ?? DEFAULT_DRAFT)
 
   const verdict =
     result == null
@@ -189,9 +277,8 @@ function Body() {
   /** Both dates are the plan's, so only figures can still be samples. */
   const planDated = fromPlan.joinDate !== undefined && fromPlan.lastWorkingDay !== undefined
   // A plan-derived last working day rests on our day-one reading: say so on the receipt.
-  const receiptIds = fromPlan.lastWorkingDay
-    ? [...TOOL_SOURCES['fnf-checker'], 'last-working-day']
-    : TOOL_SOURCES['fnf-checker']
+  const modeSources = FNF_MODE_SOURCES[mode]
+  const receiptIds = fromPlan.lastWorkingDay ? [...modeSources, 'last-working-day'] : modeSources
 
   const copyText =
     result && verdict
@@ -203,6 +290,60 @@ function Body() {
                 line.delta !== 0 ? ` (${formatINR(line.delta)})` : ''
               }`,
           ),
+          t('ui.disclaimer'),
+        ].join('\n')
+      : ''
+
+  const gratuityBase = basicDA != null && basicDA > 0 ? basicDA : draft.monthlyBasic
+  const finalDay = (() => {
+    try {
+      return dayOfMonth(draft.lastWorkingDay)
+    } catch {
+      return null
+    }
+  })()
+  const estimateLabel = (id: string) =>
+    id === 'salary-final-month'
+      ? t('fnf-checker.estimate.line.salary-final-month', { date: formatLongDate(draft.lastWorkingDay, lang) })
+      : id === 'unpaid-leave'
+        ? t('fnf-checker.line.unpaid-leave')
+        : t(`fnf-checker.estimate.line.${id}`, { fallbackLabel: id })
+  /** The working under each line, so the figure is never a bare number. */
+  const estimateHow = (id: string): string | null => {
+    if (id === 'salary-final-month' && finalDay)
+      return t('fnf-checker.estimate.salaryHow', {
+        day: finalDay.day,
+        days: finalDay.daysInMonth,
+        gross: formatINR(draft.monthlyGross),
+      })
+    if (id === 'gratuity') {
+      if (estimate && estimate.payableYears > 0)
+        return t('fnf-checker.estimate.gratuityHow', { years: estimate.payableYears, basic: formatINR(gratuityBase) })
+      return coveredByAct === false ? t('gratuity.note.act-may-not-apply') : t('fnf-checker.estimate.gratuityNone')
+    }
+    if (id === 'leave-encashment')
+      return t('fnf-checker.estimate.leaveHow', { days: draft.leaveDays, basic: formatINR(draft.monthlyBasic) })
+    if (id === 'unpaid-leave')
+      return t('fnf-checker.estimate.unpaidHow', { days: draft.unpaidLeaveDays, gross: formatINR(draft.monthlyGross) })
+    return null
+  }
+  const estimateVerdict =
+    estimate == null
+      ? null
+      : estimate.total < 0
+        ? t('fnf-checker.estimate.verdictOwe')
+        : t('fnf-checker.estimate.verdict', { amount: formatINR(estimate.total) })
+  const totalLabel = t(estimateGratuity > 0 ? 'fnf-checker.estimate.totalWithGratuity' : 'fnf-checker.estimate.total')
+  const estimateCopy =
+    estimate && estimateVerdict
+      ? [
+          estimateVerdict,
+          ...estimate.lines.map((line) => {
+            const how = estimateHow(line.id)
+            return `${estimateLabel(line.id)}: ${formatINR(line.amount)}${how ? ` (${how})` : ''}`
+          }),
+          `${totalLabel}: ${formatINR(estimate.total)}`,
+          t('fnf-checker.estimate.notIncluded'),
           t('ui.disclaimer'),
         ].join('\n')
       : ''
@@ -235,7 +376,51 @@ function Body() {
     <div data-tool="fnf-checker" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
-        {result && verdict ? (
+        {estimating ? (
+          estimate && estimateVerdict ? (
+            <ResultHero
+              sample={isExample}
+              sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
+              label={t(estimate.total < 0 ? 'hero.fnf-checker.estimate.owe' : 'hero.fnf-checker.estimate')}
+              value={formatINR(Math.abs(estimate.total))}
+              verdict={estimateVerdict}
+              tone={estimate.total < 0 ? 'alarm' : 'neutral'}
+            >
+              <Ledger
+                rows={[
+                  ...estimate.lines.map((line) => {
+                    const how = estimateHow(line.id)
+                    return {
+                      label: (
+                        <span data-estimate-line={line.id}>
+                          {estimateLabel(line.id)}
+                          {how && <span className="block text-[12px] leading-snug text-ink-faint">{how}</span>}
+                          {/* The convention is said where the figure is, not only behind the receipt's tap. */}
+                          {line.id === 'salary-final-month' && (
+                            <span className="block text-[12px] leading-snug text-ink-faint">
+                              {t('sourceNote.final-month-salary')}
+                            </span>
+                          )}
+                        </span>
+                      ),
+                      value: formatINR(line.amount),
+                      tone: line.amount < 0 ? ('loss' as const) : undefined,
+                    }
+                  }),
+                  { label: totalLabel, value: formatINR(estimate.total), strong: true },
+                ]}
+              />
+              <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.estimate.notIncluded')}</p>
+              <PlanDatesNote dates={fromPlan} />
+              <Receipt ids={receiptIds} />
+            </ResultHero>
+          ) : (
+            <>
+              <PlanDatesNote dates={fromPlan} />
+              <Receipt ids={receiptIds} />
+            </>
+          )
+        ) : result && verdict ? (
           <ResultHero
             sample={isExample}
             sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
@@ -253,7 +438,34 @@ function Body() {
             <Receipt ids={receiptIds} />
           </>
         )}
-        {result && (
+        {estimating && estimateWeekMatters && estimateGratuity > 0 && (
+          <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.weekAssumed')}</p>
+        )}
+        {estimating && basicDA != null && basicDA > 0 && estimateGratuity > 0 && (
+          <p className="text-[13px] leading-snug text-ink-soft">
+            {t('fnf-checker.basicDAUsed', { amount: formatINR(basicDA) })}
+          </p>
+        )}
+        {estimating && estimate && (
+          <Card className="space-y-2">
+            <h3 className="text-[15px] font-semibold">{t('fnf-checker.estimate.ask.title')}</h3>
+            <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed">
+              <li>{t('fnf-checker.estimate.ask.statement')}</li>
+              {estimateGratuity > 0 && <li>{t('fnf-checker.estimate.ask.gratuity')}</li>}
+              <li>{t('fnf-checker.estimate.ask.date')}</li>
+            </ul>
+            <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.estimate.ask.then')}</p>
+          </Card>
+        )}
+        {estimating && !isExample && estimate && (
+          <ShareRow
+            copyText={estimateCopy}
+            copyLabel={t('ui.copyResult')}
+            copiedLabel={t('ui.copied')}
+            printLabel={t('ui.print')}
+          />
+        )}
+        {!estimating && result && (
           <Card>
             <h3 className="mb-2 text-[15px] font-semibold">{t('fnf-checker.audit')}</h3>
             {result.lines.map((line) => (
@@ -267,7 +479,7 @@ function Body() {
             ))}
           </Card>
         )}
-        {result?.flags.map((f) => (
+        {!estimating && result?.flags.map((f) => (
           <p key={f.id} className={`text-[13px] ${f.severity === 'red' ? 'text-alarm' : 'text-amberflag'}`}>
             {t(`fnf-checker.flag.${f.id}`, f.params)}
           </p>
@@ -275,15 +487,15 @@ function Body() {
         {/* Decided 2026-09-27: an unknown work week takes the five-day reading,
             the one that agrees with a user who says gratuity is due. Said out
             loud, because on a six-day week the same dates may not qualify. */}
-        {workWeekDays === undefined && result != null && result.gratuityNotOnSheet > 0 && weekChangesGratuity && (
+        {!estimating && workWeekDays === undefined && result != null && result.gratuityNotOnSheet > 0 && weekChangesGratuity && (
           <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.weekAssumed')}</p>
         )}
-        {usesBasicDA && result != null && result.gratuityNotOnSheet > 0 && (
+        {!estimating && usesBasicDA && result != null && result.gratuityNotOnSheet > 0 && (
           <p className="text-[13px] leading-snug text-ink-soft">
             {t('fnf-checker.basicDAUsed', { amount: formatINR(basicDA) })}
           </p>
         )}
-        {!isExample && result && (
+        {!estimating && !isExample && result && (
           <Card className="space-y-3">
             <h3 className="text-[15px] font-semibold">{t('fnf-checker.mailTitle')}</h3>
             {disputes.length === 0 ? (
@@ -301,7 +513,7 @@ function Body() {
             )}
           </Card>
         )}
-        {!isExample && result && (
+        {!estimating && !isExample && result && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
@@ -312,7 +524,28 @@ function Body() {
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">
-        <h2 className="text-[18px] font-semibold leading-snug">{t('fnf-checker.formTitle')}</h2>
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-[14px] font-semibold text-ink">{t('fnf-checker.mode.label')}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(['checker', 'estimate'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                data-fnf-mode={m}
+                aria-pressed={mode === m}
+                onClick={() => set({ mode: m })}
+                className={`min-h-[44px] w-full rounded-xl border px-3 py-2.5 text-left text-[14px] font-semibold text-ink transition-colors ${
+                  mode === m ? 'border-saffron bg-saffron-soft' : 'border-field bg-card hover:border-ink-soft'
+                }`}
+              >
+                {t(`fnf-checker.mode.${m}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <h2 className="text-[18px] font-semibold leading-snug">
+          {t(estimating ? 'fnf-checker.estimate.formTitle' : 'fnf-checker.formTitle')}
+        </h2>
         <PrivacyLine />
         <DateField label={t('fnf-checker.join')} value={draft.joinDate} onChange={(v) => set({ joinDate: v })} />
         <DateField label={t('fnf-checker.lwd')} hint={t('fnf-checker.lwdHint')} value={draft.lastWorkingDay} onChange={(v) => set({ lastWorkingDay: v })} />
@@ -325,11 +558,32 @@ function Body() {
             rememberCurrentJob({ monthlyBasic: v })
           }}
         />
-        <MoneyField label={t('fnf-checker.gross')} hint={t('fnf-checker.grossHint')} placeholder={t('ui.money.placeholderMonthly')} value={draft.monthlyGross} onChange={(v) => set({ monthlyGross: v })} />
+        {/* "(claimed)" belongs to a sheet; in estimate mode there is none. */}
+        <MoneyField
+          label={t(estimating ? 'fnf-checker.estimate.gross' : 'fnf-checker.gross')}
+          hint={t('fnf-checker.grossHint')}
+          placeholder={t('ui.money.placeholderMonthly')}
+          value={draft.monthlyGross}
+          onChange={(v) => set({ monthlyGross: v })}
+        />
         <NumberField label={t('fnf-checker.unpaid')} suffix={t('unit.days')} value={draft.unpaidLeaveDays} onChange={(v) => set({ unpaidLeaveDays: v })} />
-        <MoneyField label={t('fnf-checker.noticeAmt')} hint={t('fnf-checker.noticeHint')} value={draft.noticeRecovery} onChange={(v) => set({ noticeRecovery: v })} />
-        <Toggle label={t('fnf-checker.gratuity')} hint={t('fnf-checker.gratuityHint')} checked={draft.gratuityEligible} onChange={(v) => set({ gratuityEligible: v })} />
-        {draft.gratuityEligible && (
+        {estimating ? (
+          <NumberField
+            label={t('fnf-checker.estimate.leave')}
+            hint={t('fnf-checker.estimate.leaveHint')}
+            suffix={t('unit.days')}
+            integer
+            value={draft.leaveDays}
+            onChange={(v) => set({ leaveDays: v })}
+          />
+        ) : (
+          <>
+            <MoneyField label={t('fnf-checker.noticeAmt')} hint={t('fnf-checker.noticeHint')} value={draft.noticeRecovery} onChange={(v) => set({ noticeRecovery: v })} />
+            <Toggle label={t('fnf-checker.gratuity')} hint={t('fnf-checker.gratuityHint')} checked={draft.gratuityEligible} onChange={(v) => set({ gratuityEligible: v })} />
+          </>
+        )}
+        {/* Estimate mode always works gratuity out, so it always needs the week. */}
+        {(estimating || draft.gratuityEligible) && (
           <>
             <Toggle
               label={t('gratuity.week5.label')}
@@ -346,13 +600,18 @@ function Body() {
             )}
           </>
         )}
-        <TextField
-          label={t('fnf-checker.mailHr')}
-          hint={t('fnf-checker.mailHrHint')}
-          value={draft.hrName}
-          onChange={(v) => set({ hrName: v })}
-        />
-        <TextField label={t('fnf-checker.mailYou')} value={draft.yourName} onChange={(v) => set({ yourName: v })} />
+        {/* Only the dispute mail uses these, and estimate mode has no mail. */}
+        {!estimating && (
+          <>
+            <TextField
+              label={t('fnf-checker.mailHr')}
+              hint={t('fnf-checker.mailHrHint')}
+              value={draft.hrName}
+              onChange={(v) => set({ hrName: v })}
+            />
+            <TextField label={t('fnf-checker.mailYou')} value={draft.yourName} onChange={(v) => set({ yourName: v })} />
+          </>
+        )}
         <p className="text-xs leading-snug text-ink-faint">{t('ui.currentJob')}</p>
       </Card>
       <NextStep className="lg:order-last lg:col-start-2" from="fnf-checker" />

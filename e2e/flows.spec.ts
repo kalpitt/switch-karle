@@ -462,3 +462,68 @@ test('tool pages on a phone: Next comes after the form, on screen and in reading
     expect(order, path).toEqual({ domAfter: true, below: true })
   }
 })
+
+// 2026-11-28: someone laid off usually has no settlement sheet yet. Arriving
+// from the laid-off page opens the estimate; Neha's own numbers give salary for
+// 12 of 31 days plus 7 years' gratuity, both lines and the total on one screen.
+test('F&F from the laid-off page: estimate mode, Neha’s total with salary and gratuity lines', async ({ page }) => {
+  await open(page, '/start/laid-off/')
+  await page.getByRole('link', { name: 'Start' }).click()
+  await expect(page).toHaveURL(/\/fnf-checker\/$/)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'I don’t have it yet' })).toHaveAttribute('aria-pressed', 'true')
+  // No sheet, so no mail and none of its fields, and no "(claimed)".
+  await expect(page.getByLabel('Your name')).toHaveCount(0)
+  await expect(page.getByLabel('Monthly gross (claimed)')).toHaveCount(0)
+
+  await page.getByLabel('Join date', { exact: true }).fill('2020-03-02')
+  await page.getByLabel('Last working day', { exact: true }).fill('2026-12-12')
+  // A money field swaps its lakh commas for plain digits on focus; focus first so
+  // fill() replaces the whole figure instead of landing after that re-render.
+  for (const [name, value] of [['Monthly basic', '35000'], ['Monthly gross', '85000']]) {
+    const field = page.getByLabel(name, { exact: true })
+    await field.click()
+    await field.fill(value)
+  }
+
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('HR should pay you about')
+  await expect(hero).toContainText('₹1,74,249')
+  await expect(hero).not.toContainText('claimed')
+  await hero.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  const salary = hero.locator('[data-estimate-line="salary-final-month"]')
+  const gratuity = hero.locator('[data-estimate-line="gratuity"]')
+  await expect(salary).toContainText('Salary up to 12 December 2026')
+  await expect(salary).toContainText('12 of 31 days × ₹85,000')
+  await expect(gratuity).toContainText('7 years × ₹35,000 × 15/26')
+  await expect(hero.getByText('₹32,903')).toBeInViewport()
+  await expect(hero.getByText('₹1,41,346')).toBeInViewport()
+  await expect(hero.getByText('Total, gratuity included')).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'What to ask HR for in writing' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dispute mail draft' })).toHaveCount(0)
+
+  // Leave days add a line; the choice and the figures survive a reload.
+  await page.getByLabel('Leave days left (optional)').fill('18')
+  await expect(hero.locator('[data-estimate-line="leave-encashment"]')).toContainText('18 days × ₹35,000 ÷ 30')
+  await expect(hero).toContainText('₹1,95,249')
+  await page.reload()
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'I don’t have it yet' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('[data-result-hero]')).toContainText('₹1,95,249')
+})
+
+test('F&F opened directly stays the sheet checker, and a tapped choice is kept', async ({ page }) => {
+  await open(page, '/fnf-checker/')
+  await expect(page.getByRole('button', { name: 'I have HR’s settlement sheet' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Monthly gross (claimed)')).toBeVisible()
+  await page.getByRole('button', { name: 'I don’t have it yet' }).click()
+  await expect(page.getByLabel('Monthly gross', { exact: true })).toBeVisible()
+  // Switching mode is not typing: the figures are still the sample, so the Example bar stays.
+  await expect(page.locator('[data-example-bar]')).toBeVisible()
+  await page.getByRole('button', { name: 'I have HR’s settlement sheet' }).click()
+  await page.getByLabel('Unpaid leave days').fill('1')
+  await page.getByRole('button', { name: 'I don’t have it yet' }).click()
+  await page.reload()
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'I don’t have it yet' })).toHaveAttribute('aria-pressed', 'true')
+})

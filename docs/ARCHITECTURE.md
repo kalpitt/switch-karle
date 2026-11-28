@@ -380,6 +380,25 @@ lives on the current-job record, never the plan.
 |---|---|---|
 | `src/data/currentJob.ts` | `switchkarle.current-job.v1` | facts about the employer: pay, `noticePeriodDays`, `joinDate`, `workWeekDays`, `coveredByAct` |
 | `src/data/plan.ts` | `switchkarle.plan.v1` | what the plan invented: `reason`, `hikeCreditMonth` + `hikeCreditYear`, `resignDate`, `lookingSince`, `ticks`, `companies`, `hasBond`, `calendarAddedOn` |
+| `src/tools/fnf-checker/index.tsx` | `switchkarle.fnf.v1` | the F&F checker's draft: dates, basic, gross, unpaid leave, notice recovery, the gratuity toggle, the two mail names, and since 2026-11-28 `mode` (`checker` or `estimate`, written only when the person taps a choice) and `leaveDays` (estimate mode) |
+
+**The F&F checker has two modes (2026-11-28).** "I have HR's settlement
+sheet" is the checker as it always was: `auditFnF`, claimed against
+recomputed, the dispute mail. "I don't have it yet" runs `estimateFnF` in
+`src/engine/fnf.ts`: the final month's salary (gross × day of the month ÷
+days in that month, the `final-month-salary` convention), gratuity worked out
+whatever the checker's toggle says, unused leave at basic ÷ 30 (gross only,
+via `leaveEncash`), less unpaid leave; the total is the sum of the rounded
+lines, and the page names what it leaves out (notice pay, severance, bonus,
+reimbursements). Estimate mode hides the notice recovery, the gratuity toggle,
+the mail names and the mail, and shows a "what to ask HR for in writing" card.
+Its receipt is `FNF_MODE_SOURCES.estimate` in `src/data/sources.ts`. With no
+saved `mode`, the island opens in estimate mode when `document.referrer` is
+this origin's `/start/laid-off/` (or `/hi/start/laid-off/`), otherwise in the
+checker; it reads the referrer itself, so `Base.astro`'s inline script and its
+CSP hash are unchanged. A draft saved before 2026-11-28 loads as before: the
+default fills `leaveDays`, and an absent or unknown `mode` stays unset.
+Switching mode is not an edit for the Example bar.
 
 **One home per fact, and it is load-bearing.** A join date in both records is
 how someone types it once and sees two different gratuity dates.
@@ -544,6 +563,7 @@ Ship with goldens. A constant's status lives beside its code:
 | Relocation PT table | `src/engine/professionalTax.ts`, `src/engine/relocation.ts` | Incomplete by design (unverified states → ₹0: JH, CG, ML, TR, Other). MH, GJ, AP, WB, KL figures not primary-verified; see the file header for what was and was not reached |
 | Form 16 combined: one standard deduction per person (s.19(1) Sl. 2, s.15(2)) · advance-tax interest s.404/s.424/s.425 (not computed) | `src/engine/form16.ts` | **VERIFIED 2026-11-28** (ITA 2025 as amended by the Finance Act 2026) |
 | Old Form 12B is Form No. 122 (Rule 204(1)) | `src/engine/taxDeclaration.ts`, form16-shock and tax-declaration copy | **VERIFIED 2026-11-28** (Income-tax Rules, 2026) |
+| Final month's salary in F&F estimate mode: gross × day of the month of the last working day ÷ days in that month | `src/engine/fnf.ts` (`estimateFnF`) | **Convention** 2026-11-28 (`final-month-salary`): no statute fixes how a part month is paid; separate from the unpaid-leave ÷ 30 |
 | Notice pay: no GST (Circular 178 para 7.5; Madras HC GE T&D 2019); leave against notice needs the employer's agreement (Delhi HC Adarsh Kalhia 2026) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-11-28** |
 | Gratuity at 4 years + 190/240 days | `src/engine/gratuity.ts` | **Unsettled in law**: Madras, Kerala and Calcutta High Courts yes; Karnataka no. Shown as `unsettled` |
 | Decoder in-hand (uses the engine) | `/decoder/` | Shipped; inherits row statuses above |
