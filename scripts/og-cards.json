@@ -1,0 +1,312 @@
+[
+  {
+    "name": "default",
+    "title": "The whole job switch, from “I’m done here” to surviving notice and day 90.",
+    "pill": "Free. No login. Made for India.",
+    "v": "f71a8689"
+  },
+  {
+    "name": "home",
+    "slug": "",
+    "title": "Changing jobs? Free tools for every step.",
+    "sub": "Calculators and letters for salary, notice, gratuity, PF and tax.",
+    "pill": "Free. No login. Made for India.",
+    "v": "fded0b96"
+  },
+  {
+    "name": "tools",
+    "slug": "tools",
+    "title": "All tools, by step",
+    "sub": "From deciding to leave to your first 90 days in the new job.",
+    "pill": "Free. No login. Made for India.",
+    "v": "e5802161"
+  },
+  {
+    "name": "resign-date",
+    "slug": "resign-date",
+    "title": "When to resign: your gratuity and hike dates",
+    "sub": "Three questions, no salary needed. Get the first safe day to resign.",
+    "pill": "Free. No login. Made for India.",
+    "v": "a43b7538"
+  },
+  {
+    "name": "start-leaving",
+    "slug": "start/leaving",
+    "title": "Thinking of leaving",
+    "sub": "Find the first day you can resign, and what leaving costs you.",
+    "pill": "Free. No login. Made for India.",
+    "v": "99f78674"
+  },
+  {
+    "name": "start-applying",
+    "slug": "start/applying",
+    "title": "Applying or interviewing",
+    "sub": "See what a CTC really pays each month, before you quote a number.",
+    "pill": "Free. No login. Made for India.",
+    "v": "8fc2f365"
+  },
+  {
+    "name": "start-offer",
+    "slug": "start/offer",
+    "title": "I have an offer",
+    "sub": "See how much more the offer puts in your bank each month.",
+    "pill": "Free. No login. Made for India.",
+    "v": "dfa24bc1"
+  },
+  {
+    "name": "start-notice",
+    "slug": "start/notice",
+    "title": "Notice period and exit",
+    "sub": "Resignation letter, talk with your manager, notice, final settlement.",
+    "pill": "Free. No login. Made for India.",
+    "v": "b8622e60"
+  },
+  {
+    "name": "start-joining",
+    "slug": "start/joining",
+    "title": "Joining a new job",
+    "sub": "Move your PF, plan your tax and prepare for the background check.",
+    "pill": "Free. No login. Made for India.",
+    "v": "f9244e35"
+  },
+  {
+    "name": "start-laid-off",
+    "slug": "start/laid-off",
+    "title": "Laid off or asked to leave",
+    "sub": "Check your final settlement, gratuity, leave pay and health cover gap.",
+    "pill": "Free. No login. Made for India.",
+    "v": "1eaf937c"
+  },
+  {
+    "name": "decoder",
+    "slug": "decoder",
+    "title": "In-hand salary calculator",
+    "sub": "See what a CTC actually puts in your bank each month, and what to question in the offer.",
+    "pill": "Free. No login. Made for India.",
+    "v": "fe6c8e47"
+  },
+  {
+    "name": "offer-comparison",
+    "slug": "offer-comparison",
+    "title": "Offer comparison",
+    "sub": "Put two or three offers side by side and see which pays more in-hand.",
+    "pill": "Free. No login. Made for India.",
+    "v": "04557627"
+  },
+  {
+    "name": "resignation-letter",
+    "slug": "resignation-letter",
+    "title": "Resignation letter",
+    "sub": "Write your resignation in one of three tones, with your last working day worked out.",
+    "pill": "Free. No login. Made for India.",
+    "v": "609b7fd3"
+  },
+  {
+    "name": "real-hike",
+    "slug": "real-hike",
+    "title": "In-hand hike calculator",
+    "sub": "See how much more reaches your bank, not just how much bigger the CTC is.",
+    "pill": "Free. No login. Made for India.",
+    "v": "38ab162a"
+  },
+  {
+    "name": "variable-reality",
+    "slug": "variable-reality",
+    "title": "Variable pay: what you actually get",
+    "sub": "See your monthly in-hand if the variable pays 0%, 50% or 100%.",
+    "pill": "Free. No login. Made for India.",
+    "v": "2544b595"
+  },
+  {
+    "name": "bonus-clawback",
+    "slug": "bonus-clawback",
+    "title": "Joining bonus payback",
+    "sub": "See what you repay, tax included, if you leave within the period in which you must pay the bonus back.",
+    "pill": "Free. No login. Made for India.",
+    "v": "0abd44ad"
+  },
+  {
+    "name": "esop-reality",
+    "slug": "esop-reality",
+    "title": "ESOP cost and tax",
+    "sub": "See the cash you need to exercise your options and the tax due that day.",
+    "pill": "Free. No login. Made for India.",
+    "v": "1fd31300"
+  },
+  {
+    "name": "relocation",
+    "slug": "relocation",
+    "title": "City move calculator",
+    "sub": "See how your in-hand changes when the same CTC moves to another city.",
+    "pill": "Free. No login. Made for India.",
+    "v": "97227a10"
+  },
+  {
+    "name": "fake-offer",
+    "slug": "fake-offer",
+    "title": "Fake offer check",
+    "sub": "Spot the signs of a job scam before you pay or share any document.",
+    "pill": "Free. No login. Made for India.",
+    "v": "2abc4d72"
+  },
+  {
+    "name": "notice-buyout",
+    "slug": "notice-buyout",
+    "title": "Notice buyout calculator",
+    "sub": "Work out what it costs to leave before your notice period ends.",
+    "pill": "Free. No login. Made for India.",
+    "v": "0cc18a85"
+  },
+  {
+    "name": "gratuity",
+    "slug": "gratuity",
+    "title": "Gratuity calculator",
+    "sub": "Find the date you qualify for gratuity and roughly how much you get.",
+    "pill": "Free. No login. Made for India.",
+    "v": "ce262dec"
+  },
+  {
+    "name": "leave-encashment",
+    "slug": "leave-encashment",
+    "title": "Leave encashment calculator",
+    "sub": "Work out what your unused leave pays out and how much of it is taxed.",
+    "pill": "Free. No login. Made for India.",
+    "v": "ed642319"
+  },
+  {
+    "name": "fnf-checker",
+    "slug": "fnf-checker",
+    "title": "Full-and-final (F&F) settlement check",
+    "sub": "Check your full-and-final settlement line by line and get a dispute email.",
+    "pill": "Free. No login. Made for India.",
+    "v": "aec590c1"
+  },
+  {
+    "name": "form16-shock",
+    "slug": "form16-shock",
+    "title": "Two-job tax check",
+    "sub": "See if two employers in one year leave you owing tax, before March.",
+    "pill": "Free. No login. Made for India.",
+    "v": "79a335fe"
+  },
+  {
+    "name": "what-to-say",
+    "slug": "what-to-say",
+    "title": "What to say",
+    "sub": "Words for the hard conversations of a job switch. Pick your situation, then copy it or say it.",
+    "pill": "Free. No login. Made for India.",
+    "v": "e37a8683"
+  },
+  {
+    "name": "counter-offer",
+    "slug": "counter-offer",
+    "title": "Counter-offer check",
+    "sub": "Compare the counter with your outside offer in-hand before you decide to stay.",
+    "pill": "Free. No login. Made for India.",
+    "v": "cfa1932a"
+  },
+  {
+    "name": "handover-doc",
+    "slug": "handover-doc",
+    "title": "Handover note",
+    "sub": "Write the handover your replacement needs, ready to paste into an email.",
+    "pill": "Free. No login. Made for India.",
+    "v": "a92b5ca2"
+  },
+  {
+    "name": "relieving-chaser",
+    "slug": "relieving-chaser",
+    "title": "Relieving letter emails",
+    "sub": "Three follow-ups, for day 7, 14 and 30, when your relieving letter is late.",
+    "pill": "Free. No login. Made for India.",
+    "v": "f044ad1d"
+  },
+  {
+    "name": "epf-transfer",
+    "slug": "epf-transfer",
+    "title": "PF transfer guide",
+    "sub": "Move your PF to the new employer and fix what usually blocks it.",
+    "pill": "Free. No login. Made for India.",
+    "v": "e039afbc"
+  },
+  {
+    "name": "bgv-prep",
+    "slug": "bgv-prep",
+    "title": "Background check (BGV) prep",
+    "sub": "Know what the background check will find and have the papers ready.",
+    "pill": "Free. No login. Made for India.",
+    "v": "30154742"
+  },
+  {
+    "name": "insurance-gap",
+    "slug": "insurance-gap",
+    "title": "Health cover gap",
+    "sub": "Count the days you have no health cover between jobs.",
+    "pill": "Free. No login. Made for India.",
+    "v": "507b9f81"
+  },
+  {
+    "name": "tax-declaration",
+    "slug": "tax-declaration",
+    "title": "New-job tax declaration",
+    "sub": "Pick a tax regime and know which proofs to give your new employer.",
+    "pill": "Free. No login. Made for India.",
+    "v": "15a394b3"
+  },
+  {
+    "name": "notice-tracker",
+    "slug": "notice-tracker",
+    "title": "Notice period checklist",
+    "sub": "Count down your notice and tick off full-and-final (F&F), laptop return, PF and insurance.",
+    "pill": "Free. No login. Made for India.",
+    "v": "0dd92422"
+  },
+  {
+    "name": "offer-goes-cold",
+    "slug": "offer-goes-cold",
+    "title": "New offer gone quiet",
+    "sub": "What to do if the new company stops replying while you serve notice.",
+    "pill": "Free. No login. Made for India.",
+    "v": "8d8faf84"
+  },
+  {
+    "name": "bond-scanner",
+    "slug": "bond-scanner",
+    "title": "Bond and clause check",
+    "sub": "Paste a bond or non-compete clause and see what is worth asking a lawyer about.",
+    "pill": "Free. No login. Made for India.",
+    "v": "b6adf15c"
+  },
+  {
+    "name": "redactor",
+    "slug": "redactor",
+    "title": "Hide details in a payslip",
+    "sub": "Hide PAN, Aadhaar, phone numbers and amounts in a payslip before you share it.",
+    "pill": "Free. No login. Made for India.",
+    "v": "c4efdcef"
+  },
+  {
+    "name": "clause-library",
+    "slug": "clause-library",
+    "title": "Offer letter clauses explained",
+    "sub": "Plain-English notes on notice, bond, variable and PF clauses.",
+    "pill": "Free. No login. Made for India.",
+    "v": "2168620b"
+  },
+  {
+    "name": "tracker",
+    "slug": "tracker",
+    "title": "Application tracker",
+    "sub": "Keep every application, its CTC and next step on one private board.",
+    "pill": "Free. No login. Made for India.",
+    "v": "4c1797ce"
+  },
+  {
+    "name": "prompts",
+    "slug": "prompts",
+    "title": "Questions to ask AI",
+    "sub": "Ready-made questions to paste into ChatGPT or any AI, to research a company and prepare.",
+    "pill": "Free. No login. Made for India.",
+    "v": "d830f309"
+  }
+]

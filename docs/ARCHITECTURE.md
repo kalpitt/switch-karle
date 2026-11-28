@@ -72,7 +72,10 @@ wired to `VerdictBanner` + `Disclaimer` + `NextStep` → registry row with its
 `journey` stage → a `NEXT_STEP` entry in `data/journey.ts` → `en.ts` keys**. The
 catch-all picks up the slug. `node scripts/new-tool.mjs <slug>` scaffolds that
 loop (and patches `ToolIslands.astro` with one static import — Astro cannot hydrate a
-variable component).
+variable component). A new tool also gets a link-preview card: run
+`UPDATE_OG=1 npx vitest run src/data/ogCards.test.ts && node scripts/make-og-images.mjs`
+(see "Head contract"); the same command after changing a tool's title or short
+description.
 
 **Journey stages and the "Next" link.** Each tool's stage is `ToolDef.journey`
 (one of the seven in `PRODUCT.md`, mapping approved 2026-10-31). `NEXT_STEP` in
@@ -134,10 +137,26 @@ the plan before stage 6 (the person just backed out of an offer).
 
 Every prerendered HTML route has a unique `<title>`, meta description, canonical,
 OG title/description/url/image, `og:site_name`, `og:locale` and `og:image:alt`
-(1200×630: `public/og/default.png` on English pages, `public/og/default-hi.png`
-on Hindi ones, each about 16 KB, rendered by `scripts/make-og-images.mjs` from
-`app.tagline`), `twitter:card=summary_large_image`, and `hreflang` en + hi +
-x-default. Hindi
+and `og:image:type` (1200×630 PNG), `twitter:card=summary_large_image`, and
+`hreflang` en + hi + x-default.
+
+**Preview cards (2026-11-28).** Every English page people send has its own
+card: home, `/tools/`, `/resign-date/`, the six `/start/<id>/` pages and every
+tool page, at `public/og/p/<name>.png` (`start/offer` → `start-offer`, home →
+`home`), each about 20 KB. The list and its text are one function,
+`ogCards()` in `src/data/ogCards.ts`: title from the page's own name
+(`titleKey`, `door.<id>.name`, `home.headline`, ...), one line from the tool's
+`descKey` or an `og.*` key, and the `og.pill` footer. Other English pages (about,
+privacy, terms, sources, the 404) use `public/og/default.png`; Hindi pages keep
+`public/og/default-hi.png` until the Hindi pass redraws it. The image URL ends
+in `?v=<hash of the card text>` so WhatsApp, LinkedIn and Facebook caches pick
+up a redrawn card; `og:image:alt` is the card's title and line.
+`ogCards.test.ts` fails when a card's text differs from `scripts/og-cards.json`
+(the text each PNG was drawn with) or a PNG is missing; the fix is
+`UPDATE_OG=1 npx vitest run src/data/ogCards.test.ts && node scripts/make-og-images.mjs`
+(by hand, needs Chromium; the build never does). The generator fails if text
+overflows. `check-seo` fails when a page's og:image is not a 1200×630 PNG in
+`dist/` under 300 KB. `og/**` stays out of the service worker precache. Hindi
 titles use `— स्विच कर ले` so they do not collide with English. Home adds JSON-LD
 `WebApplication`. `/hi/` twins live at `src/pages/hi/`.
 
@@ -199,6 +218,15 @@ their own AI tab; user exports JSON (the tracker's board export, or the
 footer's "Back up or restore", `src/lib/backup.ts`, which writes every
 `switchkarle.*` key to one file on the device and restores from it); user
 downloads a share image.
+
+**"Send this to a friend" (2026-11-28).** `ShareBlock` (rendered by `Shell`
+between `<main>` and the footer, English pages only) on home, step pages, the
+plan and tool pages: WhatsApp (`wa.me`), LinkedIn (`share-offsite`, only where
+the phone has no share sheet, because it opens a public post), Copy link, and
+the phone's share sheet. Links are built by `shareLinks()` in `src/lib/share.ts`
+from `SITE` + `BASE` + the path: no query string, no tracking tags, nothing typed
+or stored. The one hash kept is a What to say situation. Plain links only: no
+counter, no third-party script.
 
 Local-first is the **default**, not the boundary — that changed on 2026-08-30.
 User data may leave the device only to deliver a feature the user explicitly
