@@ -86,7 +86,6 @@ export const HINDI_PENDING: string[] = [
   'door.also',
   'door.all',
   'door.planTitle',
-  'door.notice.which',
   'door.offer.when.decoder',
   'door.laid-off.name',
   'door.laid-off.leadWhy',
@@ -202,4 +201,7 @@ export const HINDI_PENDING: string[] = [
   'resignation-letter.verdictNext',
   'source.last-working-day',
   'sourceNote.last-working-day',
+  'plan.week.ask',
+  'plan.gratuity.workingDays',
+  'door.notice.when.resignation-letter',
 ]

@@ -32,11 +32,11 @@ export const en: Record<string, string> = {
   'plan.week.title': 'When is your gratuity safe? It depends on your work week.',
   'plan.week.five': 'I work five days a week',
   'plan.week.six': 'I work six days a week',
-  'plan.week.ask': 'Tap your work week to go on.',
+  'plan.week.ask': 'Tap your work week to see your safe resign date.',
   'plan.gratuity.past': 'Your gratuity was already safe on {date}, {days} days ago.',
   'plan.gratuity.ahead': 'Your gratuity is safe from {date}, {days} days away.',
   'plan.gratuity.workingDays':
-    'This counts working days, not calendar days — weekly offs do not count. Public holidays and unpaid or unearned leave can push it later, so treat this as the earliest possible date. Five full years is the date no one can argue with.',
+    'Gratuity needs 5 years of service. Courts have read 4 years plus 190 working days (240 on a six-day week) as 5 years, and so do we. Weekly offs do not count, and public holidays or unpaid leave can push the date later, so this is the earliest it can be. Your 5-year date, {fiveYearDate}, is the date no one can argue with.',
   'plan.gratuity.notice':
     'Notice counts as service. Resign on or after {from} and your last working day still reaches {date}. If early release or a notice buyout moves your last day before {date}, you lose it.',
   'plan.gratuity.noticeNow':
@@ -342,7 +342,7 @@ export const en: Record<string, string> = {
   'door.offer.leadWhy': 'Put the offer beside your current pay and see how much more reaches your bank each month.',
   'door.notice.name': 'Notice period and exit',
   'door.notice.what': 'Notice period, final settlement, relieving letter.',
-  'door.notice.leadWhy': 'Write your resignation letter, with your last working day worked out.',
+  'door.notice.leadWhy': 'Count down to your last day and tick off handover, final settlement, PF and the relieving letter, each with a date.',
   'door.joining.name': 'Joining a new job',
   'door.joining.what': 'PF transfer, tax and your background check.',
   'door.joining.leadWhy': 'Move your PF to the new employer, and fix what usually blocks it.',
@@ -356,8 +356,8 @@ export const en: Record<string, string> = {
   'door.also': 'Also useful now',
   'door.all': 'All tools for this step',
   'door.planTitle': 'Resign-date plan',
-  'door.notice.which': 'Already resigned or on notice? Go to the notice period checklist.',
   'door.applying.when.expected-ctc': 'Asked for your expected CTC:',
+  'door.notice.when.resignation-letter': 'Not resigned yet:',
   'door.offer.when.decoder': 'Only the offer, without your current pay:',
   'door.offer.when.offer-comparison': 'Two or three offers:',
   'door.seoTitle': '{name}: where to start',

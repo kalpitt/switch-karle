@@ -101,7 +101,7 @@ describe('outbound actions stay behind the unlock', () => {
 
 describe('an untouched example is marked as an example on every screen, and never saved', () => {
   it('guards every savePlan call with touched', () => {
-    const submitQuestions = door.match(/function submitQuestions\(\)[\s\S]*?\n  \}/)?.[0] ?? ''
+    const submitQuestions = door.match(/function submitQuestions\([\s\S]*?\n  \}/)?.[0] ?? ''
     const pickResignDate = door.match(/function pickResignDate\([\s\S]*?\n  \}/)?.[0] ?? ''
     const startLooking = door.match(/function startLooking\(\)[\s\S]*?\n  \}/)?.[0] ?? ''
     const saveReason = door.match(/function saveReason\([\s\S]*?\n  \}/)?.[0] ?? ''
@@ -174,10 +174,18 @@ describe('the calendar download works on phones and says what happened', () => {
 describe('the week is asked only when it changes a date, and each screen change moves focus', () => {
   it('the questions cannot go on while a live fork is unanswered, and say why instead of greying out', () => {
     expect(door).toMatch(/weekChangesADate\(forkCliffs, input\.asOf, input\.noticePeriodDays\)/)
-    expect(door).toMatch(/dateStepReachable\(coveredByAct, forkCliffs\.length === 2, job\.workWeekDays, weekMatters\)/)
-    const submit = door.match(/function submitQuestions\(\)[\s\S]*?\n  \}/)?.[0] ?? ''
+    const submit = door.match(/function submitQuestions\([\s\S]*?\n  \}/)?.[0] ?? ''
+    // The week just tapped is passed in, not read from state that has not re-rendered yet (round 3, 1.1).
+    expect(submit).toMatch(/const week = chosenWeek \?\? job\.workWeekDays/)
+    expect(submit).toMatch(/dateStepReachable\(coveredByAct, forkCliffs\.length === 2, week, weekMatters\)/)
+    expect(submit).toMatch(/workWeekDays: week/)
     expect(submit).toMatch(/if \(!reachable\) \{\s*\n\s*setWeekBlocked\(true\)/)
     expect(submit.indexOf('setWeekBlocked(true)')).toBeLessThan(submit.indexOf("setStep('dates')"))
+  })
+
+  it('a tap on a week goes on to the options when nothing else is missing (round 3, 1.1)', () => {
+    const choose = door.match(/function chooseWeek\([\s\S]*?\n  \}/)?.[0] ?? ''
+    expect(choose).toMatch(/if \(today !== '' && problems\.length === 0\) submitQuestions\(days\)/)
   })
 
   it('the fork shows only when the week matters, and the blocked ask uses the alarm colour as an alert', () => {
