@@ -10,6 +10,25 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-11-28 — Link previews per page, and "send this to a friend"
+
+**Kalpit picked it** (2026-11-28, "all" from the coordinator's list, with "well
+specced and well reviewed"). Every English page people send gets its own preview
+card, and home, step pages, the plan and tool pages get a share block with
+WhatsApp, Copy link, the phone's share sheet and (where there is no share sheet)
+LinkedIn. Choices made in the spec and its review:
+- The link carries only the page address. No UTM or ref tags, no counters, no
+  numbers: a share never tells us anything and never carries what was typed.
+- LinkedIn only where the phone has no share sheet: its share link opens a
+  public post, and many readers are quietly planning to leave.
+- The card pill says "Free. No login. Made for India." The old "100% private —
+  runs entirely in your browser" stops being true for the whole site once the
+  callback fixer sends text to our server.
+- A share button the visitor chooses to tap, with nothing counted, is building
+  so distribution is easy later (AGENTS.md rule 5), not distribution activity.
+
+---
+
 ## 2026-11-28 — The last working day is counted the courts' way
 
 Decided in the CA review thread (the project's coordinator made the call;

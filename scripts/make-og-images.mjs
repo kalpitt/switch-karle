@@ -1,66 +1,50 @@
-// Renders the two link-preview ("share") images: public/og/default.png
-// (English) and public/og/default-hi.png (Hindi), 1200x630, each under 150 KB.
+// Draws the link-preview ("share") images: one 1200x630 PNG per card in
+// scripts/og-cards.json — public/og/p/<name>.png, and public/og/default.png for
+// pages without a card of their own. Each must stay under 100 KB.
 //
-// Run it by hand after the tagline changes: `node scripts/make-og-images.mjs`.
-// It is not part of the build, so the build never needs a browser.
+// The card list and its text live in src/data/ogCards.ts (from the dictionary).
+// When a title or description changes, the drift test fails; then run:
 //
-// The text comes from the dictionaries (app.tagline, app.privacyBadge), so the
-// card cannot drift from the site's own words. Latin text uses the Inter file
-// the site ships. Devanagari needs a Devanagari font installed on the machine
-// (Noto Sans Devanagari is the one the Hindi card was made with); pass its path
-// as DEVANAGARI_FONT=/path/to/font.woff2 if it is not a system font.
-import { readFileSync, statSync } from 'node:fs'
+//   UPDATE_OG=1 npx vitest run src/data/ogCards.test.ts && node scripts/make-og-images.mjs
+//
+// Not part of the build, so the build never needs a browser. If the bundled
+// Playwright cannot find its browser, pass CHROMIUM=/path/to/chromium.
+// Set OG_SHEET=/some/dir to also write a contact sheet of every card there.
+//
+// public/og/default-hi.png (Hindi pages) is not redrawn here: Hindi is hidden
+// until its translation pass (2026-11-19), which redraws it with a Hindi pill.
+import { mkdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const MAX_BYTES = 150 * 1024
-
-/** Reads one `'key': '...'` value out of a dictionary source file. */
-function dictValue(file, key) {
-  const src = readFileSync(`${root}src/i18n/${file}`, 'utf8')
-  const re = new RegExp(`'${key.replace('.', '\\.')}':\\s*'((?:[^'\\\\]|\\\\.)*)'`)
-  const m = src.match(re)
-  if (!m) throw new Error(`${key} not found in ${file}`)
-  return m[1].replace(/\\'/g, "'")
-}
-
-const cards = {
-  en: {
-    tagline: dictValue('en.ts', 'app.tagline'),
-    // The badge minus its last clause; the card has room for one line.
-    badge: dictValue('en.ts', 'app.privacyBadge').split(',')[0],
-  },
-  hi: {
-    tagline: dictValue('hi.ts', 'app.tagline'),
-    badge: dictValue('hi.ts', 'app.privacyBadge').split(',')[0],
-  },
-}
+const MAX_BYTES = 100 * 1024
+const cards = JSON.parse(readFileSync(`${root}scripts/og-cards.json`, 'utf8'))
 
 const inter = pathToFileURL(`${root}node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`).href
-const deva = process.env.DEVANAGARI_FONT ? pathToFileURL(process.env.DEVANAGARI_FONT).href : null
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-function html(lang, { tagline, badge }) {
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
+function html({ title, sub, pill }) {
+  // The default card has no sub-line: its title (the tagline) gets the room.
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
   @font-face { font-family: 'Inter'; src: url('${inter}') format('woff2'); font-weight: 100 900; }
-  ${deva ? `@font-face { font-family: 'Deva'; src: url('${deva}') format('woff2'); font-weight: 100 900; unicode-range: U+0900-097F, U+200C-200D, U+A8E0-A8FF; }` : ''}
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; }
-  body { background: #faf7f2; color: #1c1917; font-family: 'Inter', ${deva ? "'Deva', " : ''}'Noto Sans Devanagari', sans-serif;
+  body { background: #faf7f2; color: #1c1917; font-family: 'Inter', sans-serif;
          -webkit-font-smoothing: antialiased; position: relative; overflow: hidden; }
-  .wrap { position: absolute; inset: 0; padding: 72px 80px 0; }
-  .brand { display: flex; align-items: center; gap: 22px; }
-  .brand svg { width: 76px; height: 76px; }
-  .word { font-size: 50px; font-weight: 800; letter-spacing: -0.02em; }
+  .wrap { position: absolute; inset: 0; padding: 64px 80px 0; }
+  .brand { display: flex; align-items: center; gap: 20px; }
+  .brand svg { width: 64px; height: 64px; }
+  .word { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; }
   .word span { font-weight: 600; color: #57534e; }
-  .tag { margin-top: 60px; font-size: ${lang === 'hi' ? 56 : 64}px; line-height: ${lang === 'hi' ? 1.32 : 1.14};
-         font-weight: 800; letter-spacing: ${lang === 'hi' ? '0' : '-0.025em'}; max-width: 1040px; text-wrap: balance; }
-  .foot { position: absolute; left: 80px; right: 80px; bottom: 64px; display: flex; align-items: center; justify-content: space-between; }
-  .badge { display: inline-flex; align-items: center; gap: 12px; background: #eaf5ea; color: #2f7d32;
-           border-radius: 999px; padding: 12px 24px; font-size: 26px; font-weight: 700; }
-  .badge i { width: 12px; height: 12px; border-radius: 50%; background: #2f7d32; }
+  .title { margin-top: ${sub ? 52 : 60}px; font-size: 64px; line-height: 1.12; font-weight: 800; letter-spacing: -0.025em;
+           max-width: 1040px; text-wrap: balance; }
+  .sub { margin-top: 22px; font-size: 34px; line-height: 1.3; font-weight: 500; color: #44403c; max-width: 1000px; text-wrap: pretty; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; background: #eaf5ea; color: #2f7d32;
+          border-radius: 999px; padding: 12px 24px; font-size: 26px; font-weight: 700; }
+  .pill i { width: 12px; height: 12px; border-radius: 50%; background: #2f7d32; }
   .url { font-size: 28px; font-weight: 700; color: #57534e; }
   .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #e8590c; }
   </style></head><body><div class="wrap">
@@ -70,22 +54,65 @@ function html(lang, { tagline, badge }) {
         <circle cx="336" cy="256" r="76" fill="#ffffff"/></svg>
       <div class="word">Switch <span>Karle</span></div>
     </div>
-    <p class="tag">${esc(tagline)}</p>
+    <p class="title">${esc(title)}</p>
+    ${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
   </div>
-  <div class="foot"><span class="badge"><i></i>${esc(badge)}</span><span class="url">switchkarle.fyi</span></div>
+  <div class="foot"><span class="pill"><i></i>${esc(pill)}</span><span class="url">switchkarle.fyi</span></div>
   <div class="bar"></div></body></html>`
 }
 
-const browser = await chromium.launch()
+/** Shrinks the sub-line until it fits two lines; fails if the text cannot fit at all. */
+async function fit(page, name, hasSub) {
+  const result = await page.evaluate((hasSub) => {
+    const lines = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))
+    const title = document.querySelector('.title')
+    const sub = document.querySelector('.sub')
+    const foot = document.querySelector('.foot').getBoundingClientRect().top
+    let size = 34
+    if (hasSub) {
+      while (lines(sub) > 2 && size > 28) {
+        size -= 1
+        sub.style.fontSize = `${size}px`
+      }
+    }
+    const bottom = (hasSub ? sub : title).getBoundingClientRect().bottom
+    return { titleLines: lines(title), subLines: hasSub ? lines(sub) : 0, size, gap: foot - bottom }
+  }, hasSub)
+  const maxTitle = hasSub ? 2 : 3
+  if (result.titleLines > maxTitle || result.subLines > 2 || result.gap < 24) {
+    throw new Error(`${name}: text does not fit (${JSON.stringify(result)}). Shorten it.`)
+  }
+  return result
+}
+
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
-for (const [lang, card] of Object.entries(cards)) {
-  await page.setContent(html(lang, card), { waitUntil: 'load' })
+mkdirSync(`${root}public/og/p`, { recursive: true })
+const shots = []
+for (const card of cards) {
+  await page.setContent(html(card), { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
+  const m = await fit(page, card.name, Boolean(card.sub))
   const raw = await page.screenshot({ type: 'png' })
-  const out = `${root}public/og/${lang === 'hi' ? 'default-hi' : 'default'}.png`
+  shots.push(raw)
+  const out = `${root}public/og/${card.name === 'default' ? 'default' : `p/${card.name}`}.png`
   await sharp(raw).png({ palette: true, colours: 64, compressionLevel: 9, effort: 10 }).toFile(out)
   const size = statSync(out).size
-  console.log(`${out.slice(root.length)}  ${size} bytes`)
-  if (size > MAX_BYTES) throw new Error(`${lang} card is ${size} bytes, over ${MAX_BYTES}`)
+  console.log(`${out.slice(root.length)}  ${size} bytes  title ${m.titleLines} lines, sub ${m.subLines} at ${m.size}px`)
+  if (size > MAX_BYTES) throw new Error(`${card.name} card is ${size} bytes, over ${MAX_BYTES}`)
 }
 await browser.close()
+
+if (process.env.OG_SHEET) {
+  // Four across at a third of full size, for a person to look over every card at once.
+  const w = 400, h = 210, cols = 4
+  const rows = Math.ceil(shots.length / cols)
+  const tiles = await Promise.all(shots.map((s) => sharp(s).resize(w, h).png().toBuffer()))
+  const sheet = sharp({ create: { width: cols * w + (cols + 1) * 10, height: rows * h + (rows + 1) * 10, channels: 3, background: '#888' } })
+  const file = `${process.env.OG_SHEET}/og-contact-sheet.png`
+  await sheet
+    .composite(tiles.map((input, i) => ({ input, left: 10 + (i % cols) * (w + 10), top: 10 + Math.floor(i / cols) * (h + 10) })))
+    .png()
+    .toFile(file)
+  console.log(`contact sheet: ${file}`)
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkAnalytics, checkHtmlHead, checkRobots, checkSitemap, pageSlugs } from './check-seo.mjs'
+import { checkAnalytics, checkHtmlHead, checkOgImage, checkRobots, checkSitemap, pageSlugs } from './check-seo.mjs'
 
 const VALID_HEAD = `
 <!DOCTYPE html>
@@ -208,5 +208,32 @@ describe('check-seo: titles are unique within a language', () => {
     expect(checkHtmlHead(VALID_HEAD, 'hi/gratuity/index.html', titles).ok).toBe(true)
     expect(checkHtmlHead(VALID_HEAD, 'decoder/index.html', titles).errors.some((e: string) => e.includes('duplicate title'))).toBe(true)
     expect(checkHtmlHead(VALID_HEAD, 'hi/decoder/index.html', titles).errors.some((e: string) => e.includes('duplicate title'))).toBe(true)
+  })
+})
+
+describe('check-seo: preview image', () => {
+  const png = (w: number, h: number, size = 100) => {
+    const b = Buffer.alloc(size)
+    b.writeUInt32BE(0x89504e47, 0)
+    b.writeUInt32BE(w, 16)
+    b.writeUInt32BE(h, 20)
+    return b
+  }
+  const page = (src: string) => `<meta property="og:image" content="${src}" />`
+  const site = 'https://switchkarle.fyi'
+
+  it('accepts a 1200x630 PNG in dist/, ignoring the cache-busting query', () => {
+    const r = checkOgImage(page(`${site}/og/p/gratuity.png?v=abcd1234`), 'g.html', (p: string) => (p === 'og/p/gratuity.png' ? png(1200, 630) : null), '/', site)
+    expect(r.ok).toBe(true)
+  })
+
+  it('fails when the file is missing, the wrong size or too heavy', () => {
+    expect(checkOgImage(page(`${site}/og/p/x.png`), 'x.html', () => null, '/', site).ok).toBe(false)
+    expect(checkOgImage(page(`${site}/og/p/x.png`), 'x.html', () => png(800, 600), '/', site).ok).toBe(false)
+    expect(checkOgImage(page(`${site}/og/p/x.png`), 'x.html', () => png(1200, 630, 400 * 1024), '/', site).ok).toBe(false)
+  })
+
+  it('fails when the image is on another site', () => {
+    expect(checkOgImage(page('https://example.com/a.png'), 'x.html', () => png(1200, 630), '/', site).ok).toBe(false)
   })
 })
