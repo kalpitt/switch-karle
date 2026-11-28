@@ -82,11 +82,14 @@ if (pages.length < 20) fail(`sitemap lists only ${pages.length} pages`)
     // Since batch 8 (PR #88) the dates show live and the work week is asked
     // only when it changes a date (it does for this join date).
     const week = page.getByRole('button', { name: /^I work five days a week/ })
-    if (await week.count()) await week.click()
+    const weekAsked = (await week.count()) > 0
+    if (weekAsked) await week.click()
     // Since the rebuild (2026-11-16) the button is "See my options", the dates
     // screen's heading states the earliest safe day, and each option's button
     // reads "Choose <date>".
-    await page.locator('main button', { hasText: 'See my options' }).click()
+    // Since round 3 (2026-11-28) a tap on the work week opens the dates
+    // screen by itself, so the button is pressed only when no week was asked.
+    if (!weekAsked) await page.locator('main button', { hasText: 'See my options' }).click()
     await page
       .getByRole('heading', { name: /^(Earliest safe day to resign: |When do you want to resign\?)/ })
       .waitFor({ timeout: 5_000 })
