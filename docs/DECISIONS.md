@@ -32,6 +32,22 @@ reviewers before merge:
 
 ---
 
+## 2026-11-28 — The expected CTC reply copies with its brackets in
+
+Built from the round 3 persona review (findings in the project files, not this
+repo). The expected CTC reply on What to say no longer locks Copy until the
+role and both numbers are filled: blank fields stay as visible brackets
+("[your expected CTC or range]") in the copied text, as the manager script
+already did. This applies the standing owner decision "HR-script bracket
+templates remain fill-after-copy" (under "Statutory and product decisions that
+stand") to `expected-ctc`, which had been the exception. A reviewer asked for
+her expected CTC could not copy the reply because the only blank was the
+number she did not know. Above the form, three lines of method and a link to
+the in-hand hike calculator take the place of a number; no market bands and no
+suggested percentage, per `PRODUCT.md`.
+
+---
+
 ## 2026-11-28 — Link previews per page, and "send this to a friend"
 
 **Kalpit picked it** (2026-11-28, "all" from the coordinator's list, with "well
@@ -224,6 +240,14 @@ behind "Show the full list" (`Receipt compact` in `src/components/ui.tsx`). He
 chose this over keeping the whole list visible. The other tools keep the full
 receipt: theirs are short. `PRODUCT.md` rule 3 still holds, since the section
 and the date checked are one tap from the number.
+
+**Amended 2026-11-28 (wording only).** After the round 3 persona review, where
+three reviewers asked "a list of what?" and one read the line's dates as
+contradicting the footer's, the line reads "Sources: N documents behind this
+answer, checked <first> – <last>" and the toggle "Show the sources behind this
+answer". Same count, same dates, same list behind the tap; the footer's
+site-wide "Sources checked" range is unchanged. Findings are in the project
+files, not this repo.
 
 ## 2026-11-13 — No "70–90% of target" for variable pay
 

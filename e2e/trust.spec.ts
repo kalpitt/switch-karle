@@ -66,7 +66,8 @@ test('a statutory verdict carries its receipt, and the form says what happens to
 // Decided 2026-11-13 for the Decoder, 2026-11-28 for every tool: how many documents
 // and when they were checked on one line, and the full list one tap away.
 for (const [path, summary, show] of [
-  ['/decoder/', /documents, checked \d+ \S+ – \d+ \S+ 2026/, 'Show the full list'],
+  // Reworded 2026-11-28 (round 3): the line and the toggle say the documents are this answer's.
+  ['/decoder/', /documents behind this answer, checked \d+ \S+ – \d+ \S+ 2026/, 'Show the sources behind this answer'],
   ['/hi/decoder/', /documents, check किए: \d+ \S+ – \d+ \S+ 2026/, 'पूरी list देखें'],
 ] as const) {
   test(`the Decoder receipt is one line with the full list behind a tap: ${path}`, async ({ page }) => {

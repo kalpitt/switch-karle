@@ -16,6 +16,7 @@ import { PlanDatesNote } from '../../components/PlanDatesNote'
 import { TOOL_SOURCES } from '../../data/sources'
 import { loadPlanDates, seedFromPlan, stillFromPlan, type PlanDateMap, type PlanDates } from '../../data/planDates'
 import { noticeTracker, type NoticeItemId } from '../../engine/noticeTracker'
+import { noticeTone } from './tone'
 import { todayIso } from '../../lib/today'
 import { loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
 import { NOTICE_TOOL } from '../../data/noticeLinks'
@@ -47,12 +48,15 @@ function MilestoneLink({ id, lang, done }: { id: NoticeItemId; lang: Lang; done:
   if (!slug || done) return null
   const tool = TOOLS.find((entry) => entry.slug === slug)
   if (!tool) return null
+  // What the link is for, in plain words (round 3); the tool's name only if a row has none.
+  const linkKey = `notice-tracker.link.${id}`
+  const label = t(linkKey)
   return (
     <a
       href={toolHref(lang, slug)}
       className="no-print ml-8 inline-flex min-h-[44px] max-w-full items-center self-start rounded-xl border border-line-strong px-3 py-2 text-[13px] font-semibold leading-snug text-ink-soft transition-colors hover:border-field hover:text-ink sm:ml-0 sm:shrink-0"
     >
-      {t('notice-tracker.open', { tool: t(tool.titleKey) })}
+      {label === linkKey ? t('notice-tracker.open', { tool: t(tool.titleKey) }) : label}
     </a>
   )
 }
@@ -136,12 +140,11 @@ function Body() {
           verdict={
             result
               ? t(result.served ? 'notice-tracker.verdict.served' : 'notice-tracker.verdict.left', {
-                  days: Math.max(0, result.daysLeftOnNotice),
                   lwd: formatLongDate(result.lastWorkingDay, lang),
                 })
               : t('notice-tracker.verdict.served', { lwd: formatLongDate(draft.resignDate, lang) })
           }
-          tone={result?.served ? 'leaf' : 'amber'}
+          tone={noticeTone(result, draft.done)}
         >
           {result && !result.served && draft.noticePeriodDays > 0 && (
             <ProgressStrip
@@ -162,6 +165,7 @@ function Body() {
                   <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={checked} onChange={() => toggle(m.id)} />
                   <span className={checked ? 'text-ink-faint line-through' : ''}>
                     {t(`notice-tracker.item.${m.id}`)}
+                    <span className="mt-0.5 block text-ink-soft">{t(`notice-tracker.why.${m.id}`)}</span>
                     <span className="mt-0.5 block tnum text-ink-soft">
                       {t('notice-tracker.due', { date: formatLongDate(m.dueDate, lang) })}
                     </span>

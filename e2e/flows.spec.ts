@@ -468,3 +468,92 @@ test('tool pages on a phone: Next comes after the form, on screen and in reading
     expect(order, path).toEqual({ domAfter: true, below: true })
   }
 })
+
+// ---- Round 3 persona review (2026-11-28): tool pages say what to do and why ----
+
+test('in-hand hike: says what the bonus does, and the floor if no bonus pays', async ({ page }) => {
+  // Sunita: 7.8L with no bonus now; 9.6L with a 60,000 bonus offered; Maharashtra.
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'switchkarle.hike.v1',
+      JSON.stringify({
+        currentCtc: 780000,
+        currentVariable: 0,
+        currentState: 'MH',
+        nextCtc: 960000,
+        nextVariable: 60000,
+        nextState: 'MH',
+        nextBasicPercent: 40,
+        haircut: false,
+      }),
+    )
+  })
+  await open(page, '/real-hike/')
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('+₹14,040')
+  const lines = page.locator('[data-bonus-lines]')
+  await expect(lines).toContainText("The new job's ₹60,000 bonus is counted in full, after tax, spread over 12 months. Your current job has none.")
+  // realHike with payout 0: ₹67,592 − ₹58,552.
+  await expect(lines).toContainText('If no bonus pays at all, you take home ₹9,040 more a month.')
+  // The 70% toggle has its own note; the full-bonus sentence goes, the floor stays.
+  await page.getByText('Count only 70% of my bonus').click()
+  await expect(lines).not.toContainText('counted in full')
+  await expect(lines).toContainText('₹9,040 more a month')
+})
+
+test('notice checklist: plain task names, a reason each, links that say what they do, no repeated count', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('switchkarle.notice.v1', JSON.stringify({ resignDate: '2026-10-01', noticePeriodDays: 90, done: [] }))
+  })
+  await open(page, '/notice-tracker/')
+  const hero = page.locator('[data-result-hero]')
+  // 1 October 2026 + 90 days, the resignation day left out.
+  await expect(hero).toContainText('Last working day: 30 December 2026.')
+  await expect(hero).not.toContainText('days to last working day')
+  await expect(page.getByText('Your company health cover ends')).toBeVisible()
+  await expect(page.getByText('Background checks can stall without this letter.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Count days without health cover' })).toHaveAttribute('href', '/insurance-gap/')
+  await expect(page.getByRole('link', { name: 'Draft the reminder emails' })).toHaveAttribute('href', '/relieving-chaser/')
+})
+
+test('PF transfer guide: one thing to do first, not repeated below', async ({ page }) => {
+  await open(page, '/epf-transfer/')
+  // The example has date of exit not marked: that is the one line.
+  const first = page.locator('[data-do-first]')
+  await expect(first).toContainText('Do this first')
+  await expect(first).toContainText('Ask your old employer to mark your date of exit with EPFO')
+  await expect(page.getByText(/^Ask your old employer to mark your date of exit/)).toHaveCount(1)
+  // Marked: the claim itself is the first thing.
+  await page.getByText('My old employer has marked my date of exit with EPFO').click()
+  await expect(first).toContainText('File the online transfer claim (Form 13)')
+  // Taking the money out: no transfer claim is put first.
+  await page.getByLabel('What you want to do').selectOption('withdraw')
+  await expect(first).toHaveCount(0)
+})
+
+test('BGV prep: the documents are a list', async ({ page }) => {
+  await open(page, '/bgv-prep/')
+  const docs = page.locator('[data-core-docs]')
+  await expect(docs).toContainText('Keep these ready, as colour scans:')
+  await expect(docs.locator('li')).toHaveCount(6)
+  await expect(docs.locator('li').first()).toHaveText('PAN card')
+})
+
+test('expected CTC reply: copies with the brackets still in, under a method and no market bands', async ({ page }) => {
+  await open(page, '/what-to-say/#expected-ctc')
+  await expect(page.getByText('Not sure which number to give?')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open the in-hand hike calculator' })).toHaveAttribute('href', '/real-hike/')
+  await expect(page.getByText('We do not show market salary bands. There is no honest source for them.')).toBeVisible()
+  await expect(page.locator('main button').filter({ hasText: /^Copy/ })).toHaveCount(1)
+  await expect(page.getByText('Anything in [brackets] is still blank. Fill it in after you copy.')).toBeVisible()
+  await expect(page.getByText('If they insist on one number')).toBeVisible()
+})
+
+test('decoder: what a full variable adds, after tax, averaged over the year', async ({ page }) => {
+  await open(page, '/decoder/')
+  // The example: 24L with 2.4L variable; monthlyWithVariable(offer, 1).
+  await expect(page.locator('[data-with-variable]')).toHaveText(
+    'If the ₹2,40,000 variable pays in full, you get about ₹1,60,383 a month after tax, averaged over the year.',
+  )
+  await expect(page.getByText('Used here only for the Offer check, which flags a notice period over 60 days.')).toBeVisible()
+})
