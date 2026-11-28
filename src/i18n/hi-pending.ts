@@ -259,4 +259,7 @@ export const HINDI_PENDING: string[] = [
   'decoder.field.notice.hint',
   'decoder.withVariable',
   'city.hint',
+  'receipt.summary',
+  'receipt.summaryOne',
+  'receipt.showAll',
 ]
