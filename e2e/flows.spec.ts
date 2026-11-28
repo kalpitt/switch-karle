@@ -520,6 +520,9 @@ test('PF transfer guide: one thing to do first, not repeated below', async ({ pa
   // Marked: the claim itself is the first thing.
   await page.getByText('My old employer has marked my date of exit with EPFO').click()
   await expect(first).toContainText('File the online transfer claim (Form 13)')
+  // Taking the money out: no transfer claim is put first.
+  await page.getByLabel('What you want to do').selectOption('withdraw')
+  await expect(first).toHaveCount(0)
 })
 
 test('BGV prep: the documents are a list', async ({ page }) => {

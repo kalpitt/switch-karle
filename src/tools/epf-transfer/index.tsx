@@ -73,7 +73,12 @@ function Body() {
   const firstFlag =
     result?.flags.find((f) => f.id === 'doe-unmarked') ??
     result?.flags.find((f) => f.id === 'name-mismatch' || f.id === 'dob-mismatch')
-  const doFirst = firstFlag ? t(`epf-transfer.flag.${firstFlag.id}`) : t('epf-transfer.step.form13')
+  // Someone taking the money out is not told to file a transfer claim.
+  const doFirst = firstFlag
+    ? t(`epf-transfer.flag.${firstFlag.id}`)
+    : draft.intent === 'transfer'
+      ? t('epf-transfer.step.form13')
+      : null
 
   return (
     <div data-tool="epf-transfer" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
@@ -90,10 +95,12 @@ function Body() {
         </ResultHero>
         {result && (
           <Card className="space-y-2">
-            <div data-do-first className="rounded-xl bg-paper px-3 py-2.5">
-              <p className="text-[12px] font-semibold text-ink-soft">{t('epf-transfer.doFirst.label')}</p>
-              <p className="mt-0.5 text-[14px] font-semibold leading-relaxed text-ink">{doFirst}</p>
-            </div>
+            {doFirst && (
+              <div data-do-first className="rounded-xl bg-paper px-3 py-2.5">
+                <p className="text-[12px] font-semibold text-ink-soft">{t('epf-transfer.doFirst.label')}</p>
+                <p className="mt-0.5 text-[14px] font-semibold leading-relaxed text-ink">{doFirst}</p>
+              </div>
+            )}
             {result.flags.filter((f) => f.id !== firstFlag?.id).map((f) => (
               <p key={f.id} className={`text-[13px] leading-relaxed ${f.severity === 'red' ? 'text-alarm' : f.severity === 'amber' ? 'text-amberflag' : 'text-ink-soft'}`}>
                 {t(`epf-transfer.flag.${f.id}`)}
