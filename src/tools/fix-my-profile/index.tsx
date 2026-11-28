@@ -43,7 +43,8 @@ async function askServer(body: { resume: string; role: string; jobPost: string }
     })
     const json = (await res.json().catch(() => ({}))) as { fix?: ProfileFix; error?: ServerError }
     if (res.ok && json.fix) return { fix: json.fix }
-    return { error: json.error ?? (res.status === 404 ? 'notFound' : 'failed') }
+    // With no Worker on the route, GitHub Pages answers: 404 or 405, not our JSON.
+    return { error: json.error ?? (res.status === 404 || res.status === 405 ? 'notFound' : 'failed') }
   } catch {
     return { error: 'offline' }
   }

@@ -208,3 +208,12 @@ test('an old .doc file gets a plain answer', async ({ page }) => {
   await page.locator('[data-resume-file]').setInputFiles({ name: 'resume.doc', mimeType: 'application/msword', buffer: Buffer.from('x') })
   await expect(page.getByText(/only read PDF or Word \(\.docx\) files/)).toBeVisible()
 })
+
+test('with no AI server on the route, the page says so and offers your own AI', async ({ page }) => {
+  // GitHub Pages answers a POST with 405 and HTML when the Worker is not there.
+  await page.route('**/api/fix', (route) => route.fulfill({ status: 405, contentType: 'text/html', body: '<html>405</html>' }))
+  await open(page)
+  await page.getByLabel('Your resume').fill(RESUME)
+  await page.locator('[data-fix-go]').click()
+  await expect(page.locator('[data-fix-error="notFound"]')).toBeVisible()
+})
