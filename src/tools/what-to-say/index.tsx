@@ -252,17 +252,21 @@ function StaticScript({ slug }: { slug: ScriptSlug }) {
 }
 
 /**
- * Expected CTC (PR 4.3): two money inputs drive the letter; copy stays locked
- * until both numbers are filled. Until then the letter shows a bracket, never
- * a ₹0 the page made up.
+ * Expected CTC (PR 4.3): two money inputs drive the letter. A blank field shows
+ * a bracket, never a ₹0 the page made up. Since 2026-11-28 (round 3) Copy works
+ * with the brackets still in, like the manager script: the HR-script templates
+ * are fill-after-copy by owner decision, and the person asking is often the one
+ * who does not know the number yet. A method sits above the form instead of a
+ * figure: no market bands (PRODUCT.md), no suggested percentage.
  */
 function ExpectedCtcScript() {
   const t = useT()
+  const { lang } = useLang()
   const [currentCtc, setCurrentCtc] = useState(0)
   const [expectedCtc, setExpectedCtc] = useState(0)
   const [role, setRole] = useState('')
 
-  const ready = currentCtc > 0 && expectedCtc > 0 && role.trim() !== ''
+  const blanks = !(currentCtc > 0 && expectedCtc > 0 && role.trim() !== '')
 
   const body = useMemo(
     () =>
@@ -276,6 +280,20 @@ function ExpectedCtcScript() {
 
   return (
     <>
+      <Card data-ctc-method className="space-y-2">
+        <h3 className="text-base font-bold">{t('hr.expected-ctc.method.title')}</h3>
+        <ol className="list-decimal space-y-1 pl-5 text-[14px] leading-relaxed text-ink-soft">
+          <li>{t('hr.expected-ctc.method.1')}</li>
+          <li>
+            {t('hr.expected-ctc.method.2')}{' '}
+            <a href={withLang(lang, 'real-hike')} className="font-semibold text-saffron-strong underline underline-offset-2">
+              {t('hr.expected-ctc.method.link')}
+            </a>
+          </li>
+          <li>{t('hr.expected-ctc.method.3')}</li>
+        </ol>
+        <p className="text-[13px] leading-relaxed text-ink-soft">{t('hr.expected-ctc.noBands')}</p>
+      </Card>
       <Card className="space-y-3">
         <h3 className="text-base font-bold">{t('hr.expected-ctc.formTitle')}</h3>
         <TextField
@@ -300,12 +318,13 @@ function ExpectedCtcScript() {
       <Card>
         <pre className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed">{body}</pre>
         <div className="mt-4">
-          {ready ? (
-            <CopyButton text={body} label={t('ui.copyScript')} copiedLabel={t('ui.copied')} />
-          ) : (
-            <p className="text-[13px] font-semibold text-amberflag">{t('hr.expected-ctc.copyBlocked')}</p>
-          )}
+          <CopyButton text={body} label={t('ui.copyScript')} copiedLabel={t('ui.copied')} />
+          {blanks && <p className="mt-2 text-[13px] text-ink-soft">{t('hr.expected-ctc.copyBlocked')}</p>}
         </div>
+      </Card>
+      <Card data-ctc-insist className="space-y-1">
+        <h3 className="text-base font-bold">{t('hr.expected-ctc.insist.title')}</h3>
+        <p className="text-[14px] leading-relaxed text-ink-soft">{t('hr.expected-ctc.insist.body')}</p>
       </Card>
     </>
   )

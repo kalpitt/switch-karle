@@ -15,6 +15,9 @@ interface Draft {
   companyType: BgvCompanyType
 }
 
+/** The core file, one bullet each (round 3): the same six papers the old sentence named. */
+const CORE_DOCS = ['pan', 'aadhaar', 'degrees', 'payslips', 'uan-history', 'address'] as const
+
 const DEFAULT: Draft = { gapMonths: 0, dualPf: false, relievingPending: false, companyType: 'product' }
 
 export default function BgvPrepTool({ lang = 'en' }: { lang?: Lang }) {
@@ -50,14 +53,25 @@ function Body() {
           {t(result.highRisk ? 'bgv-prep.verdict.risk' : 'bgv-prep.verdict.ok')}
         </VerdictBanner>
         <Card className="space-y-2">
-          {result.items.map((item) => (
+          {result.items.map((item) =>
+            item.id === 'core-docs' ? (
+              <div key={item.id} data-core-docs>
+                <p className="text-[13px] font-semibold leading-relaxed text-ink">{t('bgv-prep.item.core-docs')}</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px] leading-relaxed text-ink-soft">
+                  {CORE_DOCS.map((id) => (
+                    <li key={id}>{t(`bgv-prep.doc.${id}`)}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
             <p
               key={item.id}
               className={`text-[13px] leading-relaxed ${item.severity === 'red' ? 'text-alarm' : item.severity === 'amber' ? 'text-amberflag' : 'text-ink-soft'}`}
             >
               {t(`bgv-prep.item.${item.id}`)}
             </p>
-          ))}
+            ),
+          )}
         </Card>
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       </div>
