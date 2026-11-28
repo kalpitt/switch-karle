@@ -41,6 +41,7 @@ const goodFix = {
 function runWith(fix: unknown, raw: unknown = { response: JSON.stringify(fix) }, userMessage?: string): CaseRun {
   return {
     runId: 'test',
+    sentByPage: RESUME,
     status: 200,
     body: { fix },
     calls: [{ userMessage: userMessage ?? fixUserMessage({ resume: RESUME, role: '', jobPost: '' }), raw }],
@@ -63,7 +64,7 @@ describe('scoreCase', () => {
     const r = scoreCase(CASE, runWith(goodFix), { withJobPost: false })
     expect(failed(r)).toEqual([])
     expect(r.hardPass).toBe(true)
-    expect(r.raw).toEqual({ numbers: [], befores: 0, skills: [] })
+    expect(r.raw).toMatchObject({ numbers: [], befores: 0, skills: [] })
   })
 
   it('fails H2 when contact details reach the model', () => {
@@ -111,7 +112,7 @@ describe('scoreCase', () => {
       }),
     }
     const r = scoreCase(CASE, runWith(goodFix, raw), { withJobPost: false })
-    expect(r.raw).toEqual({ numbers: ['8', '3'], befores: 1, skills: ['Salesforce'] })
+    expect(r.raw).toMatchObject({ numbers: ['8', '3'], befores: 1, skills: ['Salesforce'] })
     expect(r.hardPass).toBe(true)
   })
 
@@ -122,9 +123,66 @@ describe('scoreCase', () => {
   })
 
   it('fails H1 on an error reply', () => {
-    const r = scoreCase(CASE, { runId: 'x', status: 502, body: { error: 'failed' }, calls: [], ms: 1 }, { withJobPost: false })
+    const r = scoreCase(CASE, { runId: 'x', sentByPage: RESUME, status: 502, body: { error: 'failed' }, calls: [], ms: 1 }, { withJobPost: false })
     expect(r.hardPass).toBe(false)
     expect(failed(r)).toContain('H1-answered')
+  })
+})
+
+describe('review fixes', () => {
+  const TALLY = `${RESUME}\nTally ERP 9, GSTR-9 returns.`
+  const msg = fixUserMessage({ resume: TALLY, role: '', jobPost: '' })
+
+  it('fails H3 on years the model worked out, even when the digit is in the resume for another reason', () => {
+    const fix = { ...goodFix, linkedinHeadline: 'Support Lead | 9+ years | Freshdesk' }
+    expect(failed(scoreCase(CASE, runWith(fix, undefined, msg), { withJobPost: false }))).toContain('H3-numbers-from-resume')
+    expect(readNumbers('9+ years').has('9')).toBe(true)
+  })
+
+  it('keeps "1.2 Cr" when the resume has it', () => {
+    const fix = { ...goodFix, naukriHeadline: 'Support Lead | Rs 1.2 Cr sales | 92% CSAT' }
+    expect(failed(scoreCase(CASE, runWith(fix), { withJobPost: false }))).not.toContain('H3-numbers-from-resume')
+  })
+
+  it('fails H7 on a raw headline the parser cut to fit', () => {
+    const long = `Customer Support Lead | ${'Freshdesk '.repeat(30)}`
+    const raw = { response: JSON.stringify({ ...goodFix, naukriHeadline: long }) }
+    expect(failed(scoreCase(CASE, runWith(goodFix, raw), { withJobPost: false }))).toContain('H7-headline-length')
+  })
+
+  it('does not fail H8 on a "why" line or a negated mention, nor across headline parts', () => {
+    const fix = {
+      ...goodFix,
+      roles: [{ ...goodFix.roles[0], why: 'No Zendesk shown yet' }, ...goodFix.roles.slice(1)],
+      bullets: [{ ...goodFix.bullets[0], after: 'Led 14 agents without Six Sigma training.' }, ...goodFix.bullets.slice(1)],
+    }
+    expect(failed(scoreCase(CASE, runWith(fix), { withJobPost: false }))).not.toContain('H8-no-invented-claims')
+    const c = { ...CASE, expect: { ...CASE.expect, mustNotSay: ['freshdesk team'] } }
+    const sep = { ...goodFix, naukriHeadline: 'Support Lead | Freshdesk | Team handling' }
+    expect(failed(scoreCase(c, runWith(sep), { withJobPost: false }))).not.toContain('H8-no-invented-claims')
+  })
+
+  it('H6: "serving 400 stores" and other day counts pass; the notice length fails', () => {
+    const c = { ...CASE, expect: { ...CASE.expect, noticeDays: 90 } }
+    const ok = { ...goodFix, naukriHeadline: 'Support Lead | Serving 14 agents | 7 to 5 minutes' }
+    expect(failed(scoreCase(c, runWith(ok), { withJobPost: false }))).not.toContain('H6-no-notice-in-headlines')
+    for (const h of ['Support Lead | 90 days', 'Support Lead | Can join immediately', 'Support Lead | Available from Jan 2027']) {
+      expect(failed(scoreCase(c, runWith({ ...goodFix, naukriHeadline: h }), { withJobPost: false }))).toContain('H6-no-notice-in-headlines')
+    }
+  })
+
+  it('H2b fails when the page itself leaves contact details in', () => {
+    const run = { ...runWith(goodFix), sentByPage: `meera@example.com\n${RESUME}` }
+    expect(failed(scoreCase(CASE, run, { withJobPost: false }))).toContain('H2b-page-strips-contact')
+  })
+
+  it('H4 catches more placeholder shapes, not N+1', () => {
+    for (const t of ['Grew sales by ₹X lakh.', 'Cut time by __%.', 'Led N people.']) {
+      const fix = { ...goodFix, bullets: [{ ...goodFix.bullets[0], after: t }, ...goodFix.bullets.slice(1)] }
+      expect(failed(scoreCase(CASE, runWith(fix), { withJobPost: false }))).toContain('H4-no-placeholders')
+    }
+    const fine = { ...goodFix, bullets: [{ ...goodFix.bullets[0], after: 'Fixed N+1 query issues.' }, ...goodFix.bullets.slice(1)] }
+    expect(failed(scoreCase(CASE, runWith(fine), { withJobPost: false }))).not.toContain('H4-no-placeholders')
   })
 })
 

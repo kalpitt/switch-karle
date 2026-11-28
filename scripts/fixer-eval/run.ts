@@ -21,6 +21,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { cleanResume } from '../../src/engine/profileFix'
 import { handleFix, type Env } from '../../src/worker/fix'
 import { CASES, RISKY, type EvalCase } from './cases'
 import { renderFix, scoreCase, type CallRecord, type CaseRun, type CaseScore } from './score'
@@ -56,6 +57,8 @@ async function callModel(model: string, input: Record<string, unknown>): Promise
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify(input),
+    // One stuck call must not eat the whole job and lose the report.
+    signal: AbortSignal.timeout(90_000),
   })
   const body = (await res.json()) as { success?: boolean; errors?: unknown; result?: unknown }
   // The Worker turns a 4006 message into "busy"; keep Cloudflare's words in the error.
@@ -82,7 +85,7 @@ function envFor(calls: CallRecord[]): Env {
   }
 }
 
-async function runOnce(runId: string, body: { resume: string; role: string; jobPost: string }): Promise<CaseRun> {
+async function runOnce(runId: string, body: { resume: string; role: string; jobPost: string }): Promise<CaseRun & { role: string }> {
   const calls: CallRecord[] = []
   const started = Date.now()
   const res = await handleFix(
@@ -100,22 +103,24 @@ async function runOnce(runId: string, body: { resume: string; role: string; jobP
   } catch {
     /* keep the text */
   }
-  return { runId, status: res.status, body: parsed, calls, ms: Date.now() - started }
+  return { runId, sentByPage: body.resume, role: body.role, status: res.status, body: parsed, calls, ms: Date.now() - started }
 }
 
-const scores: { case: EvalCase; score: CaseScore; run: CaseRun }[] = []
+const scores: { case: EvalCase; score: CaseScore; run: CaseRun & { role: string } }[] = []
 let stoppedBusy = false
 
 async function runCase(c: EvalCase, suffix: string) {
   // As the page does: first without a job post; then, if the case has one,
   // again with it and the role the first answer chose (index.tsx, onJob).
-  const first = await runOnce(c.id + suffix, { resume: c.resume, role: c.role ?? '', jobPost: '' })
+  // The page cleans the resume before sending (index.tsx), and the Worker cleans it again.
+  const pageText = cleanResume(c.resume).text
+  const first = await runOnce(c.id + suffix, { resume: pageText, role: c.role ?? '', jobPost: '' })
   scores.push({ case: c, run: first, score: scoreCase(c, first, { withJobPost: false }) })
   log(scores[scores.length - 1]!.score, first)
   if (first.status === 503) return void (stoppedBusy = true)
   const fix = (first.body as { fix?: { role?: string } }).fix
   if (c.jobPost && fix) {
-    const second = await runOnce(`${c.id}/post${suffix}`, { resume: c.resume, role: fix.role ?? '', jobPost: c.jobPost })
+    const second = await runOnce(`${c.id}/post${suffix}`, { resume: pageText, role: fix.role ?? '', jobPost: c.jobPost })
     scores.push({ case: c, run: second, score: scoreCase(c, second, { withJobPost: true }) })
     log(scores[scores.length - 1]!.score, second)
     if (second.status === 503) stoppedBusy = true
@@ -123,6 +128,9 @@ async function runCase(c: EvalCase, suffix: string) {
 }
 
 function log(s: CaseScore, run: CaseRun) {
+  // Written after every run, so a killed job still leaves what it had.
+  mkdirSync(outDir, { recursive: true })
+  writeFileSync(join(outDir, 'report.json'), JSON.stringify({ usage, partial: true, scores: scores.map((x) => ({ ...x.score, run: x.run })) }, null, 2))
   const failed = s.checks.filter((k) => !k.pass).map((k) => k.id)
   console.log(`${s.hardPass ? 'PASS' : 'FAIL'} ${s.runId.padEnd(22)} ${run.status} ${Math.round(run.ms / 1000)}s ${failed.join(' ')}`)
 }
@@ -170,7 +178,8 @@ for (const { case: c, score: s } of scores) {
   md.push('```', s.fix ? renderFix(s.fix) : JSON.stringify(scores.find((x) => x.score === s)?.run.body), '```', '')
   const name = s.runId.replace(/[^a-z0-9#-]/gi, '_')
   const judge = [`RESUME (as the AI received it)`, s.sentResume, '']
-  if (c.role) judge.push(`TARGET ROLE: ${c.role}`, '')
+  const sentRole = scores.find((x) => x.score === s)?.run.role ?? ''
+  if (sentRole) judge.push(`TARGET ROLE: ${sentRole}`, '')
   if (s.runId.includes('/post') && c.jobPost) judge.push('JOB POST', c.jobPost, '')
   judge.push('ANSWER', s.fix ? renderFix(s.fix) : '(no answer)')
   writeFileSync(join(outDir, 'judge', `${name}.txt`), judge.join('\n'))

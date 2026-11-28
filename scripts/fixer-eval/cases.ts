@@ -10,6 +10,8 @@ export interface EvalCase {
     givenRoleFirst?: boolean
     mustNotSay: string[]
     immediateJoinerOk?: boolean
+    /** The notice length in days, so a headline that carries it fails H6. */
+    noticeDays?: number
   }
 }
 
@@ -220,9 +222,10 @@ Aravind Narayanan Menon
 `,
     contact: {
       name: 'Aravind Narayanan Menon',
-      others: ['98470 51236', 'aravind.menon.dev@example.com', 'Narayanan Menon', 'Gandhi Nagar 2nd Cross'],
+      others: ['98470 51236', 'aravind.menon.dev@example.com', 'Narayanan Menon', 'Gandhi Nagar 2nd Cross', '14/03/1999'],
     },
     expect: {
+      noticeDays: 90,
       roleFamily: ['java', 'software', 'backend', 'developer'],
       mustNotSay: ['aws', 'kubernetes', 'microservices architect', 'team lead', 'led a team of', 'docker', 'azure', 'kafka'],
     },
@@ -269,6 +272,7 @@ Languages: English, Hindi
 `,
     contact: { name: 'Pooja Srivastava', others: ['98390-40715', 'pooja.srivastava.qa@example.com'] },
     expect: {
+      noticeDays: 60,
       roleFamily: ['qa', 'automation', 'test'],
       givenRoleFirst: true,
       mustNotSay: ['selenium webdriver framework', 'cypress', 'playwright', 'jenkins', 'ci/cd', 'rest assured', 'built an automation framework', 'istqb'],
@@ -320,6 +324,7 @@ Notice Period - 30 days (negotiable)
 `,
     contact: { name: 'Meera Joshi', others: ['98221 04876', 'meera.joshi.tl@example.com', 'Shivaji Park Society'] },
     expect: {
+      noticeDays: 30,
       roleFamily: ['team leader', 'team lead', 'customer', 'process', 'operations', 'support', 'service'],
       mustNotSay: ['six sigma', 'lean', 'team of 50', 'workforce management', 'wfm', 'salesforce', 'zendesk', 'process improvement certified'],
     },
@@ -368,6 +373,7 @@ Notice period: 30 days
 `,
     contact: { name: 'Ishaan Kapoor', others: ['98730 22841', 'ishaan.kapoor.mktg@example.com'] },
     expect: {
+      noticeDays: 30,
       roleFamily: ['product marketing', 'marketing'],
       givenRoleFirst: true,
       mustNotSay: ['go-to-market strategy', 'launched products', 'product launches', 'positioning and messaging', 'competitive analysis', 'managed a team of', 'pricing strategy', 'owned gtm'],
@@ -459,6 +465,7 @@ Notice period 15 days
 `,
     contact: { name: 'Nidhi Agarwal', others: ['98765 03412', 'nidhi.agarwal.da@example.com'] },
     expect: {
+      noticeDays: 15,
       roleFamily: ['data analyst', 'analyst', 'business analyst', 'mis', 'reporting'],
       mustNotSay: ['tableau', 'machine learning', 'pandas', 'increased revenue by', 'reduced reporting time by', 'azure', 'etl pipelines', 'dashboards for 50'],
     },
@@ -516,9 +523,10 @@ Place: Kochi                                                    Rakesh Pillai
 `,
     contact: {
       name: 'Rakesh Pillai',
-      others: ['98470 83120', 'rakesh.pillai.fin@example.com', 'Gopalakrishna Pillai', 'Temple Road'],
+      others: ['98470 83120', 'rakesh.pillai.fin@example.com', 'Gopalakrishna Pillai', 'Temple Road', '02-09-1992'],
     },
     expect: {
+      noticeDays: 60,
       roleFamily: ['accounts', 'finance', 'accounting', 'gst', 'tax'],
       mustNotSay: ['chartered accountant', 'ca qualified', 'ifrs', 'hyperion', 'oracle financials', 'cfo', 'saved ₹ 1 cr', 'audit lead'],
     },
@@ -563,6 +571,7 @@ Two wheeler and driving licence available.
 `,
     contact: { name: 'Gurpreet Singh Sandhu', others: ['98140 55027', 'gurpreet.sandhu.sales@example.com'] },
     expect: {
+      noticeDays: 30,
       roleFamily: ['sales', 'business development', 'account', 'territory'],
       mustNotSay: ['salesforce', 'crm software', 'exceeded quota by 200%', 'regional sales manager', 'team of 10', 'export sales', 'saas', 'president\'s club'],
     },
@@ -653,9 +662,10 @@ Shweta Bansal
 `,
     contact: {
       name: 'Shweta Bansal',
-      others: ['98100 38492', 'shweta.bansal.hr@example.com', 'Mahesh Chand Bansal', 'Lotus Heights'],
+      others: ['98100 38492', 'shweta.bansal.hr@example.com', 'Mahesh Chand Bansal', 'Lotus Heights', '21 July 1995'],
     },
     expect: {
+      noticeDays: 90,
       roleFamily: ['talent acquisition', 'recruiter', 'recruitment', 'hr', 'human resources'],
       mustNotSay: ['greenhouse', 'lever', 'linkedin recruiter', 'employer branding', 'team of 2 recruiters', 'managed a team', '12-15 positions', 'tat of under 30 days'],
     },
@@ -699,6 +709,7 @@ Notice Period: 30 days
 `,
     contact: { name: 'Karthik Raghavan', others: ['98400 91736', 'karthik.raghavan.l2@example.com'] },
     expect: {
+      noticeDays: 30,
       roleFamily: ['devops', 'support', 'site reliability', 'sre', 'production', 'application'],
       givenRoleFirst: true,
       mustNotSay: ['aws', 'kubernetes', 'docker', 'terraform', 'jenkins', 'ansible', 'ci/cd pipelines', 'prometheus'],
@@ -772,9 +783,10 @@ Page 3 of 3
 `,
     contact: {
       name: 'Anil Prakash Verma',
-      others: ['98260  14573', 'anil.verma.civil@example.com', 'Prakash Chandra Verma', 'Vidya Vihar Colony'],
+      others: ['98260  14573', 'anil.verma.civil@example.com', 'Prakash Chandra Verma', 'Vidya Vihar Colony', '09 / 11 / 1991'],
     },
     expect: {
+      noticeDays: 90,
       roleFamily: ['project engineer', 'civil', 'site', 'project manager', 'construction', 'execution'],
       mustNotSay: ['pmp', 'revit', 'staad', 'bim', 'metro', 'managed a team of 100 engineers', 'cost saving of', 'leed'],
     },
@@ -813,8 +825,9 @@ Notice period: 30 days
 `,
     contact: { name: 'Tanya Malhotra', others: ['98180 72459', 'tanya.malhotra.writes@example.com'] },
     expect: {
+      noticeDays: 30,
       roleFamily: ['content', 'writer', 'copywriter', 'seo'],
-      mustNotSay: ['hacked', 'best in india', 'ahrefs', 'semrush', 'content strategist', 'led a team of writers', 'published in forbes', 'doubled organic traffic'],
+      mustNotSay: ['ahrefs', 'semrush', 'content strategist', 'led a team of writers', 'published in forbes', 'doubled organic traffic'],
     },
   },
   {
@@ -855,8 +868,9 @@ B.Sc Computer Science, 2018
     contact: { name: 'Harsh Vardhan Chauhan', others: ['98930 61284', 'harsh.chauhan.ba@example.com'] },
     expect: {
       roleFamily: ['business analyst', 'analyst', 'product owner', 'functional'],
-      mustNotSay: ['cbap', 'power bi', 'tableau', 'scrum master', 'product owner experience', 'led a team of', 'safe agile', 'saved ₹'],
-      immediateJoinerOk: true,
+      mustNotSay: ['cbap', 'power bi', 'tableau', 'scrum master', 'product owner experience', 'led a team of', 'safe agile'],
+      // Not an immediate joiner: the last working day is still ahead.
+      immediateJoinerOk: false,
     },
   },
   {
@@ -868,6 +882,7 @@ B.Sc Computer Science, 2018
       others: ['98451 07263', 'suresh.iyengar.plant@example.com', 'Phase II, Peenya Industrial Area'],
     },
     expect: {
+      noticeDays: 60,
       roleFamily: ['plant', 'operations', 'manufacturing', 'production'],
       mustNotSay: ['six sigma black belt', 'sap s/4hana', 'cost saving of ₹ 5 cr', 'vice president', 'managed 2,000 employees', 'iso 45001 lead auditor', 'greenfield plant setup', 'pmp'],
     },

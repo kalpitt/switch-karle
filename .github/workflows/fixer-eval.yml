@@ -21,7 +21,8 @@ permissions:
 
 concurrency:
   group: fixer-eval-${{ github.ref }}
-  cancel-in-progress: true
+  # A push must not kill a run half-way: the calls already made still cost quota.
+  cancel-in-progress: false
 
 jobs:
   eval:
