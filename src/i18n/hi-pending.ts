@@ -204,4 +204,5 @@ export const HINDI_PENDING: string[] = [
   'plan.week.ask',
   'plan.gratuity.workingDays',
   'door.notice.when.resignation-letter',
+  'plan.hike.line',
 ]
