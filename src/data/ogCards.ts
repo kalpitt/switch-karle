@@ -49,8 +49,14 @@ export function ogCards(): OgCard[] {
 }
 
 /** FNV-1a, 32 bit, as 8 hex characters. Changes whenever a card's text changes. */
+/**
+ * Bump when the card's look changes in `scripts/make-og-images.mjs` without its
+ * text changing, so the image URL changes and platforms drop their cached copy.
+ */
+export const CARD_STYLE = 1
+
 export function cardVersion(c: OgCard): string {
-  const text = [c.title, c.sub ?? '', c.pill].join('\n')
+  const text = [CARD_STYLE, c.title, c.sub ?? '', c.pill].join('\n')
   let h = 0x811c9dc5
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i)

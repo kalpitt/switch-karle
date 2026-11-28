@@ -11,6 +11,15 @@ async function open(page: Page, path: string) {
 
 const block = (page: Page) => page.locator('aside[data-share]')
 
+// Chromium on Linux has no phone share sheet but on a Mac it does: remove it so
+// every machine sees the same buttons. The share-sheet test adds its own after
+// this one (init scripts run in the order they are added).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+  })
+})
+
 test('a tool page offers WhatsApp, LinkedIn and Copy link with only the page address', async ({ page }) => {
   await open(page, '/gratuity/')
   await expect(block(page)).toBeVisible()
@@ -88,4 +97,25 @@ test('each page names its own preview card', async ({ page }) => {
     expect(res.status(), src).toBe(200)
     expect(res.headers()['content-type']).toContain('image/png')
   }
+})
+
+test('where the phone has a share sheet, More opens it with the message and address, and LinkedIn steps aside', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shared: unknown[] }
+    w.__shared = []
+    Object.defineProperty(navigator, 'share', {
+      value: async (data: unknown) => {
+        w.__shared.push(data)
+      },
+      configurable: true,
+    })
+  })
+  await open(page, '/gratuity/')
+  await expect(block(page).getByRole('button', { name: 'More' })).toBeVisible()
+  await expect(block(page).locator('a[data-share-linkedin]')).toHaveCount(0)
+  await block(page).getByRole('button', { name: 'More' }).click()
+  const shared = await page.evaluate(() => (window as unknown as { __shared: Array<{ text: string; url: string }> }).__shared)
+  expect(shared).toHaveLength(1)
+  expect(shared[0]!.url).toBe('https://switchkarle.fyi/gratuity/')
+  expect(shared[0]!.text).toBe('This might be useful. It’s free and needs no login: Gratuity calculator')
 })

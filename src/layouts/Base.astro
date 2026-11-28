@@ -32,8 +32,8 @@ const htmlLang = lang === 'hi' ? 'hi' : 'en'
 const t = (key: string) => (lang === 'hi' ? hi[key] : undefined) ?? en[key] ?? key
 // The hashed dictionary file for this language, recorded by the build (astro.config.mjs).
 const dictionaryChunk = (globalThis as { __skDictionaryChunks?: Record<string, string> }).__skDictionaryChunks?.[htmlLang]
-// One preview card per page people send (src/data/ogCards.ts); the home page passes no slug.
-const card = ogImagePath(slug ?? (noindex ? undefined : ''), lang, noindex)
+// One preview card per page people send (src/data/ogCards.ts); the home page passes slug="".
+const card = ogImagePath(slug, lang, noindex)
 const ogImage = new URL(`${import.meta.env.BASE_URL}${card.path}`, Astro.site).href
 const ogAlt = card.alt ?? t('app.ogImageAlt')
 ---

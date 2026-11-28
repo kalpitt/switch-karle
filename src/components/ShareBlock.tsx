@@ -52,7 +52,9 @@ export function ShareBlock({ current }: { current: string }) {
       template: t('share.message'),
     })
   }
-  const now = () => build({ pathname: window.location.pathname, hash: window.location.hash })
+  // The path always comes from the page itself, so a link is never `/gratuity/index.html` or a
+  // mistyped case; only the hash (a What to say situation) is read from the address.
+  const now = () => build({ pathname: current === 'home' ? '/' : `/${current}/`, hash: window.location.hash })
   // The server renders links for the page's plain address; each tap refreshes them.
   const initial = build()
   const refresh = (kind: 'whatsapp' | 'linkedin') => (e: SyntheticEvent<HTMLAnchorElement>) => {
@@ -61,8 +63,10 @@ export function ShareBlock({ current }: { current: string }) {
 
   const copy = async () => {
     const { url } = now()
+    let ok = false
     try {
       await navigator.clipboard.writeText(url)
+      ok = true
     } catch {
       // Clipboard refused (some in-app browsers): copy through a hidden text box
       // that is removed straight away, so no field is left in the page.
@@ -72,12 +76,17 @@ export function ShareBlock({ current }: { current: string }) {
       box.className = 'fixed -left-[9999px] top-0'
       document.body.appendChild(box)
       box.select()
+      box.setSelectionRange(0, url.length)
       try {
-        document.execCommand('copy')
+        ok = document.execCommand('copy')
+      } catch {
+        ok = false
       } finally {
         box.remove()
       }
     }
+    // Never say "Copied" when nothing was.
+    if (!ok) return
     setCopied(true)
     window.setTimeout(() => setCopied(false), 2000)
   }
