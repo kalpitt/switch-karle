@@ -306,7 +306,25 @@ export function numbersIn(text: string): Set<string> {
   for (const m of text.matchAll(/\d+(?:[.,]\d+)*/g)) {
     out.add(m[0].replace(/,/g, '').replace(/\.0+$/, ''))
   }
+  // A number with its unit as well: "9+ years" needs "9 years" in the resume, not
+  // just a 9 somewhere ("Tally ERP 9", "Java 8", "15 minutes").
+  const unitRe = new RegExp(
+    `(\\d+(?:[.,]\\d+)*|\\b(?:${Object.keys(NUMBER_WORDS).join('|')}))\\s*\\+?[\\s-]*(years?|yrs?|crores?|cr|lakhs?|lacs?|lpa|l|%|percent|per cent)(?![\\p{L}])`,
+    'giu',
+  )
+  for (const m of text.matchAll(unitRe)) {
+    const raw = m[1]!.toLowerCase()
+    const n = NUMBER_WORDS[raw] ?? raw.replace(/,/g, '').replace(/\.0+$/, '')
+    out.add(`${n} ${UNIT[m[2]!.toLowerCase()] ?? m[2]!.toLowerCase()}`)
+  }
   return out
+}
+
+const UNIT: Record<string, string> = {
+  year: 'years', years: 'years', yr: 'years', yrs: 'years',
+  cr: 'crore', crore: 'crore', crores: 'crore',
+  l: 'lakh', lakh: 'lakh', lakhs: 'lakh', lac: 'lakh', lacs: 'lakh', lpa: 'lakh',
+  '%': '%', percent: '%', 'per cent': '%',
 }
 
 function unsupportedNumber(text: string, allowed: Set<string>): boolean {

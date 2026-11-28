@@ -79,8 +79,8 @@ describe('resumeProblem', () => {
 
 describe('numbersIn', () => {
   it('normalises Indian grouping, decimals and percents', () => {
-    expect([...numbersIn('₹1,20,000 and 9.5% and 40 and 3.0')]).toEqual(['120000', '9.5', '40', '3'])
-    expect([...numbersIn('Five years, a dozen reports, one of them')]).toEqual(['5', '12'])
+    expect([...numbersIn('₹1,20,000 and 9.5% and 40 and 3.0')]).toEqual(['120000', '9.5', '40', '3', '9.5 %'])
+    expect([...numbersIn('Five years, a dozen reports, one of them')]).toEqual(['5', '12', '5 years'])
   })
 })
 
@@ -255,5 +255,21 @@ Plant Operations Lead, an auto parts maker (2019 - 2025)
     expect(text).toContain('Cut scrap from 6% to 4% on two lines.')
     expect(text).toContain('Ran a road safety drive, with posters, for 300 workers.')
     expect(removed.find((r) => r.kind === 'address')).toBeTruthy()
+  })
+})
+
+describe('numbers keep their unit', () => {
+  it('a 9 in "Tally ERP 9" does not let "9+ years" through', () => {
+    const resume = numbersIn('Accounts with Tally ERP 9 and GSTR-9 filings. Java 8. Calls in 15 minutes.')
+    for (const made of ['9+ years in finance', '8 years of Java', '15 years', 'nine years']) {
+      expect([...numbersIn(made)].every((n) => resume.has(n)), made).toBe(false)
+    }
+  })
+
+  it('the same number with the same unit passes, in any spelling', () => {
+    const resume = numbersIn('5 years in sales. CSAT 92%. Managed a book of 3 Cr.')
+    for (const ok of ['five years', '5+ yrs', '92 percent', '3 crore']) {
+      expect([...numbersIn(ok)].every((n) => resume.has(n)), ok).toBe(true)
+    }
   })
 })
