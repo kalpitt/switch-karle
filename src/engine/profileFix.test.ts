@@ -241,3 +241,19 @@ describe('cleanJobPost', () => {
     expect(text).not.toContain('hr@example.com')
   })
 })
+
+describe('cleanResume: what PDF text looks like', () => {
+  it('takes out a phone with double spaces and an unlabelled address at the top', () => {
+    const { text, removed } = cleanResume(`Meera Iyer
++91 98260  14573 | meera@example.com
+Plot 14, Phase II, Peenya Industrial Area, Bengaluru - 560058
+
+Plant Operations Lead, an auto parts maker (2019 - 2025)
+- Cut scrap from 6% to 4% on two lines.
+- Ran a road safety drive, with posters, for 300 workers.`)
+    expect(text).not.toMatch(/14573|Peenya|560058/)
+    expect(text).toContain('Cut scrap from 6% to 4% on two lines.')
+    expect(text).toContain('Ran a road safety drive, with posters, for 300 workers.')
+    expect(removed.find((r) => r.kind === 'address')).toBeTruthy()
+  })
+})

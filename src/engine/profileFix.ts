@@ -60,7 +60,8 @@ const INLINE_RULES: { kind: RemovedKind; re: RegExp }[] = [
   { kind: 'aadhaar', re: /\b[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}\b/g },
   // Indian mobiles with or without +91 / 0, spaced or dashed: +91 98765 43210,
   // 098765-43210, (+91) 9876543210, 98765 43210.
-  { kind: 'phone', re: /(?<!\d)(?:\(?\+?91\)?[\s-]*|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g },
+  // PDF text often leaves two or three spaces between the groups: "98260  14573".
+  { kind: 'phone', re: /(?<!\d)(?:\(?\+?91\)?[^\S\n]*-?[^\S\n]*|0)?[6-9]\d{4}[^\S\n]{0,3}-?[^\S\n]{0,3}\d{5}(?!\d)/g },
 ]
 
 /** Words that open a resume but are not a person's name. */
@@ -83,6 +84,17 @@ function nameLineIndex(lines: string[]): number {
   return words.every((w) => /^\p{Lu}[\p{L}.'-]*$/u.test(w)) ? i : -1
 }
 
+const CONTACT_BLOCK_LINES = 8
+const PIN_CODE = /(?<![\d,.])[1-9]\d{2}[^\S\n]?\d{3}(?![\d,.])/
+const STREET_WORD =
+  /\b(?:road|rd|marg|nagar|colony|sector|phase|plot|flat|street|lane|apartments?|apts?|society|layout|enclave|vihar|chowk|tehsil|taluka|district|dist)\b/i
+
+function looksLikeAddress(line: string): boolean {
+  // Ten-digit phones are not PINs; take them out of the way first.
+  const bare = line.replace(INLINE_RULES.find((r) => r.kind === 'phone')!.re, ' ')
+  return PIN_CODE.test(bare) || (STREET_WORD.test(bare) && bare.includes(','))
+}
+
 export function cleanResume(raw: string): CleanResult {
   const counts = new Map<RemovedKind, number>()
   const bump = (kind: RemovedKind, n: number) => {
@@ -102,6 +114,24 @@ export function cleanResume(raw: string): CleanResult {
     const escaped = name.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
     const again = new RegExp(`(?<![\\p{L}])${escaped}(?![\\p{L}])`, 'giu')
     text = text.replace(again, ' ')
+  }
+
+  // An address with no label sits in the contact block at the top: a line there
+  // with a PIN code, or with a street word and a comma, is an address.
+  {
+    const all = text.split('\n')
+    let seen = 0
+    for (let i = 0; i < all.length && seen < CONTACT_BLOCK_LINES; i++) {
+      if (all[i]!.trim() === '') continue
+      // The contact block ends where the work starts: a bullet or a year.
+      if (/^\s*[-•*▪●]/.test(all[i]!) || /\b(?:19|20)\d{2}\b/.test(all[i]!)) break
+      seen++
+      if (looksLikeAddress(all[i]!)) {
+        all[i] = ''
+        bump('address', 1)
+      }
+    }
+    text = all.join('\n')
   }
 
   for (const rule of LINE_RULES) {
