@@ -45,15 +45,10 @@ function DoorBody({ door }: { door: Door }) {
         {t(`door.${door.id}.name`)}
       </h1>
 
-      {/* Half the people here have already resigned or were let go (cold read, 2026-11-19):
-          their way in comes before the card that is for someone still to resign. */}
+      {/* Some people here were let go (cold read, 2026-11-19): their way in
+          comes before the card, which is for someone serving notice. */}
       {door.id === 'notice' && (
         <ul data-door-detour className="mt-3 space-y-1 text-[15px] leading-snug">
-          <li>
-            <a href={toolHref(lang, 'notice-tracker')} className={DETOUR}>
-              {t('door.notice.which')}
-            </a>
-          </li>
           <li>
             <a href={withLang(lang, doorPath(LAID_OFF))} className={DETOUR}>
               {t('home.laid')} {t('home.laid.cta')}

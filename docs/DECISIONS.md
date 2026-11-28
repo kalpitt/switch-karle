@@ -10,6 +10,28 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-11-28 — The notice step leads with the notice checklist; a week tap goes on
+
+Built from a persona review (round 3, findings in the project files, not this
+repo). Two changes to the first screens, so rule 15's screenshots go to fresh
+reviewers before merge:
+- **The notice step (`/start/notice/`) leads with the notice period checklist**,
+  not the resignation letter. This carries out what Kalpit decided in the
+  2026-11-19 follow-ups entry below (step 4 is "led by tracking notice, the
+  final settlement and the relieving letter, not the resignation letter"),
+  which the code had not yet done. A reviewer on 90 days' notice found the
+  checklist only as a small link above a big button for a letter he had
+  already sent. The letter stays, as the first other row, "Not resigned yet:";
+  the "Already resigned or on notice?" line went, since it now pointed at the
+  page's own lead.
+- **On `/resign-date/` a tap on the work week goes straight to the options**
+  once the other answers are valid. A reviewer thinking of leaving never saw
+  her safe resign date: it waited behind a second press of "See my options"
+  that nothing asked for. The line under the gratuity date now also names the
+  plain five-year date beside the earlier 4-years-plus date.
+
+---
+
 ## 2026-11-28 — The expected CTC reply copies with its brackets in
 
 Built from the round 3 persona review (findings in the project files, not this

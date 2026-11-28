@@ -34,9 +34,11 @@ async function answerThreeQuestions(page: Page) {
   await page.locator('main input[type="number"]').fill('60')
   // The dates follow the answers live; the work week is asked because, for
   // this join date, it changes the gratuity date.
+  await expect(page.getByRole('button', { name: /^I work five days a week/ })).toBeVisible()
+  // With nothing else missing, the tap goes straight to the options: no
+  // second press of "See my options" (round 3, 1.1).
   await page.getByRole('button', { name: /^I work five days a week/ }).click()
-  await expect(page.getByText(/^Your gratuity is safe from /)).toBeVisible()
-  await page.getByRole('button', { name: 'See my options' }).click()
+  await expect(page.getByRole('heading', { name: /^Earliest safe day to resign: / })).toBeFocused()
   await page.getByRole('button', { name: /^Choose / }).first().click()
   await expect(page.getByRole('heading', { name: 'Your plan' })).toBeVisible()
 }
@@ -79,6 +81,8 @@ test('plan: before anything is typed the only dates are one boxed example line; 
   // Monday-to-Saturday working days = 40 weeks, ending Saturday 17 October.
   await expect(page.getByText(/^Your gratuity was already safe on 17 October 2026/)).toBeVisible()
   await expect(page.getByText(/^Your hike lands in May 2027\./)).toBeVisible()
+  // The plain five-year date (join + 60 months) sits beside the earlier one (round 3, S1).
+  await expect(page.getByText(/Your 5-year date, 12 January 2027, is the date no one can argue with\.$/)).toBeVisible()
   // Both readings behind Ravi: the week would change nothing, so it is not asked.
   await expect(page.getByRole('button', { name: /^I work five days a week/ })).toHaveCount(0)
 
@@ -99,14 +103,17 @@ test('plan: a press with something missing says what, and the week is asked only
   await page.locator('main input[type="number"]').fill('60')
   await page.locator('main input[type="date"]').fill('2023-04-10')
   await page.getByRole('button', { name: 'See my options' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Tap your work week to go on.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Tap your work week to see your safe resign date.' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^I work five days a week/ })).toBeFocused()
 
+  // The tap alone goes on, as "See my options" would (round 3, 1.1).
   await page.getByRole('button', { name: /^I work six days a week/ }).click()
-  await page.getByRole('button', { name: 'See my options' }).click()
   // The answer is the heading: the earliest safe day, and what waiting for it keeps (R3).
   await expect(page.getByRole('heading', { name: /^Earliest safe day to resign: / })).toBeFocused()
   await expect(page.getByText('Resign on or after this day and you keep your gratuity.')).toBeVisible()
+  // The week tapped is the one kept, not the state from before the tap.
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^I work six days a week/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('plan: the dates screen states the answer, and only the option that loses nothing is dark', async ({ page }) => {
@@ -128,7 +135,6 @@ test('plan: a skipped hike is never named in the answer', async ({ page }) => {
   await page.locator('main input[type="date"]').fill('2023-04-10')
   await page.locator('main input[type="number"]').fill('60')
   await page.getByRole('button', { name: /^I work five days a week/ }).click()
-  await page.getByRole('button', { name: 'See my options' }).click()
   await expect(page.getByText('Resign on or after this day and you keep your gratuity.')).toBeVisible()
   await expect(page.getByText(/your hike/)).toHaveCount(0)
 })
