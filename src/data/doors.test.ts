@@ -32,13 +32,13 @@ describe('the five doors (visitors call them steps)', () => {
     }
   })
 
-  it('keep the chosen lead tool (decision D3, 2026-11-16; offer changed by decision C, 2026-11-28; notice by the 2026-11-19 follow-ups, built 2026-11-28)', () => {
+  it('keep the chosen lead tool (decision D3, 2026-11-16; offer changed by decision C, 2026-11-28; notice by the 2026-11-19 follow-ups, built 2026-11-28; joining by round 6, 2026-12-02)', () => {
     expect(DOORS.map((door) => [door.id, door.lead])).toEqual([
       ['leaving', PLAN_PAGE],
       ['applying', 'real-hike'],
       ['offer', 'real-hike'],
       ['notice', 'notice-tracker'],
-      ['joining', 'epf-transfer'],
+      ['joining', 'joining-checklist'],
     ])
   })
 

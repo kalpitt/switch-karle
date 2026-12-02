@@ -49,6 +49,7 @@ rests on; `/about/`, `/privacy/` and `/terms/` are what they say.
 | `/what-to-say/#recruiter-followup` | How do I nudge a recruiter once? |
 | `/counter-offer/` | Is this counter actually better than the outside offer? |
 | `/handover-doc/` | What do I leave behind so the work does not fall over? |
+| `/joining-checklist/` | Starting a new job: what do I do this week, and what do I email old HR? |
 | `/relieving-chaser/` | What do I send on day 7, 14 and 30 if relieving has not come? |
 | `/epf-transfer/` | Should I transfer PF (Form 13) or withdraw, and why is the claim stuck? |
 | `/bgv-prep/` | What will background verification see, and what should I pack? |

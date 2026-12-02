@@ -1,5 +1,11 @@
 export type BgvCompanyType = 'product' | 'services' | 'gcc' | 'startup'
 
+/**
+ * The core file the background check asks for, one paper each (round 3). Shared
+ * by the background-check page and the joining checklist (2026-12-02).
+ */
+export const BGV_CORE_DOCS = ['pan', 'aadhaar', 'degrees', 'payslips', 'uan-history', 'address'] as const
+
 export interface BgvPrepInput {
   gapMonths: number
   dualPf: boolean

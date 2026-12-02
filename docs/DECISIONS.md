@@ -10,6 +10,37 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-02 — The joining step leads with one joining checklist
+
+An agent call under Kalpit's 2026-12-02 goal, "helping out to switch is
+primary". Built from persona round 6 (spec in the project files, not this
+repo): both live round-5 runs of a reviewer joining on Monday stayed at 6/10
+because PF and the background check were two separate pages with no "I'm done".
+- **`/start/joining/` now leads with `/joining-checklist/`**, not the PF guide
+  (the lead since D3, 2026-11-16). The PF guide is the first other row, then
+  the background check, tax declaration and two Form 16s. The relieving chaser's
+  next step is now the checklist, and the checklist's is the background check.
+- **PRODUCT rule 9 exception ("one next thing, never a list").** The page is a
+  numbered list on purpose, of at most five steps with step 1 leading visually,
+  because both reviewers asked for exactly that: a "do these this week" list
+  with "when" on each step.
+- **The answer stays first on a phone even when arriving from a step page.**
+  Decision A (2026-11-28) puts the form first from a step page because a worked
+  example would otherwise lead. This page has no example (the default is a true
+  generic checklist), so the form card does not span rows and the carve-out does
+  not apply.
+- **"Your PF moves after you join, not before: Form 13 needs the new member ID
+  from your new job."** Derived from `epf-transfer.step.form13` (Form 13 is filed
+  with the new member ID). Practice guidance, no timing, no new claim. How long
+  a transfer takes (EPF Scheme para 72(7)) is left for its own pull request.
+- **The email to old HR copies with its brackets in**, as the expected CTC reply
+  does (2026-11-28). Blank fields show as `[Your name]` and the like.
+- Each of "UAN", "date of exit" and "Form 13" carries its short gloss in
+  brackets the first time the answer uses it, in the PF guide's own words.
+  Nothing is stored; no new storage key.
+
+---
+
 ## 2026-12-02 — The PF guide answers "what do I do first"; the check page says what it checks
 
 Kalpit said "go" on 2026-12-02 to a persona round (round 5, findings in the
