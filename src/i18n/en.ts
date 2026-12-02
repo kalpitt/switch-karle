@@ -953,7 +953,7 @@ export const en: Record<string, string> = {
 
   'bgv-prep.title': 'Background check (BGV) prep',
   'bgv-prep.desc': 'Know what the background check will find and have the papers ready.',
-  'bgv-prep.formTitle': 'What they will see',
+  'bgv-prep.formTitle': 'Your details',
   'bgv-prep.gap': 'Gap between jobs',
   'bgv-prep.gapHint': 'Months between leaving your last job and joining this one. A few days is 0. A gap under 3 months is not flagged here.',
   'bgv-prep.dualPf': 'I had PF from two employers at the same time',
@@ -963,6 +963,7 @@ export const en: Record<string, string> = {
   'bgv-prep.company.services': 'IT services / consulting',
   'bgv-prep.company.gcc': 'GCC / captive',
   'bgv-prep.company.startup': 'Startup',
+  'bgv-prep.verdict.clear': 'Nothing here will be flagged. Your gap is under 3 months, one employer paid your PF at a time, and no relieving letter is pending. Keep your papers ready.',
   'bgv-prep.verdict.ok': 'Nothing you entered is a hard stop. Keep your papers ready and explain any gap in one line.',
   'bgv-prep.verdict.risk': 'Something here will show up in your PF history or when the check calls HR. Get your papers ready before they ask.',
   'bgv-prep.item.core-docs': 'Keep these ready, as colour scans:',

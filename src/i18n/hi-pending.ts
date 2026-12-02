@@ -361,4 +361,6 @@ export const HINDI_PENDING: string[] = [
   'joining-checklist.relieving',
   'joining-checklist.mailFields',
   'joining-checklist.name',
+  'bgv-prep.formTitle',
+  'bgv-prep.verdict.clear',
 ]

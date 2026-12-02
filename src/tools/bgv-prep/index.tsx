@@ -52,8 +52,15 @@ function Body() {
     <div data-tool="bgv-prep" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
+        {/* Answer first: say plainly when nothing will be flagged (round 6). */}
         <VerdictBanner tone={result.highRisk ? 'alarm' : 'leaf'}>
-          {t(result.highRisk ? 'bgv-prep.verdict.risk' : 'bgv-prep.verdict.ok')}
+          {t(
+            result.highRisk
+              ? 'bgv-prep.verdict.risk'
+              : result.items.some((i) => i.severity === 'amber')
+                ? 'bgv-prep.verdict.ok'
+                : 'bgv-prep.verdict.clear',
+          )}
         </VerdictBanner>
         <Card className="space-y-3">
           {/* Before you join: one lead step, at most two after it (rule 9, as on the PF page). */}

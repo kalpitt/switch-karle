@@ -648,7 +648,11 @@ test('BGV prep: what the check looks at, and a short numbered list before you jo
   const todo = page.locator('[data-bgv-todo] li')
   await expect(todo).toHaveCount(1)
   await expect(todo.first()).toContainText('Keep your papers ready as colour scans')
+  // Answer first: with nothing flagged, the verdict says so plainly.
+  await expect(page.getByText('Nothing here will be flagged.')).toBeVisible()
   await page.getByText('Previous relieving letter still pending').click()
+  await expect(page.getByText('Nothing here will be flagged.')).toHaveCount(0)
+  await expect(page.getByText(/Nothing you entered is a hard stop/)).toBeVisible()
   await expect(todo).toHaveCount(2)
   await expect(todo.first()).toContainText('Send the first reminder email')
   // Shown in the list, so not repeated as a loose line.
