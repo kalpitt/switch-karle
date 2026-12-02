@@ -119,13 +119,13 @@ test('What to say opens on the picker; picking swaps the situation in place and 
   await expect(page.getByRole('heading', { name: 'Expected CTC reply' })).toBeFocused()
   await expect(page).toHaveTitle('Expected CTC reply — Switch Karle')
   await expect(page.getByLabel('Role', { exact: true })).toBeVisible()
-  await expect(page.locator('a[data-next-step="recruiter-followup"]')).toHaveAttribute('href', '/what-to-say/#recruiter-followup')
+  await expect(page.locator('a[data-next-step="notice-period-reply"]')).toHaveAttribute('href', '/what-to-say/#notice-period-reply')
 
   // A Next link to another situation stays on this page and picks it.
-  await page.locator('a[data-next-step="recruiter-followup"]').click()
-  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#recruiter-followup$/)
-  await expect(page.locator('main h2')).toHaveText('Recruiter follow-up email')
-  await expect(page.getByRole('heading', { name: 'Recruiter follow-up email' })).toBeFocused()
+  await page.locator('a[data-next-step="notice-period-reply"]').click()
+  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#notice-period-reply$/)
+  await expect(page.locator('main h2')).toHaveText('Notice period reply')
+  await expect(page.getByRole('heading', { name: 'Notice period reply' })).toBeFocused()
 
   await page.getByRole('link', { name: 'Resignation talk script' }).click()
   await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#manager-script$/)
@@ -134,8 +134,8 @@ test('What to say opens on the picker; picking swaps the situation in place and 
   await expect(page.locator('a[data-next-step="counter-offer"]')).toBeVisible()
 
   await page.goBack()
-  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#recruiter-followup$/)
-  await expect(page.locator('main h2')).toHaveText('Recruiter follow-up email')
+  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#notice-period-reply$/)
+  await expect(page.locator('main h2')).toHaveText('Notice period reply')
   await page.goBack()
   await page.goBack()
   await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/$/)

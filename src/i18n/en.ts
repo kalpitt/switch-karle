@@ -849,6 +849,10 @@ export const en: Record<string, string> = {
   'hr.decline-accepted.desc': 'Back out of an offer you already accepted, cleanly and in writing.',
   'hr.counter-offer-reply.title': 'Counter-offer reply email',
   'hr.counter-offer-reply.desc': 'Turn down your current employer’s counter-offer in writing, on good terms.',
+  'hr.notice-period-reply.title': 'Notice period reply',
+  'hr.notice-period-reply.desc': 'Answer “what is your notice period?” honestly, without losing the recruiter.',
+  'hr.notice-period-reply.body':
+    'Hi [Name],\n\nThank you for reaching out about [role] at [company]. I am interested.\n\nMy notice period is [90] days. I have not resigned yet, so it starts only once I accept a written offer, and I plan to resign right after that.\n\nAfter resigning I will ask for an early release, with a full handover. It is my employer’s call, and I will update you as soon as I hear back. If your team can cover a notice buyout, I am happy to discuss it.\n\nCould you share the next steps and the timeline?',
   'hr.recruiter-followup.title': 'Recruiter follow-up email',
   'hr.recruiter-followup.desc': 'Nudge a recruiter who has gone quiet after a promised date.',
 

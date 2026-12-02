@@ -118,7 +118,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   // The What to say page with no situation picked shows no Next link (the
   // picker is the next thing); this entry keeps the chain whole for tests.
   [WHAT_TO_SAY]: 'expected-ctc',
-  'expected-ctc': 'recruiter-followup',
+  'expected-ctc': 'notice-period-reply',
+  'notice-period-reply': 'recruiter-followup',
   'recruiter-followup': 'real-hike',
   'real-hike': 'decoder',
   // 3 Offer in hand

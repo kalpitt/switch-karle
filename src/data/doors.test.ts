@@ -111,7 +111,7 @@ describe('doorListSections (/tools/ rows)', () => {
       .rows.map((r) => (r.kind === 'plan' ? 'plan' : r.kind === 'tool' ? r.tool.slug : `wts:${r.situations.map((s) => s.slug).join('+')}`))
 
   it('folds each door’s What to say scripts into one row, named for the door', () => {
-    expect(rows('applying').filter((r) => r.startsWith('wts:'))).toEqual(['wts:expected-ctc+recruiter-followup'])
+    expect(rows('applying').filter((r) => r.startsWith('wts:'))).toEqual(['wts:expected-ctc+notice-period-reply+recruiter-followup'])
     expect(rows('offer').filter((r) => r.startsWith('wts:'))).toEqual(['wts:decline-accepted'])
     expect(rows('notice').filter((r) => r.startsWith('wts:'))).toEqual([
       'wts:manager-script+counter-offer-reply+early-release+buyout-ask',

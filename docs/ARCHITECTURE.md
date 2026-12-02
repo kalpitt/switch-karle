@@ -109,7 +109,7 @@ Tool names are the plain names of COPY-05 (decision 5, 2026-10-31); a tool's
 former names sit in its `keywords`, so search still finds "Decoder" or
 "Prompt Studio". Slugs did not change.
 
-**What to say: one page, seven situations.** The seven scripts (`SCRIPT_SLUGS`
+**What to say: one page, eight situations.** The eight scripts (`SCRIPT_SLUGS`
 in `data/hrScripts.ts`) are situations of one page, `what-to-say`
 (decision 4, 2026-10-31). In the registry each script keeps its `ToolDef`, its
 `journey` stage and its slug, and carries `partOf: 'what-to-say'`; the
