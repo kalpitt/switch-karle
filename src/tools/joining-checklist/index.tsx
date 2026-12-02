@@ -74,7 +74,11 @@ function Body() {
   // hero glosses "date of exit" (when it asks for it), UAN (when it leads with
   // KYC) and Form 13 (always); a step glosses a term only when the hero did not.
   const stepText: Record<JoiningStepId, ReactNode> = {
-    'mail-old-hr': t('joining-checklist.mail.title'),
+    'mail-old-hr': (
+      <a href="#joining-mail" className={linkCls}>
+        {t('joining-checklist.step.mail')}
+      </a>
+    ),
     'link-kyc': (
       <>
         {t(hasMail ? 'joining-checklist.step.activate-uan' : 'epf-transfer.step.activate-uan')} {t('epf-transfer.step.kyc')}{' '}
@@ -108,6 +112,7 @@ function Body() {
           there is no worked example here, so decision A does not apply and the
           form card deliberately does not span rows (DECISIONS, 2026-12-02). */}
       <div className="space-y-4 lg:col-start-2 lg:row-start-1">
+        {/* The numbered list comes before the email: reviewers want the whole plan first (round 6). */}
         <ResultHeading />
         <ResultHero
           label={t('joining-checklist.hero.label')}
@@ -115,19 +120,6 @@ function Body() {
         >
           <p className="text-[14px] leading-relaxed text-ink-soft">{t('joining-checklist.hero.after')}</p>
         </ResultHero>
-        {mail && (
-          <Card className="space-y-3">
-            <div data-joining-mail className="space-y-3">
-              <h3 className="text-[15px] font-semibold">{t('joining-checklist.mail.title')}</h3>
-              <p className="text-[15px] font-semibold leading-relaxed">{mail.subject}</p>
-              <pre className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed">{mail.body}</pre>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <CopyButton text={mail.text} label={t('ui.copyEmail')} copiedLabel={t('ui.copied')} />
-              {mail.text.includes('[') && <p className="text-[13px] text-ink-soft">{t('hr.expected-ctc.copyBlocked')}</p>}
-            </div>
-          </Card>
-        )}
         <Card className="space-y-3">
           <ol data-joining-steps className="list-decimal space-y-3 pl-5">
             {plan.steps.map((step, i) => (
@@ -155,6 +147,19 @@ function Body() {
             </p>
           )}
         </Card>
+        {mail && (
+          <Card className="space-y-3">
+            <div id="joining-mail" data-joining-mail className="scroll-mt-20 space-y-3">
+              <h3 className="text-[15px] font-semibold">{t('joining-checklist.mail.title')}</h3>
+              <p className="text-[15px] font-semibold leading-relaxed">{mail.subject}</p>
+              <pre className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed">{mail.body}</pre>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyButton text={mail.text} label={t('ui.copyEmail')} copiedLabel={t('ui.copied')} />
+              {mail.text.includes('[') && <p className="text-[13px] text-ink-soft">{t('hr.expected-ctc.copyBlocked')}</p>}
+            </div>
+          </Card>
+        )}
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       </div>
       <Card className="space-y-3 lg:col-start-1 lg:row-start-1 lg:sticky lg:top-20">

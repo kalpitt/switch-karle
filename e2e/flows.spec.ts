@@ -662,12 +662,17 @@ test('BGV prep: what the check looks at, and a short numbered list before you jo
 // Round 6 (2026-12-02): one joining page. The answer is a short numbered list;
 // the email to old HR copies with its brackets in, and goes once both answers say
 // nothing is pending.
-test('joining checklist: email first, five steps, and both answers take the email away', async ({ page }) => {
+test('joining checklist: five steps first, then the email, and both answers take the email away', async ({ page }) => {
   await open(page, '/joining-checklist/')
   const mail = page.locator('[data-joining-mail]')
   const steps = page.locator('[data-joining-steps] > li')
   await expect(mail).toBeVisible()
   await expect(steps).toHaveCount(5)
+  // The whole plan comes before the email, and step 1 points down to it.
+  const listTop = (await page.locator('[data-joining-steps]').boundingBox())!.y
+  const mailTop = (await mail.boundingBox())!.y
+  expect(listTop).toBeLessThan(mailTop)
+  await expect(steps.first().getByRole('link', { name: 'Email your old HR. The email is ready below.' })).toHaveAttribute('href', '#joining-mail')
   await expect(page.locator('[data-result-hero]')).toContainText('Today')
   // Each term is explained the first time the answer uses it.
   await expect(page.locator('[data-result-hero]')).toContainText('date of exit (the leaving date your old employer tells EPFO)')
