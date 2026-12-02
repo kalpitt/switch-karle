@@ -1008,7 +1008,7 @@ export const en: Record<string, string> = {
   'joining-checklist.mail.greeting': 'Hi {hr},',
   'joining-checklist.mail.intro': 'My last working day at {company} was {lwd}.',
   'joining-checklist.mail.ask.doe': 'Please update my date of exit on the EPFO portal as {lwd}. I need it to transfer my PF to my new employer.',
-  'joining-checklist.mail.ask.relieving': 'Please send my relieving letter. The background check at my new job needs it.',
+  'joining-checklist.mail.ask.relieving': 'Please send my relieving letter. The background check at my new job will also call you.',
   'joining-checklist.mail.signoff': 'I am happy to send any document still pending from my side.\n\nThank you,\n{name}',
   'joining-checklist.blank.name': '[Your name]',
   'joining-checklist.blank.company': '[Company]',
