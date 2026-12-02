@@ -27,7 +27,7 @@ function situationFromHash(): ScriptSlug | null {
 }
 
 /**
- * What to say (decision 4, 2026-10-31): the seven scripts on one page with a
+ * What to say (decision 4, 2026-10-31): the eight scripts on one page with a
  * situation picker. Since 2026-11-07 it is the only page: the situations have
  * no addresses of their own. The picked situation lives in the hash
  * (/what-to-say/#expected-ctc), which carries no personal data, so a link from

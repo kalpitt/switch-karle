@@ -1,5 +1,6 @@
 export const HR_SCRIPT_SLUGS = [
   'expected-ctc',
+  'notice-period-reply',
   'early-release',
   'buyout-ask',
   'decline-accepted',
@@ -30,6 +31,14 @@ export const HR_SCRIPTS: Record<HrScriptSlug, HrScript> = {
     descKey: 'hr.expected-ctc.desc',
     seoTitle: 'Expected CTC reply',
     seoDescription: 'A copy-paste reply when a recruiter asks for your expected CTC. Stays on this device.',
+    body: '',
+  },
+  'notice-period-reply': {
+    slug: 'notice-period-reply',
+    titleKey: 'hr.notice-period-reply.title',
+    descKey: 'hr.notice-period-reply.desc',
+    seoTitle: 'Notice period reply',
+    seoDescription: 'A copy-paste reply when a recruiter asks your notice period or how soon you can join.',
     body: '',
   },
   'early-release': {

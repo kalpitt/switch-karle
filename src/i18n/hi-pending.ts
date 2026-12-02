@@ -316,4 +316,7 @@ export const HINDI_PENDING: string[] = [
   'bgv-prep.item.type-product',
   'bgv-prep.item.type-services',
   'bgv-prep.item.type-gcc',
+  'hr.notice-period-reply.title',
+  'hr.notice-period-reply.desc',
+  'hr.notice-period-reply.body',
 ]
