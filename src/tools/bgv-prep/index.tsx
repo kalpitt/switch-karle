@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { Card, ResultHeading, Disclaimer, NumberField, Select, Toggle, VerdictBanner } from '../../components/ui'
-import { bgvPrep, type BgvCompanyType } from '../../engine/bgv'
+import { bgvPrep, bgvSteps, type BgvCompanyType } from '../../engine/bgv'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, type Lang } from '../../i18n'
 
@@ -14,6 +14,12 @@ interface Draft {
   relievingPending: boolean
   companyType: BgvCompanyType
 }
+
+/** The core file, one bullet each (round 3): the same six papers the old sentence named. */
+const CORE_DOCS = ['pan', 'aadhaar', 'degrees', 'payslips', 'uan-history', 'address'] as const
+
+/** What the check usually looks at (round 5): four lines, each restating a fact the page already gives. */
+const LOOKS = ['employer', 'education', 'pf', 'identity'] as const
 
 const DEFAULT: Draft = { gapMonths: 0, dualPf: false, relievingPending: false, companyType: 'product' }
 
@@ -40,6 +46,9 @@ function Body() {
   }, [draft, hydrated])
 
   const result = useMemo(() => bgvPrep(draft), [draft])
+  const steps = bgvSteps(result.items)
+  // Everything not numbered above shows once, as a line: the company-type tip.
+  const loose = result.items.filter((item) => item.id !== 'core-docs' && !steps.includes(item.id))
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
 
   return (
@@ -49,8 +58,21 @@ function Body() {
         <VerdictBanner tone={result.highRisk ? 'alarm' : 'leaf'}>
           {t(result.highRisk ? 'bgv-prep.verdict.risk' : 'bgv-prep.verdict.ok')}
         </VerdictBanner>
-        <Card className="space-y-2">
-          {result.items.map((item) => (
+        <Card className="space-y-3">
+          {/* Before you join: one lead step, at most two after it (rule 9, as on the PF page). */}
+          <h3 className="text-[15px] font-semibold">{t('bgv-prep.todo.title')}</h3>
+          <ol data-bgv-todo className="list-decimal space-y-1.5 pl-5">
+            {steps.map((id, i) => {
+              const severity = result.items.find((item) => item.id === id)?.severity
+              const colour = severity === 'red' ? 'text-alarm' : severity === 'amber' ? 'text-amberflag' : i === 0 ? 'text-ink' : 'text-ink-soft'
+              return (
+                <li key={id} className={`leading-relaxed ${i === 0 ? 'text-[15px] font-semibold' : 'text-[13px]'} ${colour}`}>
+                  {id === 'core-docs' ? t('bgv-prep.todo.docs') : t(`bgv-prep.item.${id}`)}
+                </li>
+              )
+            })}
+          </ol>
+          {loose.map((item) => (
             <p
               key={item.id}
               className={`text-[13px] leading-relaxed ${item.severity === 'red' ? 'text-alarm' : item.severity === 'amber' ? 'text-amberflag' : 'text-ink-soft'}`}
@@ -58,7 +80,26 @@ function Body() {
               {t(`bgv-prep.item.${item.id}`)}
             </p>
           ))}
+          <div data-core-docs>
+            <p className="text-[13px] font-semibold leading-relaxed text-ink">{t('bgv-prep.item.core-docs')}</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px] leading-relaxed text-ink-soft">
+              {CORE_DOCS.map((id) => (
+                <li key={id}>{t(`bgv-prep.doc.${id}`)}</li>
+              ))}
+            </ul>
+          </div>
         </Card>
+        {/* What the check usually looks at: last in the answer, so on a phone it sits
+            right above the form without pushing the verdict down (rules 1 and 4). */}
+        <section data-bgv-looks className="space-y-1.5">
+          <h3 className="text-[15px] font-semibold">{t('bgv-prep.looks.title')}</h3>
+          <p className="text-[13px] leading-relaxed text-ink-soft">{t('bgv-prep.looks.intro')}</p>
+          <ul className="list-disc space-y-0.5 pl-5 text-[13px] leading-relaxed text-ink-soft">
+            {LOOKS.map((id) => (
+              <li key={id}>{t(`bgv-prep.looks.${id}`)}</li>
+            ))}
+          </ul>
+        </section>
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       </div>
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">

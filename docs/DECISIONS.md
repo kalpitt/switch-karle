@@ -10,6 +10,63 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-02 — The PF guide answers "what do I do first"; the check page says what it checks
+
+Kalpit said "go" on 2026-12-02 to a persona round (round 5, findings in the
+project files, not this repo). A reviewer starting a new job on Monday found
+the PF guide's big number ("Completed years of service: 3") did not tell him
+what to do, and the background-check page was only a list of papers.
+- **The PF guide's hero is now the one thing to do first**, as a sentence, in
+  the existing priority (date of exit not marked, then a name or birth date
+  mismatch, then Form 13). The years figure became one plain line under it.
+  The separate "Do this first" box went, so the answer is not said twice. The
+  visible "Checked against Schedule XI" line went because the receipt under
+  the hero already cites both paragraphs; no citation changed.
+- **The background-check page lists what the check usually looks at** (four
+  points, from the page's existing guidance) and a numbered "Before you join"
+  list of at most three steps, worked out by a new pure `bgvSteps` in the
+  engine. No new legal claim.
+
+---
+
+## 2026-11-28 — The notice step leads with the notice checklist; a week tap goes on
+
+Built from a persona review (round 3, findings in the project files, not this
+repo). Two changes to the first screens, so rule 15's screenshots go to fresh
+reviewers before merge:
+- **The notice step (`/start/notice/`) leads with the notice period checklist**,
+  not the resignation letter. This carries out what Kalpit decided in the
+  2026-11-19 follow-ups entry below (step 4 is "led by tracking notice, the
+  final settlement and the relieving letter, not the resignation letter"),
+  which the code had not yet done. A reviewer on 90 days' notice found the
+  checklist only as a small link above a big button for a letter he had
+  already sent. The letter stays, as the first other row, "Not resigned yet:";
+  the "Already resigned or on notice?" line went, since it now pointed at the
+  page's own lead.
+- **On `/resign-date/` a tap on the work week goes straight to the options**
+  once the other answers are valid. A reviewer thinking of leaving never saw
+  her safe resign date: it waited behind a second press of "See my options"
+  that nothing asked for. The line under the gratuity date now also names the
+  plain five-year date beside the earlier 4-years-plus date.
+
+---
+
+## 2026-11-28 — The expected CTC reply copies with its brackets in
+
+Built from the round 3 persona review (findings in the project files, not this
+repo). The expected CTC reply on What to say no longer locks Copy until the
+role and both numbers are filled: blank fields stay as visible brackets
+("[your expected CTC or range]") in the copied text, as the manager script
+already did. This applies the standing owner decision "HR-script bracket
+templates remain fill-after-copy" (under "Statutory and product decisions that
+stand") to `expected-ctc`, which had been the exception. A reviewer asked for
+her expected CTC could not copy the reply because the only blank was the
+number she did not know. Above the form, three lines of method and a link to
+the in-hand hike calculator take the place of a number; no market bands and no
+suggested percentage, per `PRODUCT.md`.
+
+---
+
 ## 2026-11-28 — The F&F checker estimates what you are owed when you have no sheet
 
 **Kalpit's decision D** (the laid-off page, 2026-11-28) carried into its lead
@@ -234,6 +291,14 @@ behind "Show the full list" (`Receipt compact` in `src/components/ui.tsx`). He
 chose this over keeping the whole list visible. The other tools keep the full
 receipt: theirs are short. `PRODUCT.md` rule 3 still holds, since the section
 and the date checked are one tap from the number.
+
+**Amended 2026-11-28 (wording only).** After the round 3 persona review, where
+three reviewers asked "a list of what?" and one read the line's dates as
+contradicting the footer's, the line reads "Sources: N documents behind this
+answer, checked <first> – <last>" and the toggle "Show the sources behind this
+answer". Same count, same dates, same list behind the tap; the footer's
+site-wide "Sources checked" range is unchanged. Findings are in the project
+files, not this repo.
 
 ## 2026-11-13 — No "70–90% of target" for variable pay
 

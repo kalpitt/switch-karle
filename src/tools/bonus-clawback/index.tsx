@@ -4,6 +4,7 @@ import { decodeOffer } from '../../engine/salary'
 import { bonusClawback } from '../../engine/clawback'
 import { addMonths, monthsBetween } from '../../engine/dates'
 import { todayIso } from '../../lib/today'
+import { BUILD_DAY, useToday } from '../../lib/useToday'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
@@ -45,9 +46,8 @@ interface Draft {
 /** A v1 draft, before the tool asked for dates. */
 type LegacyDraft = Partial<Draft> & { plannedTenureMonths?: number }
 
-function draftFrom(offer: OfferInput): Draft {
+function draftFrom(offer: OfferInput, today: string): Draft {
   const b = decodeOffer(offer)
-  const today = todayIso()
   return {
     amount: offer.joiningBonus?.amount ?? 200_000,
     clawbackMonths: offer.joiningBonus?.clawbackMonths ?? 12,
@@ -94,7 +94,8 @@ export default function BonusClawbackTool({ lang = 'en' }: { lang?: Lang }) {
 
 function Body() {
   const t = useT()
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(DEFAULT_OFFER))
+  const today = useToday()
+  const [draft, setDraft] = useState<Draft>(() => draftFrom(DEFAULT_OFFER, BUILD_DAY))
   const [hydrated, setHydrated] = useState(false)
   // The seeded taxable income comes from the Decoder, which takes off the
   // state's professional tax in the old regime, so its source is named (TR2-05).
@@ -103,7 +104,7 @@ function Body() {
   useEffect(() => {
     const offer = loadOffer()
     setPtId(ptSourceId(offer.state))
-    const base = draftFrom(offer)
+    const base = draftFrom(offer, todayIso())
     setDraft(migrate(readJson<LegacyDraft | null>(STORAGE_KEY, null), base) ?? base)
     setHydrated(true)
   }, [])
@@ -128,7 +129,7 @@ function Body() {
   )
 
   /** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(draftFrom(DEFAULT_OFFER))
+  const isExample = JSON.stringify(draft) === JSON.stringify(draftFrom(DEFAULT_OFFER, today))
   const tone = result.effectiveValueAtPlanned < 0 ? 'alarm' : result.repaymentIfLeaveAtPlanned > 0 ? 'amber' : 'leaf'
   const verdict = draft.netWording
     ? result.effectiveValueAtPlanned < 0

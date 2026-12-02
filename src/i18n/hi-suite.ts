@@ -754,8 +754,6 @@ export const hiSuite: Record<string, string> = {
   'epf-transfer.step.form13': 'Date of exit mark होने के बाद नए member ID के against online transfer claim (Form 13) file करें।',
   'epf-transfer.step.track-claim': 'Claim track करें। अगर यह अटक जाए, तो usual blocker unmarked date of exit या KYC mismatch होता है।',
   'epf-transfer.portal': 'EPFO Member Portal',
-  'epf-transfer.provisional':
-    'Finance Act 2026 से amended Income-tax Act, 2025 की Schedule XI से check किया गया। यह अनुमान है, tax advice नहीं।',
 
   // ---- BGV prep ----
   'bgv-prep.title': 'Background check (BGV) की तैयारी',
@@ -836,7 +834,7 @@ export const hiSuite: Record<string, string> = {
   'notice-tracker.formTitle': 'आपकी notice dates',
   'notice-tracker.resign': 'Resign करने की date',
   'notice-tracker.notice': 'Notice period',
-  'notice-tracker.verdict.left': 'Last working day ({lwd}) तक {days} दिन।',
+  'notice-tracker.verdict.left': 'Last working day: {lwd}।',
   'notice-tracker.verdict.served': 'Notice serve हो गया है। Last working day {lwd} था।',
   'notice-tracker.item.handover': 'Team के साथ Handover doc',
   'notice-tracker.item.fnf-docs': 'Payroll को F&F inputs (bank, address, claims)',

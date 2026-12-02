@@ -236,15 +236,16 @@ test('a step page links a What to say script straight to that script', async ({ 
   await open(page, '/start/leaving/')
   await expect(page.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/resign-date/')
   await open(page, '/start/notice/')
-  await expect(page.getByRole('link', { name: 'Already resigned or on notice? Go to the notice period checklist.' })).toHaveAttribute(
-    'href',
-    '/notice-tracker/',
-  )
+  // The notice checklist leads (2026-11-19 follow-ups); the letter is a row, for someone not resigned yet.
+  await expect(page.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/notice-tracker/')
+  await expect(page.locator('main a[data-entry="resignation-letter"]')).toContainText('Not resigned yet:')
+  await expect(page.locator('main a[data-entry="resignation-letter"]')).toHaveAttribute('href', '/resignation-letter/')
+  await expect(page.getByText('Already resigned or on notice?')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Laid off or asked to leave? Check what you are owed' })).toHaveAttribute(
     'href',
     '/start/laid-off/',
   )
-  // Both ways in come before the card for someone who has not resigned yet.
+  // The way in for someone let go comes before the card.
   const detour = (await page.locator('[data-door-detour]').boundingBox())!
   const card = (await page.locator('[data-door-lead]').boundingBox())!
   expect(detour.y).toBeLessThan(card.y)

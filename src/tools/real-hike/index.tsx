@@ -126,15 +126,17 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
-  const result = useMemo(
-    () =>
-      realHike({
-        current: asOffer(draft.currentCtc, draft.currentVariable, draft.currentState, template, 'current'),
-        next: asOffer(draft.nextCtc, draft.nextVariable, draft.nextState, template, 'next', draft.nextBasicPercent),
-        variablePayout: draft.haircut ? 0.7 : 1,
-      }),
-    [draft, template],
-  )
+  const { result, floor } = useMemo(() => {
+    const current = asOffer(draft.currentCtc, draft.currentVariable, draft.currentState, template, 'current')
+    const next = asOffer(draft.nextCtc, draft.nextVariable, draft.nextState, template, 'next', draft.nextBasicPercent)
+    // The honest floor (round 3): the same two jobs with no bonus paid at all,
+    // so no payout percentage has to be invented for it.
+    const none = realHike({ current, next, variablePayout: 0 })
+    return {
+      result: realHike({ current, next, variablePayout: draft.haircut ? 0.7 : 1 }),
+      floor: Math.round(none.nextRunRateMonthly - none.currentRunRateMonthly),
+    }
+  }, [draft, template])
 
 /** Untouched fixture on first paint = worked example, not the user's data. */
   const isExample = JSON.stringify(draft) === JSON.stringify(skeleton())
@@ -147,6 +149,23 @@ function Body() {
   const verdict = up
     ? t('real-hike.verdict', { more: formatINR(monthly), bank, paper })
     : t('real-hike.verdict.less', { less: formatINR(-monthly), bank: Math.abs(bank), paper })
+  // What the monthly figure does with the bonus, in rupees (round 3): said only
+  // while the bonus counts in full; the 70% toggle has its own note below.
+  const hasCurrentBonus = draft.currentVariable > 0
+  const hasNextBonus = draft.nextVariable > 0
+  const bonusLine = draft.haircut
+    ? null
+    : hasCurrentBonus && hasNextBonus
+      ? t('real-hike.bonus.both', { current: formatINR(draft.currentVariable), next: formatINR(draft.nextVariable) })
+      : hasNextBonus
+        ? t('real-hike.bonus.newOnly', { next: formatINR(draft.nextVariable) })
+        : hasCurrentBonus
+          ? t('real-hike.bonus.currentOnly', { current: formatINR(draft.currentVariable) })
+          : null
+  const floorLine =
+    (hasCurrentBonus || hasNextBonus) && floor !== 0
+      ? t(floor > 0 ? 'real-hike.floor.more' : 'real-hike.floor.less', { amount: formatINR(Math.abs(floor)) })
+      : null
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const states = (Object.keys(STATE_NAMES) as StateCode[]).map((s) => ({
     value: s,
@@ -155,6 +174,8 @@ function Body() {
 
   const copyText = [
     verdict,
+    ...(bonusLine != null ? [bonusLine] : []),
+    ...(floorLine != null ? [floorLine] : []),
     `${t('real-hike.row.bank')}: ${formatINR(result.currentRunRateMonthly)} → ${formatINR(result.nextRunRateMonthly)} (${bank}%)`,
     `${t('real-hike.row.paper')}: ${formatLPA(result.currentCtc)} → ${formatLPA(result.nextCtc)} (${paper}%)`,
     t('ui.disclaimer'),
@@ -172,6 +193,12 @@ function Body() {
           verdict={verdict}
           tone={bank < paper ? 'amber' : 'leaf'}
         >
+          {(bonusLine != null || floorLine != null) && (
+            <div data-bonus-lines className="space-y-1 text-[14px] leading-relaxed text-ink-soft">
+              {bonusLine != null && <p>{bonusLine}</p>}
+              {floorLine != null && <p>{floorLine}</p>}
+            </div>
+          )}
           <CompareBars
             rows={[
               { label: t('real-hike.row.paper'), display: `${paper}%`, value: paper },

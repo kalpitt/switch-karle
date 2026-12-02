@@ -55,7 +55,9 @@ page passes `current='start/<id>'` to `IslandRoot`, never the bare id, so the
 language switch and `slugFromPath` see the two-part path. `/start/laid-off/`
 (`LAID_OFF`, decision D 2026-11-28) is a sixth page from the same component: not
 a home card, no stage, no `/tools/` section; the home page's and the notice
-step's "Laid off or asked to leave?" lines link to it. Arriving on any page from
+step's "Laid off or asked to leave?" lines link to it. The notice step leads
+with the notice period checklist since 2026-11-28; the resignation letter is
+its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`). Arriving on any page from
 a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
 (same-origin referrer only), and `index.css` puts the tool's form before its
 worked example on a phone (decision A). `/resign-date/`
@@ -372,7 +374,10 @@ dates recomputed live beside them, then the dates and the trades to pick a
 resign date from, then the recap. The work-week fork is asked on screen one and
 only when the answer changes a date (`weekChangesADate` in
 `src/tools/plan/fork.ts`); a press that cannot go on names the missing answer
-under its field. "What this is worth" opens one basic + DA field inside the
+under its field. Since 2026-11-28 a tap on a work week, once the other answers
+are valid, goes straight to the second screen, as "See my options" does
+(`submitQuestions(week)` takes the week tapped). The line under the gratuity
+date names the plain five-year date (join date + 60 months) beside it. "What this is worth" opens one basic + DA field inside the
 recap and answers with `gratuity()` on the plan's last working day; the figure
 lives on the current-job record, never the plan.
 

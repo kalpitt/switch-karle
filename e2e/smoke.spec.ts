@@ -44,3 +44,21 @@ for (const route of routes) {
     expect(problems).toEqual([])
   })
 }
+
+// The same pages opened 100 days after the build. A first render that reads
+// today's date must use the build day (src/lib/useToday.ts), or the browser
+// renders different text from the HTML and React throws #418. The daily
+// production smoke test failed this way on every day but deploy day.
+for (const route of routes) {
+  test(`hydrates cleanly on a later day: ${route}`, async ({ page }) => {
+    const problems: string[] = []
+    page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+    page.on('console', (m) => {
+      if (m.type() === 'error') problems.push(`console.error: ${m.text()}`)
+    })
+    await page.clock.setFixedTime(new Date(Date.now() + 100 * 86_400_000))
+    await page.goto(route)
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    expect(problems).toEqual([])
+  })
+}
