@@ -807,6 +807,27 @@ export const TOOLS: ToolDef[] = [
     ],
   },
   {
+    slug: 'joining-checklist',
+    journey: 6,
+    icon: 'bgv',
+    titleKey: 'joining-checklist.title',
+    descKey: 'joining-checklist.desc',
+    seoTitle: 'Joining a new job: your checklist',
+    seoDescription:
+      'What to do before and after you join: the PF date-of-exit email to your old HR, KYC, papers for the background check, and Form 13. Free, runs in your browser.',
+    hasIsland: true,
+    statutory: false,
+    keywords: [
+      'joining checklist',
+      'new job checklist',
+      'first day',
+      'date of exit email',
+      'joining formalities',
+      'नई नौकरी',
+      'joining checklist हिंदी',
+    ],
+  },
+  {
     slug: 'bgv-prep',
     journey: 6,
     icon: 'bgv',

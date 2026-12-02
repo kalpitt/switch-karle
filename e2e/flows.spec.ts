@@ -655,6 +655,60 @@ test('BGV prep: what the check looks at, and a short numbered list before you jo
   await expect(page.getByText(/Send the first reminder email/)).toHaveCount(1)
 })
 
+// Round 6 (2026-12-02): one joining page. The answer is a short numbered list;
+// the email to old HR copies with its brackets in, and goes once both answers say
+// nothing is pending.
+test('joining checklist: email first, five steps, and both answers take the email away', async ({ page }) => {
+  await open(page, '/joining-checklist/')
+  const mail = page.locator('[data-joining-mail]')
+  const steps = page.locator('[data-joining-steps] > li')
+  await expect(mail).toBeVisible()
+  await expect(steps).toHaveCount(5)
+  await expect(page.locator('[data-result-hero]')).toContainText('Today')
+  // Each term is explained the first time the answer uses it.
+  await expect(page.locator('[data-result-hero]')).toContainText('date of exit (the leaving date your old employer tells EPFO)')
+  await expect(page.locator('[data-result-hero]')).toContainText('Form 13 (the transfer claim)')
+  await expect(steps.nth(1)).toContainText('UAN (your one PF number across jobs)')
+  // Both asks: the reminder link and the portal line.
+  const ifSlow = page.locator('[data-joining-if-slow]')
+  await expect(ifSlow.getByRole('link', { name: 'Send a reminder email' })).toHaveAttribute('href', '/relieving-chaser/')
+  await expect(ifSlow).toContainText('You can also raise the date of exit on the EPFO member portal.')
+
+  await page.getByLabel('HR name').fill('Priya')
+  await expect(mail).toContainText('Hi Priya,')
+  await expect(mail).toContainText('[Your name]')
+  await expect(page.getByRole('button', { name: 'Copy email' })).toBeEnabled()
+  await expect(page.getByText('Anything in [brackets] is still blank. Fill it in after you copy.')).toBeVisible()
+
+  // Relieving letter in hand, date of exit not sure: no reminder link, the portal line covers it.
+  await page.getByText('I have my relieving letter').click()
+  await expect(steps).toHaveCount(5)
+  await expect(ifSlow.getByRole('link')).toHaveCount(0)
+  await expect(ifSlow).toContainText('EPFO member portal')
+
+  await page.getByLabel('Has your old employer marked your PF date of exit?').selectOption('yes')
+  await expect(mail).toHaveCount(0)
+  await expect(steps).toHaveCount(4)
+  await expect(ifSlow).toHaveCount(0)
+  // The hero now leads with KYC, so it explains UAN, and the Form 13 step explains date of exit.
+  await expect(page.locator('[data-result-hero]')).toContainText('UAN (your one PF number across jobs)')
+  await expect(steps.last()).toContainText('date of exit (the leaving date your old employer tells EPFO)')
+})
+
+test('joining checklist: the step page leads to it, and on a phone the answer stays above the form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/start/joining/')
+  const lead = page.locator('a[data-door-lead="joining-checklist"]')
+  await expect(lead).toHaveAttribute('href', '/joining-checklist/')
+  await lead.click()
+  await expect(page).toHaveURL(/\/joining-checklist\/$/)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-from-step', '')
+  const heroTop = (await page.locator('[data-result-hero]').boundingBox())!.y
+  const formTop = (await page.getByRole('heading', { name: 'Your situation' }).boundingBox())!.y
+  expect(heroTop).toBeLessThan(formTop)
+})
+
 test('expected CTC reply: copies with the brackets still in, under a method and no market bands', async ({ page }) => {
   await open(page, '/what-to-say/#expected-ctc')
   await expect(page.getByText('Not sure which number to give?')).toBeVisible()

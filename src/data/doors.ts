@@ -67,8 +67,11 @@ export const DOORS: readonly Door[] = [
   {
     id: 'joining',
     journeys: [6],
-    lead: 'epf-transfer',
-    also: ['bgv-prep', 'tax-declaration', 'form16-shock'],
+    // The joining checklist first (2026-12-02, round 6): one page with the PF
+    // email to old HR, KYC, papers and Form 13 in order. The PF guide, the lead
+    // since D3 (2026-11-16), is now the first deeper page under it.
+    lead: 'joining-checklist',
+    also: ['epf-transfer', 'bgv-prep', 'tax-declaration', 'form16-shock'],
   },
 ]
 

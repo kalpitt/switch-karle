@@ -25,7 +25,7 @@ describe('journey stages', () => {
       ['decline-accepted', 'decoder', 'esop-reality', 'fake-offer', 'offer-comparison', 'relocation', 'variable-reality'],
       ['buyout-ask', 'counter-offer', 'counter-offer-reply', 'early-release', 'manager-script', 'resignation-letter'],
       ['fnf-checker', 'handover-doc', 'insurance-gap', 'notice-tracker', 'offer-goes-cold', 'relieving-chaser'],
-      ['bgv-prep', 'epf-transfer', 'form16-shock', 'tax-declaration'],
+      ['bgv-prep', 'epf-transfer', 'form16-shock', 'joining-checklist', 'tax-declaration'],
     ])
   })
 })
@@ -129,7 +129,7 @@ describe('one next thing', () => {
     expect(Object.values(NEXT_STEP)).not.toContain('decline-accepted')
   })
 
-  it('walks the main chain from gratuity through all 33 main-path tools in stage order', () => {
+  it('walks the main chain from gratuity through all 34 main-path tools in stage order', () => {
     const walk: string[] = []
     let at: string | undefined = 'gratuity'
     while (at) {
@@ -137,7 +137,7 @@ describe('one next thing', () => {
       const next = nextFor(at)
       at = next?.kind === 'tool' ? next.slug : undefined
     }
-    expect(walk.length).toBe(33)
+    expect(walk.length).toBe(34)
     expect(walk.map(stageOf)).toEqual([...walk.map(stageOf)].sort((a, b) => a - b))
     // The two side paths and the What to say picker page are the only pages off the
     // main chain: the picker and offer-goes-cold rejoin it, decline-accepted goes home.

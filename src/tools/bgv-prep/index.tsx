@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { Card, ResultHeading, Disclaimer, NumberField, Select, Toggle, VerdictBanner } from '../../components/ui'
-import { bgvPrep, bgvSteps, type BgvCompanyType } from '../../engine/bgv'
+import { BGV_CORE_DOCS, bgvPrep, bgvSteps, type BgvCompanyType } from '../../engine/bgv'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, type Lang } from '../../i18n'
 
@@ -14,9 +14,6 @@ interface Draft {
   relievingPending: boolean
   companyType: BgvCompanyType
 }
-
-/** The core file, one bullet each (round 3): the same six papers the old sentence named. */
-const CORE_DOCS = ['pan', 'aadhaar', 'degrees', 'payslips', 'uan-history', 'address'] as const
 
 /** What the check usually looks at (round 5): four lines, each restating a fact the page already gives. */
 const LOOKS = ['employer', 'education', 'pf', 'identity'] as const
@@ -83,7 +80,7 @@ function Body() {
           <div data-core-docs>
             <p className="text-[13px] font-semibold leading-relaxed text-ink">{t('bgv-prep.item.core-docs')}</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px] leading-relaxed text-ink-soft">
-              {CORE_DOCS.map((id) => (
+              {BGV_CORE_DOCS.map((id) => (
                 <li key={id}>{t(`bgv-prep.doc.${id}`)}</li>
               ))}
             </ul>

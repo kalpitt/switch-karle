@@ -57,7 +57,10 @@ language switch and `slugFromPath` see the two-part path. `/start/laid-off/`
 a home card, no stage, no `/tools/` section; the home page's and the notice
 step's "Laid off or asked to leave?" lines link to it. The notice step leads
 with the notice period checklist since 2026-11-28; the resignation letter is
-its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`). Arriving on any page from
+its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`).
+The joining step leads with the joining checklist since 2026-12-02; its form
+does not span rows, so it stays under the answer on a phone even from a step
+page (no worked example there). Arriving on any page from
 a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
 (same-origin referrer only), and `index.css` puts the tool's form before its
 worked example on a phone (decision A). `/resign-date/`
