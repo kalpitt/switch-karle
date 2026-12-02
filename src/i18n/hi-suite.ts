@@ -657,6 +657,9 @@ export const hiSuite: Record<string, string> = {
   'hr.decline-accepted.desc': 'पहले से accept किया offer साफ़ तरीक़े से और लिखकर छोड़ें।',
   'hr.counter-offer-reply.title': 'Counter-offer के जवाब का email',
   'hr.counter-offer-reply.desc': 'Current employer का counter-offer लिखकर मना करें, अच्छे रिश्ते रखते हुए।',
+  'hr.notice-period-reply.title': 'Notice period का जवाब',
+  'hr.notice-period-reply.desc': '“Notice period कितना है?” का सच्चा जवाब, recruiter को खोए बिना।',
+  'hr.notice-period-reply.body': 'नमस्ते [Name],\n\n[company] में [role] के लिए संपर्क करने का धन्यवाद। इस role में मेरी interest है।\n\nमेरा notice period [90] दिन का है। अभी resign नहीं किया है, इसलिए notice written offer accept होने के बाद ही शुरू होगा, और उसके तुरंत बाद resign करने का plan है।\n\nResign करने के बाद पूरे handover के साथ early release माँगा जाएगा। फ़ैसला employer का है, जवाब मिलते ही आपको update कर दिया जाएगा। अगर आपकी team notice buyout cover कर सकती है, तो उस पर ख़ुशी से बात हो सकती है।\n\nक्या आप next steps और timeline बता सकते हैं?',
   'hr.recruiter-followup.title': 'Recruiter follow-up email',
   'hr.recruiter-followup.desc': 'वादे की date के बाद चुप हो गए recruiter को याद दिलाएं।',
 
