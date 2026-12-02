@@ -1006,6 +1006,7 @@ export const en: Record<string, string> = {
   'joining-checklist.when.before-join': 'Before you join',
   'joining-checklist.when.day-1': 'On your first day',
   'joining-checklist.when.after-join': 'After you join',
+  'joining-checklist.step.mail': 'Email your old HR. The email is ready below.',
   'joining-checklist.mail.title': 'Email to your old HR',
   'joining-checklist.mail.subject.both': 'PF date of exit and relieving letter, {name}',
   'joining-checklist.mail.subject.doe': 'PF date of exit, {name}',
