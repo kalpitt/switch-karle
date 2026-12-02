@@ -516,19 +516,43 @@ test('notice checklist: plain task names, a reason each, links that say what the
   await expect(page.getByRole('link', { name: 'Draft the reminder emails' })).toHaveAttribute('href', '/relieving-chaser/')
 })
 
-test('PF transfer guide: one thing to do first, not repeated below', async ({ page }) => {
+test('PF transfer guide: the hero says what to do first, and it is not repeated below', async ({ page }) => {
   await open(page, '/epf-transfer/')
-  // The example has date of exit not marked: that is the one line.
-  const first = page.locator('[data-do-first]')
-  await expect(first).toContainText('Do this first')
-  await expect(first).toContainText('Ask your old employer to mark your date of exit with EPFO')
+  // The example has date of exit not marked: that is the hero's answer.
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('What to do first')
+  await expect(hero).toContainText('Ask your old employer to mark your date of exit')
+  await expect(page.locator('[data-do-first]')).toHaveCount(0)
   await expect(page.getByText(/^Ask your old employer to mark your date of exit/)).toHaveCount(1)
+  // The example is never worded as the visitor's own (rule 1).
+  await expect(hero).not.toContainText('Your last day was')
   // Marked: the claim itself is the first thing.
-  await page.getByText('My old employer has marked my date of exit with EPFO').click()
-  await expect(first).toContainText('File the online transfer claim (Form 13)')
-  // Taking the money out: no transfer claim is put first.
+  await page.getByText('My old employer has marked my date of exit').click()
+  await expect(hero).toContainText('Your date of exit is marked. File Form 13')
+  // Taking the money out before 5 years: the bad news leads, with no transfer claim.
   await page.getByLabel('What you want to do').selectOption('withdraw')
-  await expect(first).toHaveCount(0)
+  await expect(hero).not.toContainText('Form 13')
+  await expect(hero).toContainText('Transfer instead')
+})
+
+test('PF transfer guide: a last day that has passed is named in the hero', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'switchkarle.epf.v1',
+      JSON.stringify({
+        intent: 'transfer',
+        joinDate: '2022-01-10',
+        exitDate: '2025-01-31',
+        dateOfExitMarked: false,
+        nameMatchesAadhaar: true,
+        dobMatchesAadhaar: true,
+      }),
+    )
+  })
+  await open(page, '/epf-transfer/')
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('Your last day was 31 January 2025. Ask your old employer to mark your date of exit')
+  await expect(hero).toContainText('Full years with this employer: 3.')
 })
 
 test('BGV prep: the documents are a list', async ({ page }) => {
@@ -537,6 +561,20 @@ test('BGV prep: the documents are a list', async ({ page }) => {
   await expect(docs).toContainText('Keep these ready, as colour scans:')
   await expect(docs.locator('li')).toHaveCount(6)
   await expect(docs.locator('li').first()).toHaveText('PAN card')
+})
+
+test('BGV prep: what the check looks at, and a short numbered list before you join', async ({ page }) => {
+  await open(page, '/bgv-prep/')
+  await expect(page.locator('[data-bgv-looks]')).toContainText('What the check usually looks at')
+  await expect(page.locator('[data-bgv-looks] li')).toHaveCount(4)
+  const todo = page.locator('[data-bgv-todo] li')
+  await expect(todo).toHaveCount(1)
+  await expect(todo.first()).toContainText('Keep your papers ready as colour scans')
+  await page.getByText('Previous relieving letter still pending').click()
+  await expect(todo).toHaveCount(2)
+  await expect(todo.first()).toContainText('Send the first reminder email')
+  // Shown in the list, so not repeated as a loose line.
+  await expect(page.getByText(/Send the first reminder email/)).toHaveCount(1)
 })
 
 test('expected CTC reply: copies with the brackets still in, under a method and no market bands', async ({ page }) => {
