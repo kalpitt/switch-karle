@@ -96,5 +96,8 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss(), dictionaryPreload()],
+    // One build day for the server render and the client bundle, so a page's
+    // first render matches its HTML on any later day (src/lib/useToday.ts).
+    define: { __BUILD_DAY__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   },
 })

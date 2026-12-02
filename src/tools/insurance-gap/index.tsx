@@ -4,6 +4,7 @@ import { NextStep } from '../../components/NextStep'
 import { Card, ResultHeading, DateField, Disclaimer, ResultHero, Toggle } from '../../components/ui'
 import { addDays } from '../../engine/dates'
 import { todayIso } from '../../lib/today'
+import { BUILD_DAY, useToday } from '../../lib/useToday'
 import { insuranceGap } from '../../engine/insurance'
 import { formatLongDate } from '../../lib/formatDate'
 import { readJson, writeJson } from '../../lib/storage'
@@ -17,8 +18,7 @@ interface Draft {
   hasPersonalCover: boolean
 }
 
-function skeleton(): Draft {
-  const today = todayIso()
+function skeleton(today: string): Draft {
   return { lastWorkingDay: today, newJoinDate: addDays(today, 15), hasPersonalCover: false }
 }
 
@@ -32,13 +32,14 @@ export default function InsuranceGapTool({ lang = 'en' }: { lang?: Lang }) {
 
 function Body() {
   const t = useT()
+  const today = useToday()
   const { lang } = useLang()
-  const [draft, setDraft] = useState<Draft>(skeleton)
+  const [draft, setDraft] = useState<Draft>(() => skeleton(BUILD_DAY))
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
-    setDraft(saved ?? skeleton())
+    setDraft(saved ?? skeleton(todayIso()))
     setHydrated(true)
   }, [])
   useEffect(() => {
@@ -55,7 +56,7 @@ function Body() {
   }, [draft])
 
 /** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(skeleton())
+  const isExample = JSON.stringify(draft) === JSON.stringify(skeleton(today))
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const verdict =
     !result

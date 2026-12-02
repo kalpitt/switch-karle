@@ -18,6 +18,7 @@ import { loadPlanDates, seedFromPlan, stillFromPlan, type PlanDateMap, type Plan
 import { noticeTracker, type NoticeItemId } from '../../engine/noticeTracker'
 import { noticeTone } from './tone'
 import { todayIso } from '../../lib/today'
+import { BUILD_DAY } from '../../lib/useToday'
 import { loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
 import { NOTICE_TOOL } from '../../data/noticeLinks'
 import { TOOLS } from '../../data/tools'
@@ -35,7 +36,7 @@ interface Draft {
 }
 
 function emptyDraft(): Draft {
-  return { resignDate: todayIso(), noticePeriodDays: 90, done: [] }
+  return { resignDate: BUILD_DAY, noticePeriodDays: 90, done: [] }
 }
 
 /** The resign date picked on the home plan lands here on a first visit (UX-15). */
@@ -73,7 +74,7 @@ function Body() {
   const t = useT()
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(emptyDraft)
-  const [asOf, setAsOf] = useState(todayIso)
+  const [asOf, setAsOf] = useState(BUILD_DAY)
   const [hydrated, setHydrated] = useState(false)
   // Example until the user edits something here or a saved tracker exists.
   // An inherited notice period alone does not count: the resign date would
