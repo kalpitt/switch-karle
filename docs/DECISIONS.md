@@ -10,6 +10,25 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-02 — The PF guide answers "what do I do first"; the check page says what it checks
+
+Kalpit said "go" on 2026-12-02 to a persona round (round 5, findings in the
+project files, not this repo). A reviewer starting a new job on Monday found
+the PF guide's big number ("Completed years of service: 3") did not tell him
+what to do, and the background-check page was only a list of papers.
+- **The PF guide's hero is now the one thing to do first**, as a sentence, in
+  the existing priority (date of exit not marked, then a name or birth date
+  mismatch, then Form 13). The years figure became one plain line under it.
+  The separate "Do this first" box went, so the answer is not said twice. The
+  visible "Checked against Schedule XI" line went because the receipt under
+  the hero already cites both paragraphs; no citation changed.
+- **The background-check page lists what the check usually looks at** (four
+  points, from the page's existing guidance) and a numbered "Before you join"
+  list of at most three steps, worked out by a new pure `bgvSteps` in the
+  engine. No new legal claim.
+
+---
+
 ## 2026-11-28 — The notice step leads with the notice checklist; a week tap goes on
 
 Built from a persona review (round 3, findings in the project files, not this
