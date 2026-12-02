@@ -33,6 +33,7 @@ import { TOOLS } from '../data/tools'
 import { formatLPA } from '../engine/format'
 import { useLang, useT } from '../i18n'
 import { todayIso } from '../lib/today'
+import { useToday } from '../lib/useToday'
 import { formatDate } from '../lib/formatDate'
 import { Card, NumberField, Select, TextArea, TextField } from './ui'
 import { EraseData } from './EraseData'
@@ -207,7 +208,8 @@ export function Tracker() {
     setRestoreFeedback(t('sweep.added', { n: candidates.length }))
   }
 
-  const coverage = useMemo(() => coverageState(sweeps, { today: todayIso() }), [sweeps])
+  const today = useToday()
+  const coverage = useMemo(() => coverageState(sweeps, { today }), [sweeps, today])
 
   const coverageText = useMemo(() => {
     if (coverage.status === 'never') {
@@ -466,7 +468,8 @@ export function Tracker() {
  */
 function EmptyState() {
   const t = useT()
-  const examples = useMemo(() => exampleApplications(todayIso(), (key) => t(key)), [t])
+  const today = useToday()
+  const examples = useMemo(() => exampleApplications(today, (key) => t(key)), [t, today])
   const grouped = useMemo(() => {
     const g: Record<Stage, Application[]> = {
       researching: [],
@@ -804,7 +807,8 @@ function ApplicationCard({
   const [archiving, setArchiving] = useState(false)
   const STAGE_LABEL = useStageLabel()
   const idx = STAGE_ORDER.indexOf(app.stage)
-  const isOverdue = !!app.nextActionDate && app.nextActionDate < todayIso()
+  const today = useToday()
+  const isOverdue = !!app.nextActionDate && app.nextActionDate < today
   const hasChips =
     !!app.appliedOn || !!app.ctcDiscussedAnnual || !!app.noticePeriodDays || !!app.source || !!app.insights?.length
   const actions = STAGE_ACTIONS[app.stage] ?? []
