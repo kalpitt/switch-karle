@@ -408,7 +408,7 @@ test('tracker: keyboard focus follows the form and the card, and each change is 
   await page.getByRole('button', { name: '+ Add application' }).click()
   await expect(page.getByRole('textbox', { name: 'Company', exact: true })).toBeFocused()
   await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Acme')
-  await page.getByRole('textbox', { name: 'Role', exact: true }).fill('Analyst')
+  await page.getByRole('textbox', { name: 'Role (optional)', exact: true }).fill('Analyst')
   await page.getByRole('button', { name: 'Add application', exact: true }).click()
   await expect(page.getByRole('button', { name: '+ Add application' })).toBeFocused()
   await expect(page.getByRole('status').filter({ hasText: /^Added Acme to / })).toHaveCount(1)
@@ -416,6 +416,15 @@ test('tracker: keyboard focus follows the form and the card, and each change is 
   await page.getByRole('button', { name: 'Move to next stage' }).click()
   await expect(page.getByRole('button', { name: 'Move to next stage' })).toBeFocused()
   await expect(page.getByRole('status').filter({ hasText: /^Moved Acme to / })).toHaveCount(1)
+})
+
+// Someone who has applied nowhere has a company in mind and no job title yet.
+test('tracker: a card saves with a company and no role', async ({ page }) => {
+  await open(page, '/tracker/')
+  await page.getByRole('button', { name: '+ Add application' }).click()
+  await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Zeta Labs')
+  await page.getByRole('button', { name: 'Add application', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: /^Added Zeta Labs to / })).toHaveCount(1)
 })
 
 test('backup dialog holds focus and gives it back on Escape', async ({ page }) => {
