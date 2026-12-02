@@ -287,4 +287,6 @@ export const HINDI_PENDING: string[] = [
   'bgv-prep.item.type-product',
   'bgv-prep.item.type-services',
   'bgv-prep.item.type-gcc',
+  'tracker.field.role.label',
+  'promptStudio.pasteSubNoRole',
 ]
