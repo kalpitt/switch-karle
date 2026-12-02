@@ -645,7 +645,8 @@ function ApplicationFormPanel({
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
   }, [])
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }))
-  const canSave = form.company.trim() !== '' && form.role.trim() !== ''
+  // A role is optional: someone at the start has a company in mind and no job title yet.
+  const canSave = form.company.trim() !== ''
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -673,7 +674,7 @@ function ApplicationFormPanel({
       <form ref={formRef} onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <TextField label={t('tracker.field.company.label')} value={form.company} onChange={(v) => set({ company: v })} required />
-          <TextField label={t('tracker.field.role.label')} value={form.role} onChange={(v) => set({ role: v })} required />
+          <TextField label={t('tracker.field.role.label')} value={form.role} onChange={(v) => set({ role: v })} />
           <Select
             label={t('tracker.field.stage.label')}
             value={form.stage}
@@ -719,7 +720,7 @@ function ApplicationFormPanel({
         <TextArea label={t('tracker.field.notes.label')} value={form.notes} onChange={(v) => set({ notes: v })} />
         <div className="flex gap-2">
           {/* Never disabled: a disabled button leaves the tab order and explains nothing.
-              Pressing it with a blank Company or Role lets the browser point at the field. */}
+              Pressing it with a blank Company lets the browser point at the field. */}
           <button
             type="submit"
             className="min-h-[44px] rounded-xl bg-ink hover:bg-ink-hover px-4 py-2.5 text-[14px] font-bold text-white transition-transform active:scale-[0.98]"
@@ -819,7 +820,7 @@ function ApplicationCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-[14px] font-bold leading-tight">{app.company}</p>
-          <p className="text-[14px] leading-relaxed text-ink-soft">{app.role}</p>
+          {app.role && <p className="text-[14px] leading-relaxed text-ink-soft">{app.role}</p>}
         </div>
         <span className="shrink-0 rounded-full bg-paper px-2 py-0.5 text-[12px] font-semibold text-ink-soft lg:hidden">
           {STAGE_LABEL[app.stage]}
@@ -987,7 +988,7 @@ function ArchivedApplicationCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-bold leading-tight text-ink-soft">{app.company}</p>
-          <p className="text-[13px] text-ink-faint">{app.role}</p>
+          {app.role && <p className="text-[13px] text-ink-faint">{app.role}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {reason && (

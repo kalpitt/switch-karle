@@ -319,4 +319,6 @@ export const HINDI_PENDING: string[] = [
   'hr.notice-period-reply.title',
   'hr.notice-period-reply.desc',
   'hr.notice-period-reply.body',
+  'tracker.field.role.label',
+  'promptStudio.pasteSubNoRole',
 ]
