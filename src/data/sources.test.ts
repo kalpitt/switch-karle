@@ -4,8 +4,9 @@ import { dictionaries } from '../i18n'
 import { STATE_NAMES } from '../engine/professionalTax'
 import type { StateCode } from '../engine/types'
 import { INFO_PAGES } from './infoPages'
-import { CORRECTIONS, offerSources, ptSourceId, RENDER_TIME_SOURCES, SOURCES, sourceById, TOOL_SOURCES, verifiedRange } from './sources'
+import { CORRECTIONS, FNF_MODE_SOURCES, offerSources, ptSourceId, RENDER_TIME_SOURCES, SOURCES, sourceById, TOOL_SOURCES, verifiedRange } from './sources'
 import { TOOLS } from './tools'
+import { HINDI_PENDING } from '../i18n/hi-pending'
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const statutory = TOOLS.filter((t) => t.statutory).map((t) => t.slug)
@@ -49,7 +50,8 @@ describe('sources registry', () => {
     ]
     for (const key of keys) {
       expect(dictionaries.en[key]?.trim(), key).toBeTruthy()
-      expect(dictionaries.hi[key]?.trim(), key).toBeTruthy()
+      // A key waiting for the Hindi pass shows in English on Hindi pages (AGENTS.md rule 4 exception).
+      if (!HINDI_PENDING.includes(key)) expect(dictionaries.hi[key]?.trim(), key).toBeTruthy()
     }
   })
 
@@ -73,6 +75,14 @@ describe('sources registry', () => {
     expect(from).toBe([...verified].sort()[0])
     expect(to).toBe([...verified].sort().at(-1))
     expect(from <= to).toBe(true)
+  })
+
+  it("gives the F&F checker's row every rule either mode shows, and nothing else", () => {
+    const both = new Set([...FNF_MODE_SOURCES.checker, ...FNF_MODE_SOURCES.estimate])
+    expect([...TOOL_SOURCES['fnf-checker']].sort()).toEqual([...both].sort())
+    expect(FNF_MODE_SOURCES.estimate).toContain('final-month-salary')
+    expect(FNF_MODE_SOURCES.checker).not.toContain('final-month-salary')
+    expect(sourceById('final-month-salary')?.status).toBe('convention')
   })
 
   it('dates every correction', () => {

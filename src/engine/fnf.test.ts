@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { auditFnF, disputeItems } from './fnf'
+import { auditFnF, disputeItems, estimateFnF, ESTIMATE_NOT_INCLUDED } from './fnf'
 
 describe('auditFnF', () => {
   it('₹50k salary, ₹25k notice recovery, no gratuity → net ₹25k + notice flag', () => {
@@ -198,5 +198,116 @@ describe('disputeItems', () => {
     const items = disputeItems(overCharged, auditFnF(overCharged))
     expect(items.find((i) => i.id === 'unpaid-leave')?.kind).toBe('short')
     expect(disputeItems(shortPaid, result)).toEqual([])
+  })
+})
+
+/**
+ * Estimate mode (2026-11-28): someone laid off with no settlement sheet yet.
+ * Every figure below is worked by hand from the rules, before the code.
+ *
+ * Final month = monthly gross x (day of month of the last working day) /
+ * (days in that month). Gratuity = 15/26 x basic (+ DA) x payable years, the
+ * same gratuity() the checker uses. Leave = days x basic / 30. Each line is
+ * rounded to the rupee and the total is the sum of the rounded lines, so the
+ * lines on screen add up to the total on screen.
+ */
+describe('estimateFnF', () => {
+  // Neha: joined 2 Mar 2020, last day 12 Dec 2026, basic 35,000, gross 85,000.
+  const NEHA = {
+    joinDate: '2020-03-02',
+    lastWorkingDay: '2026-12-12',
+    monthlyBasic: 35_000,
+    monthlyGross: 85_000,
+    unpaidLeaveDays: 0,
+    leaveDays: 0,
+    recoveries: [],
+  }
+
+  it("Neha: 12 days' salary plus 7 years' gratuity, ₹1,74,249", () => {
+    // Salary: 85,000 x 12 / 31 = 32,903.23 -> 32,903.
+    // Gratuity: 6 completed years on 2 Mar 2026; 2 Mar to 12 Dec is more than
+    // six months, so 7 payable years (s.53(2) Expl.3).
+    // 15/26 x 35,000 x 7 = 3,675,000 / 26 = 1,41,346.15 -> 1,41,346.
+    // Total: 32,903 + 1,41,346 = 1,74,249.
+    const r = estimateFnF(NEHA)
+    expect(r.lines).toEqual([
+      { id: 'salary-final-month', amount: 32_903 },
+      { id: 'gratuity', amount: 141_346 },
+    ])
+    expect(r.total).toBe(174_249)
+    expect(r.payableYears).toBe(7)
+    expect(r.notIncluded).toEqual(['notice-pay', 'severance', 'bonus', 'reimbursements'])
+    expect(ESTIMATE_NOT_INCLUDED).toEqual(r.notIncluded)
+  })
+
+  it('adds leave at basic / 30 a day and takes off unpaid leave and recoveries', () => {
+    // Leave: 18 x 35,000 / 30 = 21,000 exactly.
+    // Unpaid leave: 2 x 85,000 / 30 = 5,666.67 -> 5,667, taken off.
+    // Recovery: 5,000, taken off.
+    // Total: 32,903 + 1,41,346 + 21,000 - 5,667 - 5,000 = 1,84,582.
+    const r = estimateFnF({
+      ...NEHA,
+      leaveDays: 18,
+      unpaidLeaveDays: 2,
+      recoveries: [{ id: 'laptop', label: 'Laptop', amount: 5_000, kind: 'deduction' as const }],
+    })
+    expect(r.lines).toEqual([
+      { id: 'salary-final-month', amount: 32_903 },
+      { id: 'gratuity', amount: 141_346 },
+      { id: 'leave-encashment', amount: 21_000 },
+      { id: 'unpaid-leave', amount: -5_667 },
+      { id: 'laptop', amount: -5_000 },
+    ])
+    expect(r.total).toBe(184_582)
+  })
+
+  it('under five years: gratuity is ₹0 and the total is the final month alone', () => {
+    // Joined 16 Jan 2023, last day 12 Dec 2026: 3 completed years, short of
+    // 4 years plus 190 working days. Gratuity 0, payable years 0.
+    // Salary: 60,000 x 12 / 31 = 23,225.81 -> 23,226.
+    const r = estimateFnF({ ...NEHA, joinDate: '2023-01-16', monthlyBasic: 30_000, monthlyGross: 60_000 })
+    expect(r.lines).toEqual([
+      { id: 'salary-final-month', amount: 23_226 },
+      { id: 'gratuity', amount: 0 },
+    ])
+    expect(r.total).toBe(23_226)
+    expect(r.payableYears).toBe(0)
+  })
+
+  it('a last day at the end of a month is a full month of gross', () => {
+    // 31 / 31, 28 / 28 and, in a leap year, 29 / 29.
+    for (const lastWorkingDay of ['2026-12-31', '2027-02-28', '2028-02-29']) {
+      expect(estimateFnF({ ...NEHA, lastWorkingDay }).lines[0]).toEqual({ id: 'salary-final-month', amount: 85_000 })
+    }
+    // 1 Feb 2027: 85,000 x 1 / 28 = 3,035.71 -> 3,036.
+    expect(estimateFnF({ ...NEHA, lastWorkingDay: '2027-02-01' }).lines[0]!.amount).toBe(3_036)
+  })
+
+  it('works gratuity out whatever the checker toggle says, and on basic + DA when known', () => {
+    // 15/26 x 40,000 x 7 = 4,200,000 / 26 = 1,61,538.46 -> 1,61,538.
+    const r = estimateFnF({ ...NEHA, monthlyBasicDA: 40_000 })
+    expect(r.lines.find((l) => l.id === 'gratuity')?.amount).toBe(161_538)
+    expect(estimateFnF({ ...NEHA, monthlyBasicDA: 0 }).lines.find((l) => l.id === 'gratuity')?.amount).toBe(141_346)
+  })
+
+  it('an employer the Code does not reach pays no statutory gratuity', () => {
+    const r = estimateFnF({ ...NEHA, coveredByAct: false })
+    expect(r.lines.find((l) => l.id === 'gratuity')?.amount).toBe(0)
+    expect(r.payableYears).toBe(0)
+    expect(r.total).toBe(32_903)
+  })
+
+  it('a six-day week at 4 years and 200 working days is not yet eligible; a five-day week is', () => {
+    // Same dates as the checker golden above: joined 12 Jan 2022, left 2 Oct 2026.
+    // Five-day week: 15/26 x 50,000 x 5 = 1,44,230.77 -> 1,44,231.
+    const leaver = { ...NEHA, joinDate: '2022-01-12', lastWorkingDay: '2026-10-02', monthlyBasic: 50_000 }
+    expect(estimateFnF(leaver).lines.find((l) => l.id === 'gratuity')?.amount).toBe(144_231)
+    expect(estimateFnF({ ...leaver, workWeekDays: 6 }).lines.find((l) => l.id === 'gratuity')?.amount).toBe(0)
+  })
+
+  it('ignores negative or missing figures rather than paying them', () => {
+    const r = estimateFnF({ ...NEHA, leaveDays: -4, unpaidLeaveDays: Number.NaN })
+    expect(r.lines.map((l) => l.id)).toEqual(['salary-final-month', 'gratuity'])
+    expect(r.total).toBe(174_249)
   })
 })
