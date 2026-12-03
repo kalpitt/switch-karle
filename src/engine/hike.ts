@@ -56,6 +56,15 @@ function runRateMonthly(offer: OfferInput, payout: number): { monthly: number; r
   return { monthly: Math.round(b.inHandMonthly + (extraVar - extraTax) / 12), regime }
 }
 
+/**
+ * Monthly in-hand on one offer with its variable counted at `payout` (0–1),
+ * after the variable's own tax, averaged over 12 months: the same run-rate
+ * `realHike` uses. The Decoder shows it as "if the variable pays in full".
+ */
+export function monthlyWithVariable(offer: OfferInput, payout: number): number {
+  return runRateMonthly(offer, clampPayout(payout)).monthly
+}
+
 export function realHike(input: HikeInput): HikeResult {
   const payout = clampPayout(input.variablePayout)
   const currentCtc = Math.max(0, input.current.ctcAnnual)

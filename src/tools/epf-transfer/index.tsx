@@ -4,8 +4,10 @@ import { NextStep } from '../../components/NextStep'
 import { Card, ResultHeading, DateField, Disclaimer, Receipt, ResultHero, Select, Toggle } from '../../components/ui'
 import { TOOL_SOURCES } from '../../data/sources'
 import { epfGuide, EPFO_MEMBER_PORTAL, type EpfIntent } from '../../engine/epf'
+import { formatLongDate } from '../../lib/formatDate'
 import { readJson, writeJson } from '../../lib/storage'
-import { useT, type Lang } from '../../i18n'
+import { todayIso } from '../../lib/today'
+import { useLang, useT, type Lang } from '../../i18n'
 
 const STORAGE_KEY = 'switchkarle.epf.v1' as const
 
@@ -37,6 +39,7 @@ export default function EpfTransferTool({ lang = 'en' }: { lang?: Lang }) {
 
 function Body() {
   const t = useT()
+  const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT)
   const [hydrated, setHydrated] = useState(false)
 
@@ -60,13 +63,41 @@ function Body() {
 /** Untouched fixture on first paint = worked example, not the user's data. */
   const isExample = JSON.stringify(draft) === JSON.stringify(DEFAULT)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
-  const verdictKey = result
-    ? result.prematureWithdrawalTrap
-      ? 'epf-transfer.verdict.withdraw'
-      : result.recommendedIntent === 'withdraw'
-        ? 'epf-transfer.verdict.okWithdraw'
-        : 'epf-transfer.verdict.transfer'
-    : 'epf-transfer.verdict.transfer'
+  const years = result?.completedYears ?? 0
+  const trap = result?.prematureWithdrawalTrap ?? false
+  // The years, said once in a plain sentence: transfer, or a 5-year withdrawal.
+  const yearsKey = result?.recommendedIntent === 'withdraw' ? 'epf-transfer.verdict.okWithdraw' : 'epf-transfer.verdict.transfer'
+  // The hero answers "what do I do first", one thing, never a list (PRODUCT.md
+  // rule 9; round 5). Taking the money out before 5 years leads with that bad
+  // news (rule 4), and every flag stays listed below. Otherwise an unmarked
+  // date of exit freezes the transfer, then a KYC mismatch blocks the claim,
+  // else the claim itself. A flag used in the hero is not repeated below.
+  const firstFlag = trap
+    ? undefined
+    : (result?.flags.find((f) => f.id === 'doe-unmarked') ??
+      result?.flags.find((f) => f.id === 'name-mismatch' || f.id === 'dob-mismatch'))
+  // Name the visitor's own last day once it has passed. Never on the example
+  // (rule 1), and only after hydration, so the server HTML does not read a clock.
+  const lastDay =
+    firstFlag?.id === 'doe-unmarked' && hydrated && !isExample && draft.exitDate && draft.exitDate < todayIso()
+      ? t('epf-transfer.doFirst.lastDay', { date: formatLongDate(draft.exitDate, lang) })
+      : null
+  let verdict: string
+  let yearsLine: string | null = null
+  if (!result) {
+    verdict = t('epf-transfer.verdict.transfer', { years })
+  } else if (trap) {
+    verdict = t('epf-transfer.verdict.withdraw', { years })
+  } else if (firstFlag) {
+    const flag = t(`epf-transfer.flag.${firstFlag.id}`)
+    verdict = lastDay ? `${lastDay} ${flag}` : flag
+    yearsLine = t(yearsKey, { years })
+  } else if (draft.intent === 'transfer') {
+    verdict = t('epf-transfer.doFirst.form13')
+    yearsLine = t('epf-transfer.verdict.transfer', { years })
+  } else {
+    verdict = t('epf-transfer.verdict.okWithdraw', { years })
+  }
 
   return (
     <div data-tool="epf-transfer" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
@@ -75,19 +106,20 @@ function Body() {
         <ResultHero
           sample={isExample}
           label={t('hero.epf-transfer')}
-          value={String(result?.completedYears ?? 0)}
-          verdict={t(verdictKey, { years: result?.completedYears ?? 0 })}
-          tone={result?.prematureWithdrawalTrap ? 'alarm' : result && result.flags.length > 0 ? 'amber' : 'leaf'}
+          verdict={verdict}
+          tone={trap ? 'alarm' : 'neutral'}
         >
+          {yearsLine && <p data-pf-years className="text-[14px] leading-relaxed text-ink-soft">{yearsLine}</p>}
           <Receipt ids={TOOL_SOURCES['epf-transfer']} />
         </ResultHero>
         {result && (
           <Card className="space-y-2">
-            {result.flags.map((f) => (
+            {result.flags.filter((f) => f.id !== firstFlag?.id).map((f) => (
               <p key={f.id} className={`text-[13px] leading-relaxed ${f.severity === 'red' ? 'text-alarm' : f.severity === 'amber' ? 'text-amberflag' : 'text-ink-soft'}`}>
                 {t(`epf-transfer.flag.${f.id}`)}
               </p>
             ))}
+            <p className="text-[14px] leading-relaxed text-ink">{t('epf-transfer.uan.line')}</p>
             <h3 className="pt-2 text-[15px] font-semibold">{t('epf-transfer.steps')}</h3>
             <ol className="list-decimal space-y-1 pl-5 text-[14px] leading-relaxed text-ink-soft">
               {result.stepIds.map((id) => (
@@ -101,7 +133,6 @@ function Body() {
             </p>
           </Card>
         )}
-        <p className="text-[14px] leading-relaxed text-ink-soft">{t('epf-transfer.provisional')}</p>
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">

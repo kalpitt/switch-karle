@@ -1,4 +1,6 @@
+import { dayOfMonth } from './dates'
 import { gratuity } from './gratuity'
+import { leaveEncash } from './leaveEncash'
 
 export interface FnFPayslipLine {
   id: string
@@ -236,6 +238,93 @@ export function disputeItems(input: FnFInput, result: FnFResult): DisputeItem[] 
   }
 
   return items
+}
+
+/**
+ * Estimate mode (2026-11-28): what someone with no settlement sheet yet, often
+ * someone laid off, should expect HR to pay. Not an audit: there is nothing
+ * claimed to compare against, so every line is our own working.
+ */
+export interface FnFEstimateInput {
+  joinDate: string
+  lastWorkingDay: string
+  monthlyBasic: number
+  /** Basic + DA from the shared record. Gratuity uses it when known, as `auditFnF` does. */
+  monthlyBasicDA?: number
+  monthlyGross: number
+  unpaidLeaveDays: number
+  /** Earned leave left at the last day. 0 or less adds no leave line. */
+  leaveDays: number
+  recoveries: FnFPayslipLine[]
+  workWeekDays?: 5 | 6
+  coveredByAct?: boolean
+}
+
+export interface FnFEstimateLine {
+  /** `salary-final-month`, `gratuity`, `leave-encashment`, `unpaid-leave`, or a recovery's id. */
+  id: string
+  /** Whole rupees. Negative for money taken off (unpaid leave, recoveries). */
+  amount: number
+}
+
+/** Money a settlement may hold that this estimate cannot work out from pay and dates. */
+export const ESTIMATE_NOT_INCLUDED = ['notice-pay', 'severance', 'bonus', 'reimbursements'] as const
+
+export interface FnFEstimate {
+  lines: FnFEstimateLine[]
+  /** Sum of the rounded lines, so the lines on screen add up to it. */
+  total: number
+  /** Years gratuity is paid on (Code s.53(2)); 0 when none is due on these dates. */
+  payableYears: number
+  notIncluded: readonly (typeof ESTIMATE_NOT_INCLUDED)[number][]
+}
+
+// CONVENTION: final month's salary = monthly gross x (day of month of the last
+// working day) / (calendar days in that month). No statute fixes how a part
+// month is paid; payroll practice and the contract decide (some pay on a
+// 30-day month or on working days). Source entry: `final-month-salary` in
+// src/data/sources.ts. Deliberately not the unpaid-leave ÷ 30 above.
+function finalMonthSalary(monthlyGross: number, lastWorkingDay: string): number {
+  const { day, daysInMonth } = dayOfMonth(lastWorkingDay)
+  return clampNonNeg(monthlyGross) * (day / daysInMonth)
+}
+
+export function estimateFnF(input: FnFEstimateInput): FnFEstimate {
+  const g = gratuity({
+    lastDrawnBasicDA: input.monthlyBasicDA != null && input.monthlyBasicDA > 0 ? input.monthlyBasicDA : input.monthlyBasic,
+    joinDate: input.joinDate,
+    exitDate: input.lastWorkingDay,
+    coveredByAct: input.coveredByAct ?? true,
+    workWeekDays: input.workWeekDays ?? 5,
+  })
+
+  const lines: FnFEstimateLine[] = [
+    { id: 'salary-final-month', amount: Math.round(finalMonthSalary(input.monthlyGross, input.lastWorkingDay)) },
+    // Always listed, ₹0 included: the page says why none is due on these dates.
+    { id: 'gratuity', amount: g.amount },
+  ]
+
+  const leaveDays = clampNonNeg(input.leaveDays)
+  if (leaveDays > 0) {
+    // Gross only. The exemption needs service and salary history this mode does not ask.
+    const leave = leaveEncash({ balanceDays: leaveDays, monthlyBasic: input.monthlyBasic, dailyBasis: '30', reason: 'resignation' })
+    lines.push({ id: 'leave-encashment', amount: Math.round(leave.gross) })
+  }
+
+  const unpaid = Math.round(unpaidLeaveRecovery(input.monthlyGross, input.unpaidLeaveDays))
+  if (unpaid > 0) lines.push({ id: 'unpaid-leave', amount: -unpaid })
+
+  for (const recovery of input.recoveries) {
+    const amount = Math.round(clampNonNeg(recovery.amount))
+    if (amount > 0) lines.push({ id: recovery.id, amount: -amount })
+  }
+
+  return {
+    lines,
+    total: lines.reduce((sum, line) => sum + line.amount, 0),
+    payableYears: g.payableYears,
+    notIncluded: ESTIMATE_NOT_INCLUDED,
+  }
 }
 
 /** Plain en-IN grouping without the ₹ glyph — the i18n string owns the currency mark. */

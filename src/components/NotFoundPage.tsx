@@ -56,7 +56,6 @@ function NotFound() {
         >
           {t('notFound.home')}
         </a>
-        {/* No link into Hindi while it is hidden (HINDI_ON, 2026-11-19); a Hindi 404 still links to English. */}
         {(HINDI_ON || other === 'en') && (
           <a href={withLang(other)} lang={other} hrefLang={other} className={buttonClass('secondary')}>
             {t('notFound.otherHome')}

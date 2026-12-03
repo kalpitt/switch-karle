@@ -69,8 +69,8 @@ export function Shell({ current, children }: { current: string; children: ReactN
 
           <div className="order-2 ml-auto flex items-center gap-2 md:order-3">
             <CommandPalette />
-            {/* Hindi is hidden until its translation pass (HINDI_ON, 2026-11-19). A Hindi page
-                still shows the switch, so someone who reaches one can get back to English. */}
+            {/* HINDI_ON: off from 2026-11-19 to the Hindi pass of 2026-12-03. A Hindi page
+                always shows the switch, so someone who reaches one can get back to English. */}
             {(HINDI_ON || lang === 'hi') && (
             <div role="group" aria-label={t('app.langToggle.label')} className="inline-flex min-h-[44px] items-center rounded-xl bg-paper p-1">
               <LangLink to="en" label="EN, English" current={lang} slug={slug} onPick={pick}>

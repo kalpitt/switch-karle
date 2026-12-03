@@ -121,7 +121,7 @@ export function PromptStudio({ onGoToTracker }: { onGoToTracker?: () => void }) 
           onChange={setSelectedAppId}
           options={[
             { value: NO_APP, label: t('promptStudio.genericOption') },
-            ...list.map((a) => ({ value: a.id, label: `${a.company} — ${a.role}` })),
+            ...list.map((a) => ({ value: a.id, label: a.role ? `${a.company} — ${a.role}` : a.company })),
           ]}
         />
       </Card>
@@ -160,7 +160,9 @@ export function PromptStudio({ onGoToTracker }: { onGoToTracker?: () => void }) 
           <div>
             <h3 className="text-base font-bold">{t('promptStudio.pasteTitle')}</h3>
             <p className="text-[14px] leading-relaxed text-ink-soft">
-              {t('promptStudio.pasteSub', { company: selectedApp.company, role: selectedApp.role })}
+              {selectedApp.role
+                ? t('promptStudio.pasteSub', { company: selectedApp.company, role: selectedApp.role })
+                : t('promptStudio.pasteSubNoRole', { company: selectedApp.company })}
             </p>
           </div>
           <Select

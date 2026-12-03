@@ -87,15 +87,11 @@ These have been decided. Re-opening them wastes time:
 
 - **A list of companies that hire people on a long notice period.** Its own
   page, separate from the fixer, each entry backed by a dated public source
-  (a job post or careers page) and re-checked every six months. Nothing
-  negative about a named company.
-- **The tracker accepts a company with no job title.** The one piece of the
-  old Phase 1 that did not ship: a card still needs a role, and someone who has
-  applied nowhere has none.
-- **An archive for closed applications.** Let users mark jobs as rejected,
-  ghosted, or withdrawn without deleting the card.
-  *Why:* Deleting cards wipes their memory, causing email sweeps to keep
-  finding and re-importing rejected jobs.
+  and re-checked every six months. Nothing negative about a named company.
+  *Status 2026-12-02:* parked. A search found no reliable dated public source:
+  job posts expire within weeks and careers pages do not state a notice
+  policy. The honest reply for "what is your notice period?" shipped instead
+  (What to say, PR #151). Unparks if a source that lasts is found.
 
 ## Later
 
@@ -111,6 +107,10 @@ These have been decided. Re-opening them wastes time:
 
 Shipped, kept here so they are not proposed again:
 
+- **The tracker accepts a company with no job title** (PR #150, 2026-12-02),
+  and closed applications go to an archive instead of being deleted.
+- **A laid-off person sees what they are owed without HR's sheet.** The F&F
+  checker's estimate mode (PR #145, 2026-12-02).
 - **The ten actions, and the screen you come back to.** Shipped 2026-11-07
   (PR #69). Plan dates fill gratuity, F&F, the letter and the notice tracker
   (PR #89). Built before the trial result, so it stands or falls with it.

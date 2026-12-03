@@ -58,7 +58,10 @@ describe('plan dates reach the tools (UX-15, UX-16)', () => {
   it('a plan-derived last working day keeps its "our reading" source on the receipt', () => {
     for (const tool of ['gratuity', 'fnf-checker']) {
       const src = read(`${tool}/index.tsx`)
-      expect(src, tool).toMatch(/fromPlan\.lastWorkingDay\s*\?\s*\[\.\.\.TOOL_SOURCES\['[a-z-]+'\], 'last-working-day'\]/)
+      // The F&F checker's receipt depends on its mode (FNF_MODE_SOURCES, 2026-11-28).
+      expect(src, tool).toMatch(
+        /fromPlan\.lastWorkingDay\s*\?\s*\[\.\.\.(TOOL_SOURCES\['[a-z-]+'\]|modeSources), 'last-working-day'\]/,
+      )
     }
   })
 })

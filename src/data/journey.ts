@@ -119,7 +119,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   // The What to say page with no situation picked shows no Next link (the
   // picker is the next thing); this entry keeps the chain whole for tests.
   [WHAT_TO_SAY]: 'expected-ctc',
-  'expected-ctc': 'recruiter-followup',
+  'expected-ctc': 'notice-period-reply',
+  'notice-period-reply': 'recruiter-followup',
   'recruiter-followup': 'real-hike',
   'real-hike': 'decoder',
   // 3 Offer in hand
@@ -143,9 +144,10 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'handover-doc': 'insurance-gap',
   'insurance-gap': 'fnf-checker',
   'fnf-checker': 'relieving-chaser',
-  'relieving-chaser': 'bgv-prep',
+  'relieving-chaser': 'joining-checklist',
   'offer-goes-cold': 'notice-tracker',
   // 6 Joining a new job
+  'joining-checklist': 'bgv-prep',
   'bgv-prep': 'epf-transfer',
   'epf-transfer': 'tax-declaration',
   'tax-declaration': 'form16-shock',

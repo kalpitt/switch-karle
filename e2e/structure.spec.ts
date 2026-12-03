@@ -119,13 +119,13 @@ test('What to say opens on the picker; picking swaps the situation in place and 
   await expect(page.getByRole('heading', { name: 'Expected CTC reply' })).toBeFocused()
   await expect(page).toHaveTitle('Expected CTC reply — Switch Karle')
   await expect(page.getByLabel('Role', { exact: true })).toBeVisible()
-  await expect(page.locator('a[data-next-step="recruiter-followup"]')).toHaveAttribute('href', '/what-to-say/#recruiter-followup')
+  await expect(page.locator('a[data-next-step="notice-period-reply"]')).toHaveAttribute('href', '/what-to-say/#notice-period-reply')
 
   // A Next link to another situation stays on this page and picks it.
-  await page.locator('a[data-next-step="recruiter-followup"]').click()
-  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#recruiter-followup$/)
-  await expect(page.locator('main h2')).toHaveText('Recruiter follow-up email')
-  await expect(page.getByRole('heading', { name: 'Recruiter follow-up email' })).toBeFocused()
+  await page.locator('a[data-next-step="notice-period-reply"]').click()
+  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#notice-period-reply$/)
+  await expect(page.locator('main h2')).toHaveText('Notice period reply')
+  await expect(page.getByRole('heading', { name: 'Notice period reply' })).toBeFocused()
 
   await page.getByRole('link', { name: 'Resignation talk script' }).click()
   await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#manager-script$/)
@@ -134,8 +134,8 @@ test('What to say opens on the picker; picking swaps the situation in place and 
   await expect(page.locator('a[data-next-step="counter-offer"]')).toBeVisible()
 
   await page.goBack()
-  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#recruiter-followup$/)
-  await expect(page.locator('main h2')).toHaveText('Recruiter follow-up email')
+  await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/#notice-period-reply$/)
+  await expect(page.locator('main h2')).toHaveText('Notice period reply')
   await page.goBack()
   await page.goBack()
   await expect(page).toHaveURL(/^http:\/\/[^/]+\/what-to-say\/$/)
@@ -150,7 +150,7 @@ test('a situation in the address opens What to say with it picked, and the langu
   await expect(page.getByRole('button', { name: /copy/i }).first()).toBeVisible()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://switchkarle.fyi/what-to-say/')
 
-  // Hindi is hidden (HINDI_ON, 2026-11-19), so the switch is tested from the Hindi side.
+  // The Hindi twin opens on the same situation.
   await open(page, '/hi/what-to-say/#buyout-ask')
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
   await expect(page.locator('main h2')).toHaveText('Notice buyout का email')
@@ -163,9 +163,9 @@ test('in Hindi, क्या कहें opens on the situation the address nam
   await open(page, '/hi/what-to-say/#decline-accepted')
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
   await expect(page.locator('h1')).toHaveText('क्या कहें')
-  await expect(page.getByRole('link', { name: 'हाँ के बाद मना करने का email' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.locator('main h2')).toHaveText('हाँ के बाद मना करने का email')
-  await expect(page).toHaveTitle('हाँ के बाद मना करने का email — Switch Karle')
+  await expect(page.getByRole('link', { name: 'मंज़ूर किया हुआ offer ठुकराने का email' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('main h2')).toHaveText('मंज़ूर किया हुआ offer ठुकराने का email')
+  await expect(page).toHaveTitle('मंज़ूर किया हुआ offer ठुकराने का email — Switch Karle')
   // Backed out of an accepted offer: Next goes back to the plan.
   await expect(page.locator('a[data-next-step="plan"]')).toHaveAttribute('href', '/hi/resign-date/')
 })
@@ -236,15 +236,16 @@ test('a step page links a What to say script straight to that script', async ({ 
   await open(page, '/start/leaving/')
   await expect(page.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/resign-date/')
   await open(page, '/start/notice/')
-  await expect(page.getByRole('link', { name: 'Already resigned or on notice? Go to the notice period checklist.' })).toHaveAttribute(
-    'href',
-    '/notice-tracker/',
-  )
+  // The notice checklist leads (2026-11-19 follow-ups); the letter is a row, for someone not resigned yet.
+  await expect(page.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/notice-tracker/')
+  await expect(page.locator('main a[data-entry="resignation-letter"]')).toContainText('Not resigned yet:')
+  await expect(page.locator('main a[data-entry="resignation-letter"]')).toHaveAttribute('href', '/resignation-letter/')
+  await expect(page.getByText('Already resigned or on notice?')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Laid off or asked to leave? Check what you are owed' })).toHaveAttribute(
     'href',
     '/start/laid-off/',
   )
-  // Both ways in come before the card for someone who has not resigned yet.
+  // The way in for someone let go comes before the card.
   const detour = (await page.locator('[data-door-detour]').boundingBox())!
   const card = (await page.locator('[data-door-lead]').boundingBox())!
   expect(detour.y).toBeLessThan(card.y)

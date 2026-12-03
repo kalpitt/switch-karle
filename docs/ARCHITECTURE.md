@@ -55,7 +55,12 @@ page passes `current='start/<id>'` to `IslandRoot`, never the bare id, so the
 language switch and `slugFromPath` see the two-part path. `/start/laid-off/`
 (`LAID_OFF`, decision D 2026-11-28) is a sixth page from the same component: not
 a home card, no stage, no `/tools/` section; the home page's and the notice
-step's "Laid off or asked to leave?" lines link to it. Arriving on any page from
+step's "Laid off or asked to leave?" lines link to it. The notice step leads
+with the notice period checklist since 2026-11-28; the resignation letter is
+its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`).
+The joining step leads with the joining checklist since 2026-12-02; its form
+does not span rows, so it stays under the answer on a phone even from a step
+page (no worked example there). Arriving on any page from
 a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
 (same-origin referrer only), and `index.css` puts the tool's form before its
 worked example on a phone (decision A). `/resign-date/`
@@ -107,7 +112,7 @@ Tool names are the plain names of COPY-05 (decision 5, 2026-10-31); a tool's
 former names sit in its `keywords`, so search still finds "Decoder" or
 "Prompt Studio". Slugs did not change.
 
-**What to say: one page, seven situations.** The seven scripts (`SCRIPT_SLUGS`
+**What to say: one page, eight situations.** The eight scripts (`SCRIPT_SLUGS`
 in `data/hrScripts.ts`) are situations of one page, `what-to-say`
 (decision 4, 2026-10-31). In the registry each script keeps its `ToolDef`, its
 `journey` stage and its slug, and carries `partOf: 'what-to-say'`; the
@@ -201,15 +206,13 @@ with a top-level `await`, which finishes before any island hydrates. On the
 server and in tests both load. This saves about 30 KB gzipped on English pages
 and 23 KB on Hindi ones.
 
-**Hindi hidden during the rebuild (2026-11-19).** `HINDI_ON` in
-`src/data/site.ts` is false: English pages render no language switch and no
-link into `/hi/` (a Hindi page keeps the switch, to get back to English). The
-`/hi/` pages still build and are tested. Every `en.ts` key that is new or
-reworded since `src/i18n/en-baseline.json` is listed in `src/i18n/hi-pending.ts`
-(enforced by `i18n.test.ts`); the parity test skips those keys, and a Hindi page
-also loads `en.ts` while the list is not empty, so they show in English rather
-than as raw keys. The Hindi pass empties the list, deletes the baseline and
-turns the flag on.
+**Hindi on (since 2026-12-03).** `HINDI_ON` in `src/data/site.ts` is true:
+every page shows the language switch, and the share block shares the page in
+its own language. It was off from 2026-11-19 to the Hindi pass of 2026-12-03,
+which translated the 353 strings written meanwhile and deleted
+`en-baseline.json`. `src/i18n/hi-pending.ts` stays as a safety valve and must
+be empty (`i18n.test.ts`): a key listed there would show in English on a Hindi
+page rather than as a raw key.
 
 ## Privacy
 
@@ -405,7 +408,10 @@ dates recomputed live beside them, then the dates and the trades to pick a
 resign date from, then the recap. The work-week fork is asked on screen one and
 only when the answer changes a date (`weekChangesADate` in
 `src/tools/plan/fork.ts`); a press that cannot go on names the missing answer
-under its field. "What this is worth" opens one basic + DA field inside the
+under its field. Since 2026-11-28 a tap on a work week, once the other answers
+are valid, goes straight to the second screen, as "See my options" does
+(`submitQuestions(week)` takes the week tapped). The line under the gratuity
+date names the plain five-year date (join date + 60 months) beside it. "What this is worth" opens one basic + DA field inside the
 recap and answers with `gratuity()` on the plan's last working day; the figure
 lives on the current-job record, never the plan.
 
@@ -413,6 +419,25 @@ lives on the current-job record, never the plan.
 |---|---|---|
 | `src/data/currentJob.ts` | `switchkarle.current-job.v1` | facts about the employer: pay, `noticePeriodDays`, `joinDate`, `workWeekDays`, `coveredByAct` |
 | `src/data/plan.ts` | `switchkarle.plan.v1` | what the plan invented: `reason`, `hikeCreditMonth` + `hikeCreditYear`, `resignDate`, `lookingSince`, `ticks`, `companies`, `hasBond`, `calendarAddedOn` |
+| `src/tools/fnf-checker/index.tsx` | `switchkarle.fnf.v1` | the F&F checker's draft: dates, basic, gross, unpaid leave, notice recovery, the gratuity toggle, the two mail names, and since 2026-11-28 `mode` (`checker` or `estimate`, written when the person taps a choice, or as `estimate` on their first edit after arriving from the laid-off page) and `leaveDays` (estimate mode) |
+
+**The F&F checker has two modes (2026-11-28).** "I have HR's settlement
+sheet" is the checker as it always was: `auditFnF`, claimed against
+recomputed, the dispute mail. "I don't have it yet" runs `estimateFnF` in
+`src/engine/fnf.ts`: the final month's salary (gross × day of the month ÷
+days in that month, the `final-month-salary` convention), gratuity worked out
+whatever the checker's toggle says, unused leave at basic ÷ 30 (gross only,
+via `leaveEncash`), less unpaid leave; the total is the sum of the rounded
+lines, and the page names what it leaves out (notice pay, severance, bonus,
+reimbursements). Estimate mode hides the notice recovery, the gratuity toggle,
+the mail names and the mail, and shows a "what to ask HR for in writing" card.
+Its receipt is `FNF_MODE_SOURCES.estimate` in `src/data/sources.ts`. With no
+saved `mode`, the island opens in estimate mode when `document.referrer` is
+this origin's `/start/laid-off/` (or `/hi/start/laid-off/`), otherwise in the
+checker; it reads the referrer itself, so `Base.astro`'s inline script and its
+CSP hash are unchanged. A draft saved before 2026-11-28 loads as before: the
+default fills `leaveDays`, and an absent or unknown `mode` stays unset.
+Switching mode is not an edit for the Example bar.
 
 **One home per fact, and it is load-bearing.** A join date in both records is
 how someone types it once and sees two different gratuity dates.
@@ -572,11 +597,13 @@ Ship with goldens. A constant's status lives beside its code:
 | Joining-bonus tax delta (gross-repay convention) · repayment in a later year | `src/engine/clawback.ts` | Gross repay: convention. Later-year repayment: **VERIFIED 2026-11-28** (tribunal authority: ITAT Delhi 24-Feb-2026, ITAT Mumbai 28-Sep-2026 reduce the repayment year's salary; tax already paid is not refunded) |
 | ESOP perquisite at exercise: (FMV on exercise − amount paid) × shares, s.17(1)(d) + s.17(4)(h) ITA 2025 | `src/engine/esop.ts` | **VERIFIED 2026-11-28** (ITA 2025 as amended by the Finance Act 2026, ICAI April 2026 edition: unchanged; Rule 15(6)(d) merchant-banker FMV for unlisted shares). Start-up deferral s.392(3)/s.289(3) — 60 months, sale, or leaving the job — not modelled |
 | PF five-year rule (Sch. XI Pt A para 8, earlier transferred service counts under para 8(2)) · TDS 10% at ₹50,000+ (s.392(7)), 20% without PAN (s.397(2)(b)) · interest after exit taxable year by year (para 2(g)) | `src/engine/epf.ts` | **VERIFIED 2026-10-24**; interest after exit **VERIFIED 2026-11-28** (Sch. XI Pt A para 2(g); ITAT Bangalore 2017, ITAT Lucknow 2014). **No TDS rupee computed.** Tenure counts this employer only |
+| EPFO claim time limits: a complete claim settled within 30 days, a deficiency told within 20 (EPF Scheme 1952, para 72, last sub-paragraph; its penalty sentence says 20 days) | `src/engine/joining.ts` | **VERIFIED 2026-12-03** (EPFO web copy of the Scheme, updated 1 Dec 2026) |
 | Tamil Nadu (Chennai) ₹2,500 · Telangana ₹2,400 · Assam ₹2,496 · Puducherry ₹2,500 professional tax | `src/engine/professionalTax.ts` | **VERIFIED 2026-10-24** (GCC press release 04.08.2026; odishatax.gov.in rate chart; tgct.gov.in First Schedule; Assam Taxation Dept. schedule w.e.f. 15-10-2014; Puducherry Act No. 4 of 2017 + G.O.Ms. 24/F3/2017). TN was ₹2,190, AS and PY were ₹0. TN is Chennai's rate; other TN local bodies set their own |
 | Odisha ₹0 (repealed from 1 Apr 2026) · Madhya Pradesh ₹2,500 · Bihar ₹2,500 (income above ₹10 lakh) · Sikkim ₹2,400 professional tax | `src/engine/professionalTax.ts` | **VERIFIED 2026-11-28** (Odisha Ordinance 02 of 2026, Gazette Extraordinary No. 1496, 21 Apr 2026; MP Act 20 of 2018 Schedule; Bihar Act 2011 Schedule entry 3; Sikkim Act 5 of 2006 Schedule 1(iv), as enacted). OD was ₹2,500 (₹2,400 before 2026-10-24); BR and SK were ₹0 |
 | Relocation PT table | `src/engine/professionalTax.ts`, `src/engine/relocation.ts` | Incomplete by design (unverified states → ₹0: JH, CG, ML, TR, Other). MH, GJ, AP, WB, KL figures not primary-verified; see the file header for what was and was not reached |
 | Form 16 combined: one standard deduction per person (s.19(1) Sl. 2, s.15(2)) · advance-tax interest s.404/s.424/s.425 (not computed) | `src/engine/form16.ts` | **VERIFIED 2026-11-28** (ITA 2025 as amended by the Finance Act 2026) |
 | Old Form 12B is Form No. 122 (Rule 204(1)) | `src/engine/taxDeclaration.ts`, form16-shock and tax-declaration copy | **VERIFIED 2026-11-28** (Income-tax Rules, 2026) |
+| Final month's salary in F&F estimate mode: gross × day of the month of the last working day ÷ days in that month | `src/engine/fnf.ts` (`estimateFnF`) | **Convention** 2026-11-28 (`final-month-salary`): no statute fixes how a part month is paid; separate from the unpaid-leave ÷ 30 |
 | Notice pay: no GST (Circular 178 para 7.5; Madras HC GE T&D 2019); leave against notice needs the employer's agreement (Delhi HC Adarsh Kalhia 2026) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-11-28** |
 | Gratuity at 4 years + 190/240 days | `src/engine/gratuity.ts` | **Unsettled in law**: Madras, Kerala and Calcutta High Courts yes; Karnataka no. Shown as `unsettled` |
 | Decoder in-hand (uses the engine) | `/decoder/` | Shipped; inherits row statuses above |

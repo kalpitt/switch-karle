@@ -375,6 +375,18 @@ export const SOURCES: readonly SourceEntry[] = [
     where: 'src/engine/fnf.ts',
   },
   {
+    // Estimate mode only (2026-11-28): the last month's pay without a sheet.
+    // No document applies, so no citation; the note says so.
+    id: 'final-month-salary',
+    doc: '',
+    section: '',
+    citation: '',
+    note: true,
+    status: 'convention',
+    checked: '2026-11-28',
+    where: 'src/engine/fnf.ts',
+  },
+  {
     id: 'last-working-day',
     doc: '',
     section: '',
@@ -490,6 +502,17 @@ export const SOURCES: readonly SourceEntry[] = [
     where: 'src/engine/epf.ts',
   },
   {
+    id: 'epf-claim-settlement',
+    doc: 'EPF Scheme, 1952',
+    section: 'para 72',
+    citation: 'Employees’ Provident Funds Scheme, 1952, para 72 (claim settlement sub-paragraph), EPFO web copy updated 1 Dec 2026',
+    url: 'https://www.epfo.gov.in/employees-provident-funds-scheme/',
+    note: true,
+    status: 'verified',
+    checked: '2026-12-03',
+    where: 'src/engine/joining.ts',
+  },
+  {
     id: 'form-122',
     doc: 'Income-tax Rules, 2026',
     section: 'Rule 204(1), Form No. 122',
@@ -538,14 +561,35 @@ export const TOOL_SOURCES = {
   relocation: ['hra-rule-279', ...TAX],
   gratuity: GRATUITY,
   'leave-encashment': ['leave-encashment-exempt', 'leave-daily-rate'],
-  'fnf-checker': [...GRATUITY, 'leave-encashment-exempt', 'notice-buyout-divisor', 'unpaid-leave-divisor'],
+  // Both modes' rules (FNF_MODE_SOURCES below), so /sources/ names the tool under each.
+  'fnf-checker': [
+    ...GRATUITY,
+    'leave-encashment-exempt',
+    'notice-buyout-divisor',
+    'unpaid-leave-divisor',
+    'final-month-salary',
+    'leave-daily-rate',
+  ],
   'form16-shock': [...TAX, 'form16-combined', 'advance-tax-interest', 'form-122'],
   'epf-transfer': ['epf-five-years', 'epf-tds', 'epf-interest-after-exit'],
+  'joining-checklist': ['epf-claim-settlement'],
   'tax-declaration': [...TAX, 'hra-rule-279', 'declaration-rule-205', 'form-122'],
   // Not statutory tools, but each prints a date that rests on a convention.
   'resignation-letter': ['last-working-day'],
   'notice-tracker': ['last-working-day'],
   'notice-buyout': ['notice-buyout-divisor', 'notice-pay-tax'],
+} as const satisfies Record<string, readonly string[]>
+
+/**
+ * The F&F checker's receipt in each of its two modes (2026-11-28). Checking
+ * HR's sheet keeps the rules it always showed. Estimating without a sheet
+ * shows the rules its lines use: gratuity, the final-month convention, the
+ * leave daily rate and the unpaid-leave divisor. Its leave line is gross only,
+ * so the tax exemption is not named there.
+ */
+export const FNF_MODE_SOURCES = {
+  checker: [...GRATUITY, 'leave-encashment-exempt', 'notice-buyout-divisor', 'unpaid-leave-divisor'],
+  estimate: [...GRATUITY, 'final-month-salary', 'leave-daily-rate', 'unpaid-leave-divisor'],
 } as const satisfies Record<string, readonly string[]>
 
 /**

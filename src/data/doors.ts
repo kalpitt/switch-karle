@@ -44,7 +44,7 @@ export const DOORS: readonly Door[] = [
     id: 'applying',
     journeys: [1, 2],
     lead: 'real-hike',
-    also: ['fix-my-profile', 'expected-ctc', 'tracker', 'prompts'],
+    also: ['fix-my-profile', 'expected-ctc', 'notice-period-reply', 'tracker'],
   },
   {
     id: 'offer',
@@ -57,14 +57,21 @@ export const DOORS: readonly Door[] = [
   {
     id: 'notice',
     journeys: [4, 5],
-    lead: 'resignation-letter',
-    also: ['notice-tracker', 'fnf-checker', 'manager-script', 'offer-goes-cold'],
+    // The notice checklist first (Kalpit, 2026-11-19 follow-ups: step 4 is led
+    // by tracking notice, the settlement and the relieving letter; built after
+    // the round 3 persona review, 2026-11-28). The letter stays, for someone
+    // who has not resigned yet.
+    lead: 'notice-tracker',
+    also: ['resignation-letter', 'fnf-checker', 'manager-script', 'offer-goes-cold'],
   },
   {
     id: 'joining',
     journeys: [6],
-    lead: 'epf-transfer',
-    also: ['bgv-prep', 'tax-declaration', 'form16-shock'],
+    // The joining checklist first (2026-12-02, round 6): one page with the PF
+    // email to old HR, KYC, papers and Form 13 in order. The PF guide, the lead
+    // since D3 (2026-11-16), is now the first deeper page under it.
+    lead: 'joining-checklist',
+    also: ['epf-transfer', 'bgv-prep', 'tax-declaration', 'form16-shock'],
   },
 ]
 
