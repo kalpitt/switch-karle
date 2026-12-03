@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { auditFnF, disputeItems, estimateFnF, type FnFEstimate } from '../../engine/fnf'
-import { dayOfMonth } from '../../engine/dates'
+import { dayOfMonth, isIsoDate } from '../../engine/dates'
+import { moneyDueAfter } from '../../engine/noticeTracker'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import {
@@ -17,11 +18,12 @@ import {
   ShareRow,
   TextField,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { NextStep } from '../../components/NextStep'
 import { PlanDatesNote } from '../../components/PlanDatesNote'
-import { FNF_MODE_SOURCES } from '../../data/sources'
+import { FNF_LAYOFF_SOURCES, FNF_MODE_SOURCES } from '../../data/sources'
 import { doorPath, LAID_OFF } from '../../data/doors'
 import { fillFromCurrentJob, loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
 import { loadPlanDates, seedFromPlan, stillFromPlan, type PlanDateMap, type PlanDates } from '../../data/planDates'
@@ -52,20 +54,30 @@ interface Draft {
   gratuityEligible: boolean
   /** Earned leave left, estimate mode only. 0 adds no leave line. */
   leaveDays: number
+  /** Estimate mode: the employer ended the job (IR Code s.70). */
+  laidOff: boolean
+  /** Laid off: they gave at least one month's written notice. */
+  noticeGiven: boolean
+  /** Laid off: mainly managerial or admin, or a supervisor on more than ₹18,000 (s.2(zr)). */
+  notWorker: boolean
   /** Only used to address the dispute mail. Never leaves the device. */
   hrName: string
   yourName: string
 }
 
+/** Empty until typed (PRODUCT rule 1, 2026-12-03); the yes/no answers start on their usual case. */
 const DEFAULT_DRAFT: Draft = {
-  joinDate: '2021-08-01',
-  lastWorkingDay: '2026-08-31',
-  monthlyBasic: 80_000,
-  monthlyGross: 150_000,
+  joinDate: '',
+  lastWorkingDay: '',
+  monthlyBasic: 0,
+  monthlyGross: 0,
   unpaidLeaveDays: 0,
   noticeRecovery: 0,
   gratuityEligible: true,
   leaveDays: 0,
+  laidOff: false,
+  noticeGiven: false,
+  notWorker: false,
   hrName: '',
   yourName: '',
 }
@@ -86,9 +98,6 @@ function arrivedFromLaidOff(): boolean {
   }
 }
 
-/** A draft without its mode: switching modes is not typing a number, so the Example bar stays. */
-const figures = (d: Draft): string => JSON.stringify({ ...d, mode: undefined })
-
 /** The plan's join date and last working day land here on a first visit (UX-16). */
 const PLAN_MAP = { joinDate: 'joinDate', lastWorkingDay: 'lastWorkingDay' } as const satisfies PlanDateMap<Draft>
 
@@ -105,8 +114,6 @@ function Body() {
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT_DRAFT)
   const [hydrated, setHydrated] = useState(false)
-  /** What first paint showed when nothing was saved here; the example the user has not yet edited. */
-  const [example, setExample] = useState<Draft | null>(DEFAULT_DRAFT)
   /** The plan dates placed on boot; empty when the tool had its own saved draft. */
   const [seeded, setSeeded] = useState<PlanDates>({})
   // Shared with the door and the gratuity calculator. Unknown reads as five
@@ -135,7 +142,9 @@ function Body() {
     setWorkWeekDays(job.workWeekDays)
     setCoveredByAct(job.coveredByAct)
     setBasicDA(job.monthlyBasicDA)
-    if (arrivedFromLaidOff()) setArrivalMode('estimate')
+    // From the laid-off page: estimate mode, and the layoff question starts answered.
+    const arrivedLaidOff = arrivedFromLaidOff()
+    if (arrivedLaidOff) setArrivalMode('estimate')
     const saved = readJson<Partial<Draft> | null>(STORAGE_KEY, null)
     const fill = (d: Draft) =>
       fillFromCurrentJob(
@@ -151,16 +160,13 @@ function Body() {
       // default fills leave days, and a missing or unknown mode is left unset.
       const mode = saved.mode === 'checker' || saved.mode === 'estimate' ? saved.mode : undefined
       setDraft(fill({ ...DEFAULT_DRAFT, ...saved, mode }))
-      setExample(null)
     } else {
-      // No draft here yet: the plan's dates replace the sample ones. The
-      // settlement figures stay a worked example until the person types the
-      // ones their F&F sheet claims, so the Example tag stays too.
-      const planned = seedFromPlan(DEFAULT_DRAFT, loadPlanDates(), PLAN_MAP, false)
+      // No draft here yet: the plan's dates and the shared basic fill what the
+      // visitor already told us; everything else stays empty.
+      const planned = seedFromPlan(arrivedLaidOff ? { ...DEFAULT_DRAFT, laidOff: true } : DEFAULT_DRAFT, loadPlanDates(), PLAN_MAP, false)
       const boot = fill(planned.draft)
       setDraft(boot)
       setSeeded(planned.seeded)
-      setExample(boot)
     }
     setHydrated(true)
   }, [])
@@ -235,6 +241,7 @@ function Body() {
         recoveries: [],
         workWeekDays,
         coveredByAct,
+        laidOff: draft.laidOff ? { noticeGiven: draft.noticeGiven, worker: !draft.notWorker } : undefined,
       })
     } catch {
       return null
@@ -256,6 +263,7 @@ function Body() {
         recoveries: [],
         workWeekDays: 6,
         coveredByAct,
+        laidOff: draft.laidOff ? { noticeGiven: draft.noticeGiven, worker: !draft.notWorker } : undefined,
       })
       return six.total !== estimate.total
     } catch {
@@ -263,8 +271,9 @@ function Body() {
     }
   }, [estimating, estimate, draft, basicDA, workWeekDays, coveredByAct])
 
-  /** Nothing typed in this tool yet = worked example, even where the record filled a field. */
-  const isExample = figures(draft) === figures(example ?? DEFAULT_DRAFT)
+  // The four facts every answer here rests on: until they are in, there is no answer (PRODUCT rule 1).
+  const waiting = !draft.joinDate || !draft.lastWorkingDay || !(draft.monthlyBasic > 0) || !(draft.monthlyGross > 0)
+  const asking = useAsking(waiting, hydrated)
 
   const verdict =
     result == null
@@ -277,10 +286,9 @@ function Body() {
   const set = (patch: Partial<Draft>) =>
     setDraft((d) => ({ ...d, ...(d.mode == null && arrivalMode === 'estimate' ? { mode: arrivalMode } : {}), ...patch }))
   const fromPlan = stillFromPlan(draft, seeded, PLAN_MAP)
-  /** Both dates are the plan's, so only figures can still be samples. */
-  const planDated = fromPlan.joinDate !== undefined && fromPlan.lastWorkingDay !== undefined
   // A plan-derived last working day rests on our day-one reading: say so on the receipt.
-  const modeSources = FNF_MODE_SOURCES[mode]
+  const modeSources: readonly string[] =
+    estimating && draft.laidOff ? [...FNF_MODE_SOURCES.estimate, ...FNF_LAYOFF_SOURCES] : FNF_MODE_SOURCES[mode]
   const receiptIds = fromPlan.lastWorkingDay ? [...modeSources, 'last-working-day'] : modeSources
 
   const copyText =
@@ -324,18 +332,41 @@ function Body() {
         return t('fnf-checker.estimate.gratuityHow', { years: estimate.payableYears, basic: formatINR(gratuityBase) })
       return coveredByAct === false ? t('gratuity.note.act-may-not-apply') : t('fnf-checker.estimate.gratuityNone')
     }
+    if (id === 'retrenchment' && estimate?.retrenchment)
+      return t('fnf-checker.estimate.retrenchmentHow', { years: estimate.retrenchment.years, basic: formatINR(gratuityBase) })
+    if (id === 'notice-pay') return t('fnf-checker.estimate.noticePayHow', { basic: formatINR(gratuityBase) })
     if (id === 'leave-encashment')
       return t('fnf-checker.estimate.leaveHow', { days: draft.leaveDays, basic: formatINR(draft.monthlyBasic) })
     if (id === 'unpaid-leave')
       return t('fnf-checker.estimate.unpaidHow', { days: draft.unpaidLeaveDays, gross: formatINR(draft.monthlyGross) })
     return null
   }
+  /** Why layoff pay is missing, or that its figure is a floor. */
+  const layoffNote = !estimating || !draft.laidOff || estimate == null
+    ? null
+    : draft.notWorker
+      ? 'fnf-checker.estimate.layoffNotWorker'
+      : estimate.retrenchment && !estimate.retrenchment.eligible
+        ? 'fnf-checker.estimate.layoffUnderYear'
+        : 'fnf-checker.estimate.layoffFloor'
   const estimateVerdict =
     estimate == null
       ? null
       : estimate.total < 0
         ? t('fnf-checker.estimate.verdictOwe')
         : t('fnf-checker.estimate.verdict', { amount: formatINR(estimate.total) })
+  const estimateMail =
+    estimate && isIsoDate(draft.lastWorkingDay)
+      ? t('fnf-checker.estimate.mail', {
+          lwd: formatLongDate(draft.lastWorkingDay, lang),
+          gratuity: estimate.lines.some((l) => l.id === 'retrenchment')
+            ? t(estimateGratuity > 0 ? 'fnf-checker.estimate.mailLayoffGratuity' : 'fnf-checker.estimate.mailLayoff')
+            : estimateGratuity > 0
+              ? t('fnf-checker.estimate.mailGratuity')
+              : '',
+          amount: formatINR(estimate.total),
+        })
+      : ''
   const totalLabel = t(estimateGratuity > 0 ? 'fnf-checker.estimate.totalWithGratuity' : 'fnf-checker.estimate.total')
   const estimateCopy =
     estimate && estimateVerdict
@@ -346,7 +377,8 @@ function Body() {
             return `${estimateLabel(line.id)}: ${formatINR(line.amount)}${how ? ` (${how})` : ''}`
           }),
           `${totalLabel}: ${formatINR(estimate.total)}`,
-          t('fnf-checker.estimate.notIncluded'),
+          ...(layoffNote ? [t(layoffNote)] : []),
+          t(draft.laidOff ? 'fnf-checker.estimate.notIncludedLaidOff' : 'fnf-checker.estimate.notIncluded'),
           t('ui.disclaimer'),
         ].join('\n')
       : ''
@@ -376,14 +408,17 @@ function Body() {
   const canSend = disputes.length > 0 && draft.yourName.trim() !== ''
 
   return (
-    <div data-tool="fnf-checker" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="fnf-checker" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
-        {estimating ? (
+        {waiting ? (
+          <ResultHero
+            label={t(estimating ? 'hero.fnf-checker.estimate' : 'hero.fnf-checker.pay')}
+            waiting={t('wait.fnf-checker')}
+          />
+        ) : estimating ? (
           estimate && estimateVerdict ? (
             <ResultHero
-              sample={isExample}
-              sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
               label={t(estimate.total < 0 ? 'hero.fnf-checker.estimate.owe' : 'hero.fnf-checker.estimate')}
               value={formatINR(Math.abs(estimate.total))}
               verdict={estimateVerdict}
@@ -413,7 +448,14 @@ function Body() {
                   { label: totalLabel, value: formatINR(estimate.total), strong: true },
                 ]}
               />
-              <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.estimate.notIncluded')}</p>
+              {layoffNote && (
+                <p data-layoff-note className="text-[13px] leading-snug text-ink-soft">
+                  {t(layoffNote)}
+                </p>
+              )}
+              <p className="text-[13px] leading-snug text-ink-soft">
+                {t(draft.laidOff ? 'fnf-checker.estimate.notIncludedLaidOff' : 'fnf-checker.estimate.notIncluded')}
+              </p>
               <PlanDatesNote dates={fromPlan} />
               <Receipt ids={receiptIds} />
             </ResultHero>
@@ -425,10 +467,13 @@ function Body() {
           )
         ) : result && verdict ? (
           <ResultHero
-            sample={isExample}
-            sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
             label={t(result.netPayable < 0 ? 'hero.fnf-checker.owe' : 'hero.fnf-checker.pay')}
             value={formatINR(Math.abs(result.netPayable))}
+            sub={
+              result.gratuityNotOnSheet > 0
+                ? t('fnf-checker.sub.withGratuity', { amount: formatINR(result.totalWithMissingGratuity) })
+                : undefined
+            }
             verdict={verdict}
             tone={result.netPayable < 0 ? 'alarm' : 'leaf'}
           >
@@ -441,15 +486,15 @@ function Body() {
             <Receipt ids={receiptIds} />
           </>
         )}
-        {estimating && estimateWeekMatters && estimateGratuity > 0 && (
+        {!waiting && estimating && estimateWeekMatters && estimateGratuity > 0 && (
           <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.weekAssumed')}</p>
         )}
-        {estimating && basicDA != null && basicDA > 0 && estimateGratuity > 0 && (
+        {!waiting && estimating && basicDA != null && basicDA > 0 && estimateGratuity > 0 && (
           <p className="text-[13px] leading-snug text-ink-soft">
             {t('fnf-checker.basicDAUsed', { amount: formatINR(basicDA) })}
           </p>
         )}
-        {estimating && estimate && (
+        {!waiting && estimating && estimate && (
           <Card className="space-y-2">
             <h3 className="text-[15px] font-semibold">{t('fnf-checker.estimate.ask.title')}</h3>
             <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed">
@@ -458,9 +503,26 @@ function Body() {
               <li>{t('fnf-checker.estimate.ask.date')}</li>
             </ul>
             <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.estimate.ask.then')}</p>
+            {isIsoDate(draft.lastWorkingDay) && (
+              <p data-money-due className="text-[14px] font-semibold leading-relaxed">
+                {t('fnf-checker.estimate.due', {
+                  wagesBy: formatLongDate(moneyDueAfter(draft.lastWorkingDay).wagesBy, lang),
+                  gratuityBy: formatLongDate(moneyDueAfter(draft.lastWorkingDay).gratuityBy, lang),
+                })}
+              </p>
+            )}
           </Card>
         )}
-        {estimating && !isExample && estimate && (
+        {estimating && !waiting && estimate && estimate.total > 0 && isIsoDate(draft.lastWorkingDay) && (
+          <Card className="space-y-2">
+            <h3 className="text-[15px] font-semibold">{t('fnf-checker.estimate.mailTitle')}</h3>
+            <pre data-hr-mail className="whitespace-pre-wrap rounded-xl bg-paper p-3 font-sans text-[13px] leading-relaxed">
+              {estimateMail}
+            </pre>
+            <CopyButton text={estimateMail} label={t('fnf-checker.estimate.mailCopy')} copiedLabel={t('ui.copied')} />
+          </Card>
+        )}
+        {estimating && !waiting && estimate && (
           <ShareRow
             copyText={estimateCopy}
             copyLabel={t('ui.copyResult')}
@@ -498,7 +560,7 @@ function Body() {
             {t('fnf-checker.basicDAUsed', { amount: formatINR(basicDA) })}
           </p>
         )}
-        {!estimating && !isExample && result && (
+        {!estimating && !waiting && result && (
           <Card className="space-y-3">
             <h3 className="text-[15px] font-semibold">{t('fnf-checker.mailTitle')}</h3>
             {disputes.length === 0 ? (
@@ -516,7 +578,7 @@ function Body() {
             )}
           </Card>
         )}
-        {!estimating && !isExample && result && (
+        {!estimating && !waiting && result && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
@@ -584,6 +646,17 @@ function Body() {
             <MoneyField label={t('fnf-checker.noticeAmt')} hint={t('fnf-checker.noticeHint')} value={draft.noticeRecovery} onChange={(v) => set({ noticeRecovery: v })} />
             <Toggle label={t('fnf-checker.gratuity')} hint={t('fnf-checker.gratuityHint')} checked={draft.gratuityEligible} onChange={(v) => set({ gratuityEligible: v })} />
           </>
+        )}
+        {estimating && (
+          <div data-layoff-questions className="space-y-3">
+            <Toggle label={t('fnf-checker.estimate.laidOff')} hint={t('fnf-checker.estimate.laidOffHint')} checked={draft.laidOff} onChange={(v) => set({ laidOff: v })} />
+            {draft.laidOff && (
+              <>
+                <Toggle label={t('fnf-checker.estimate.noticeGiven')} checked={draft.noticeGiven} onChange={(v) => set({ noticeGiven: v })} />
+                <Toggle label={t('fnf-checker.estimate.notWorker')} hint={t('fnf-checker.estimate.notWorkerHint')} checked={draft.notWorker} onChange={(v) => set({ notWorker: v })} />
+              </>
+            )}
+          </div>
         )}
         {/* Estimate mode always works gratuity out, so it always needs the week. */}
         {(estimating || draft.gratuityEligible) && (

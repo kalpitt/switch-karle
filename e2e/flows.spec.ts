@@ -122,7 +122,7 @@ test('plan: the dates screen states the answer, and only the option that loses n
   await expect(page.getByRole('heading', { name: 'Earliest safe day to resign: 1 June 2027' })).toBeFocused()
   await expect(page.getByText('Resign on or after this day and you keep your hike.')).toBeVisible()
   await expect(page.locator('[data-trade="keep-what-is-earned"]')).toContainText(
-    'If you resign before 1 June 2027, you lose your hike. From 1 June 2027 you lose nothing.',
+    'Resign on 9 January 2027 and you lose your hike. From 1 June 2027 you lose nothing.',
   )
   // One dark button (R8): the option tagged "Loses nothing".
   const dark = page.locator('[data-trade] button.bg-ink')
@@ -262,11 +262,12 @@ test('home: a saved resign date shows the strip below the cards and links to the
 
 test('decoder: changing the CTC changes the in-hand figure, and the bar matches its percent', async ({ page }) => {
   await open(page, '/decoder/')
+  await page.getByLabel('Total CTC').fill('24')
   const figure = page.getByText(/actually pays$/).locator('xpath=following-sibling::p[1]')
   const before = await figure.innerText()
   expect(before).toMatch(/₹/)
 
-  await page.getByLabel('Total CTC').fill('4000000')
+  await page.getByLabel('Total CTC').fill('40')
   await expect(figure).not.toHaveText(before)
 
   const { barPct, textPct } = await page.evaluate(() => {
@@ -281,21 +282,19 @@ test('decoder: changing the CTC changes the in-hand figure, and the bar matches 
   expect(Math.abs(barPct - textPct)).toBeLessThan(1.5)
 })
 
-test('decoder on a phone: a thin bar keeps the in-hand figure once the result card scrolls away', async ({ page }) => {
+// PRODUCT rule 1 (2026-12-03): the form comes first on a phone and the answer
+// under it, so the bar shows the figure while the answer is out of view.
+test('decoder on a phone: a thin bar keeps the in-hand figure while the result card is out of view', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/decoder/')
   const bar = page.locator('[data-sticky-inhand]')
+  // No CTC yet: no figure to keep on screen.
   await expect(bar).toHaveCount(0)
-  await page.getByLabel('Total CTC').scrollIntoViewIfNeeded()
-  await page.mouse.wheel(0, 3000)
+  await page.getByLabel('Total CTC').fill('24')
   await expect(bar).toBeVisible()
   await expect(bar).toHaveText(/^In your bank ₹[\d,]+\/month$/)
-  // The wheel scroll may still be running once the (now shorter) card has gone,
-  // and would carry the page back down: scroll up until it stays up.
-  await expect(async () => {
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await expect(bar).toHaveCount(0, { timeout: 500 })
-  }).toPass()
+  await page.locator('[data-result-hero]').scrollIntoViewIfNeeded()
+  await expect(bar).toHaveCount(0)
 
   // Desktop never shows it: the result column stays in view there.
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -306,20 +305,37 @@ test('decoder on a phone: a thin bar keeps the in-hand figure once the result ca
 test('decoder on a phone in Hindi: the bar speaks Hindi', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/hi/decoder/')
-  await page.mouse.wheel(0, 3000)
+  await page.locator('[data-tool] input[type="number"]').first().fill('24')
   await expect(page.locator('[data-sticky-inhand]')).toHaveText(/^आपके bank में ₹[\d,]+\/month$/)
 })
 
-test('decoder: "Use my numbers" puts the cursor in a field the visitor can see', async ({ page }) => {
-  await open(page, '/decoder/')
-  await page.getByRole('button', { name: /^Use my numbers/ }).first().click()
-  const focused = await page.evaluate(() => {
-    const el = document.activeElement as HTMLElement | null
-    if (!el) return null
-    return { tag: el.tagName, visible: el.getClientRects().length > 0 && !el.closest('details:not([open])') }
+// PRODUCT rule 1 (2026-12-03): the five persona tools open on their question.
+// No figure, no sample, no Example bar until the visitor types.
+for (const [path, wait] of [
+  ['/decoder/', 'Type the CTC on your offer.'],
+  ['/real-hike/', 'Type your current CTC and the new offer’s CTC.'],
+  ['/notice-tracker/', 'Enter the day you resigned'],
+  ['/fnf-checker/', 'Fill in four boxes'],
+  ['/epf-transfer/', 'Enter when you joined and when you left'],
+] as const) {
+  test(`${path} opens on its question, with no sample answer`, async ({ page }) => {
+    await open(page, path)
+    const hero = page.locator('[data-result-hero]')
+    await expect(hero).toHaveAttribute('data-waiting')
+    await expect(hero).toContainText(wait)
+    await expect(hero).not.toContainText('₹')
+    await expect(page.locator('[data-example-bar]')).toHaveCount(0)
   })
-  expect(focused?.tag).toMatch(/^(INPUT|SELECT|TEXTAREA)$/)
-  expect(focused?.visible).toBe(true)
+}
+
+test('decoder: the CTC box starts empty with a faded hint, and the answer follows the first figure', async ({ page }) => {
+  await open(page, '/decoder/')
+  const ctc = page.getByLabel('Total CTC')
+  await expect(ctc).toHaveValue('')
+  await expect(ctc).toHaveAttribute('placeholder', 'e.g. 24')
+  await ctc.fill('24')
+  await expect(page.locator('[data-result-hero]')).not.toHaveAttribute('data-waiting')
+  await expect(page.locator('[data-result-hero]')).toContainText('₹')
 })
 
 test('a missing Hindi page is in Hindi, and its other-language button goes to the English home', async ({ page }) => {
@@ -347,6 +363,61 @@ test('every English page offers the Hindi switch (Hindi pass, 2026-12-03)', asyn
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('link', { name: /Hindi/ }), path).toHaveCount(1)
   }
+})
+
+// 2026-12-03: when HR's sheet leaves gratuity off, one total says everything owed.
+async function fillFnf(page: Page) {
+  await page.getByLabel('Join date').fill('2021-08-01')
+  await page.getByLabel('Last working day').fill('2026-08-31')
+  await page.getByLabel('Monthly basic').fill('80000')
+  await page.getByLabel(/^Monthly gross/).fill('150000')
+  await page.getByLabel(/^Monthly gross/).blur()
+}
+
+test('F&F check: one total with the gratuity the sheet left off', async ({ page }) => {
+  await open(page, '/fnf-checker/')
+  await fillFnf(page)
+  await expect(page.getByText(/^Add the gratuity missing from the sheet and you are owed ₹[\d,]+ in all\.$/)).toBeVisible()
+})
+
+// 2026-12-03: the checklist says when the money is due by law, what to do if it is late,
+// and which papers to take on the last day, in both languages.
+test('notice checklist: money due dates and last-day papers', async ({ page }) => {
+  await open(page, '/notice-tracker/')
+  await page.getByLabel('Resignation date').fill('2026-10-01')
+  await page.getByLabel('Notice period').fill('90')
+  await expect(page.getByRole('heading', { name: 'When your money is due' })).toBeVisible()
+  await expect(page.getByText(/^Last salary: by /)).toBeVisible()
+  await expect(page.getByText(/^Gratuity, if you have completed 5 years: by /)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'If it is late' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Papers to collect on your last day' })).toBeVisible()
+  await expect(page.getByText('Experience letter')).toBeVisible()
+  await open(page, '/hi/notice-tracker/')
+  await page.locator('[data-tool] input[type="date"]').first().fill('2026-10-01')
+  await page.locator('[data-tool] input[type="number"]').first().fill('90')
+  await expect(page.getByRole('heading', { name: 'आपका पैसा कब तक आना चाहिए' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'आख़िरी दिन ये काग़ज़ ज़रूर लें' })).toBeVisible()
+})
+
+// 2026-12-03: the headline number says how it was worked out, in both languages.
+test('headline numbers carry a how-it-was-worked-out line', async ({ page }) => {
+  await open(page, '/gratuity/')
+  await expect(page.getByText(/^How it is worked out: 15 days of your last basic \+ DA/)).toBeVisible()
+  await open(page, '/leave-encashment/')
+  await expect(page.getByText(/^How it is worked out: \d+ days of leave × your basic/)).toBeVisible()
+  await open(page, '/counter-offer/')
+  await expect(page.getByText(/^In-hand each month: ₹[\d,]+ from the outside offer/)).toBeVisible()
+  await open(page, '/hi/gratuity/')
+  await expect(page.getByText(/^हिसाब ऐसे बना:/)).toBeVisible()
+})
+
+// 2026-12-03: Karnataka means Bengaluru unless the person picks elsewhere.
+test('offer check: picking Karnataka picks Bengaluru as the city', async ({ page }) => {
+  await open(page, '/decoder/')
+  await page.getByLabel('Work state').selectOption('TN')
+  await page.getByLabel('Work state').selectOption('KA')
+  await expect(page.getByLabel(/^Work city/)).toHaveValue('bengaluru')
+  await expect(page.getByText(/^Old regime only\. Tax-free rent allowance/)).toBeVisible()
 })
 
 test('erase removes everything the site saved', async ({ page }) => {
@@ -478,7 +549,7 @@ test('tool pages on a phone: Next comes after the form, on screen and in reading
 // 2026-11-28: someone laid off usually has no settlement sheet yet. Arriving
 // from the laid-off page opens the estimate; Neha's own numbers give salary for
 // 12 of 31 days plus 7 years' gratuity, both lines and the total on one screen.
-test('F&F from the laid-off page: estimate mode, Neha’s total with salary and gratuity lines', async ({ page }) => {
+test('F&F from the laid-off page: estimate mode, Neha’s total with salary, gratuity and layoff lines', async ({ page }) => {
   await open(page, '/start/laid-off/')
   await page.getByRole('link', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/fnf-checker\/$/)
@@ -500,6 +571,26 @@ test('F&F from the laid-off page: estimate mode, Neha’s total with salary and 
 
   const hero = page.locator('[data-result-hero]')
   await expect(hero).toContainText('HR should pay you about')
+  // Arriving from the laid-off page, "laid off" starts answered: layoff pay and
+  // notice pay join the lines (IR Code s.70, 2026-12-03).
+  await expect(page.getByRole('switch', { name: /^My company ended my job \(layoff\)/ })).toBeChecked()
+  await expect(hero.locator('[data-estimate-line="retrenchment"]')).toContainText('15 days of basic (₹35,000 ÷ 30 × 15) for each of 7 years')
+  await expect(hero.locator('[data-estimate-line="notice-pay"]')).toContainText('One month of basic (₹35,000)')
+  await expect(hero).toContainText('₹1,22,500')
+  await expect(hero).toContainText('₹3,31,749')
+  await expect(hero.locator('[data-layoff-note]')).toContainText('Industrial Relations Code, 2020 s.70')
+  await expect(page.locator('[data-receipt]')).toContainText('Industrial Relations Code, 2020')
+  // A month's written notice takes notice pay away.
+  await page.getByRole('switch', { name: /^They gave me at least one month’s written notice/ }).click()
+  await expect(hero.locator('[data-estimate-line="notice-pay"]')).toHaveCount(0)
+  await expect(hero).toContainText('₹2,96,749')
+  // A mainly managerial role is outside the Code's "worker": no layoff lines, and the note says so.
+  await page.getByRole('switch', { name: /^I mainly manage people or do admin work/ }).click()
+  await expect(hero.locator('[data-estimate-line="retrenchment"]')).toHaveCount(0)
+  await expect(hero.locator('[data-layoff-note]')).toContainText('severance policy')
+  // Not laid off at all: back to salary and gratuity.
+  await page.getByRole('switch', { name: /^My company ended my job \(layoff\)/ }).click()
+  await expect(hero.locator('[data-layoff-note]')).toHaveCount(0)
   await expect(hero).toContainText('₹1,74,249')
   await expect(hero).not.toContainText('claimed')
   await hero.evaluate((el) => el.scrollIntoView({ block: 'start' }))
@@ -507,12 +598,19 @@ test('F&F from the laid-off page: estimate mode, Neha’s total with salary and 
   const gratuity = hero.locator('[data-estimate-line="gratuity"]')
   await expect(salary).toContainText('Salary up to 12 December 2026')
   await expect(salary).toContainText('12 of 31 days × ₹85,000')
-  await expect(gratuity).toContainText('7 years × ₹35,000 × 15/26')
+  await expect(gratuity).toContainText('15 days of basic (₹35,000 × 15/26) for each of 7 years')
   await expect(hero.getByText('₹32,903')).toBeInViewport()
   await expect(hero.getByText('₹1,41,346')).toBeInViewport()
   await expect(hero.getByText('Total, gratuity included')).toBeInViewport()
   await expect(page.getByRole('heading', { name: 'What to ask HR for in writing' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Dispute mail draft' })).toHaveCount(0)
+  // When the money is due by law, and a request mail she can copy (2026-12-03).
+  await expect(page.locator('[data-money-due]')).toHaveText(
+    'By law, unpaid salary is due by 15 December 2026 and gratuity by 11 January 2027.',
+  )
+  await expect(page.locator('[data-hr-mail]')).toContainText('My last working day is 12 December 2026.')
+  await expect(page.locator('[data-hr-mail]')).toContainText('with gratuity as its own line')
+  await expect(page.locator('[data-hr-mail]')).toContainText('about ₹1,74,249 is due before tax and PF')
 
   // Leave days add a line; the choice and the figures survive a reload.
   await page.getByLabel('Leave days left (optional)').fill('18')
@@ -534,8 +632,8 @@ test('F&F opened directly stays the sheet checker, and a tapped choice is kept',
   await expect(page.getByLabel('Monthly gross (claimed)')).toBeVisible()
   await page.getByRole('button', { name: 'I don’t have it yet' }).click()
   await expect(page.getByLabel('Monthly gross', { exact: true })).toBeVisible()
-  // Switching mode is not typing: the figures are still the sample, so the Example bar stays.
-  await expect(page.locator('[data-example-bar]')).toBeVisible()
+  // Switching mode is not typing: nothing is filled in, so there is still no answer.
+  await expect(page.locator('[data-result-hero][data-waiting]')).toBeVisible()
   await page.getByRole('button', { name: 'I have HR’s settlement sheet' }).click()
   await page.getByLabel('Unpaid leave days').fill('1')
   await page.getByRole('button', { name: 'I don’t have it yet' }).click()
@@ -593,14 +691,15 @@ test('notice checklist: plain task names, a reason each, links that say what the
 
 test('PF transfer guide: the hero says what to do first, and it is not repeated below', async ({ page }) => {
   await open(page, '/epf-transfer/')
-  // The example has date of exit not marked: that is the hero's answer.
+  await page.getByLabel('Joined this employer').fill('2023-04-01')
+  // A last day still to come, so the hero does not name it (the next test covers that).
+  await page.getByLabel('Last working day / date of exit').fill('2027-08-31')
+  // Date of exit not marked (the starting answer): that is the hero's answer.
   const hero = page.locator('[data-result-hero]')
   await expect(hero).toContainText('What to do first')
   await expect(hero).toContainText('Ask your old employer to mark your date of exit')
   await expect(page.locator('[data-do-first]')).toHaveCount(0)
   await expect(page.getByText(/^Ask your old employer to mark your date of exit/)).toHaveCount(1)
-  // The example is never worded as the visitor's own (rule 1).
-  await expect(hero).not.toContainText('Your last day was')
   // Marked: the claim itself is the first thing.
   await page.getByText('My old employer has marked my date of exit').click()
   await expect(hero).toContainText('Your date of exit is marked. File Form 13')
@@ -645,15 +744,30 @@ test('BGV prep: what the check looks at, and a short numbered list before you jo
   const todo = page.locator('[data-bgv-todo] li')
   await expect(todo).toHaveCount(1)
   await expect(todo.first()).toContainText('Keep your papers ready as colour scans')
-  // Answer first: with nothing flagged, the verdict says so plainly.
-  await expect(page.getByText('Nothing here will be flagged.')).toBeVisible()
+  // No verdict before any answer (2026-12-03), then the verdict says so plainly.
+  await expect(page.locator('[data-bgv-unanswered]')).toContainText('Answer the questions below')
+  await expect(page.getByText(/Nothing here will be flagged/)).toHaveCount(0)
+  await page.getByLabel(/Gap between jobs/).fill('1')
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toBeVisible()
   await page.getByText('Previous relieving letter still pending').click()
-  await expect(page.getByText('Nothing here will be flagged.')).toHaveCount(0)
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toHaveCount(0)
   await expect(page.getByText(/Nothing you entered is a hard stop/)).toBeVisible()
   await expect(todo).toHaveCount(2)
   await expect(todo.first()).toContainText('Send the first reminder email')
   // Shown in the list, so not repeated as a loose line.
   await expect(page.getByText(/Send the first reminder email/)).toHaveCount(1)
+})
+
+test('BGV prep: answers left at their defaults still get a verdict', async ({ page }) => {
+  await open(page, '/bgv-prep/')
+  // A 0 typed over the 0 already there counts as an answer.
+  await page.getByLabel(/Gap between jobs/).fill('0')
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toBeVisible()
+  await page.reload()
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: 'None of these apply to me' }).click()
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toBeVisible()
 })
 
 // Round 6 (2026-12-02): one joining page. The answer is a short numbered list;
@@ -730,7 +844,9 @@ test('expected CTC reply: copies with the brackets still in, under a method and 
 
 test('decoder: what a full variable adds, after tax, averaged over the year', async ({ page }) => {
   await open(page, '/decoder/')
-  // The example: 24L with 2.4L variable; monthlyWithVariable(offer, 1).
+  await page.getByLabel('Total CTC').fill('24')
+  await page.getByLabel('Variable in CTC').fill('2.4')
+  // 24L with 2.4L variable; monthlyWithVariable(offer, 1).
   await expect(page.locator('[data-with-variable]')).toHaveText(
     'If the ₹2,40,000 variable pays in full, you get about ₹1,60,383 a month after tax, averaged over the year.',
   )

@@ -11,9 +11,9 @@ import { noticeLooksLikeMonths, noticeMonthsToDays } from '../lib/noticeMonths'
 import { AlertIcon, ArrowDown, CheckIcon, ChevronRight, InfoIcon } from './icons'
 import { buttonClass, type ButtonVariant } from './buttonClass'
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Card({ children, className = '', onInputCapture }: { children: ReactNode; className?: string; onInputCapture?: () => void }) {
   return (
-    <section className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`} onInputCapture={onInputCapture}>
       {children}
     </section>
   )
@@ -125,10 +125,14 @@ export function NumberField(props: {
   /** Whole numbers only (days, months, counts): phones show the plain digit pad. */
   integer?: boolean
   error?: string
+  /** Faded hint shown only while the box is empty, e.g. "e.g. 90" (PRODUCT rule 1). */
+  placeholder?: string
+  /** Show the box empty although the value is 0: a figure the visitor has not typed yet. */
+  blank?: boolean
 }) {
   const min = props.min ?? 0
   const isFinite = Number.isFinite(props.value)
-  const displayValue = isFinite ? props.value : props.allowBlank ? '' : 0
+  const displayValue = props.blank ? '' : isFinite ? props.value : props.allowBlank ? '' : 0
   return (
     <Field label={props.label} hint={props.hint} error={props.error}>
       {(aria) => (
@@ -139,6 +143,7 @@ export function NumberField(props: {
           inputMode={props.integer ? 'numeric' : 'decimal'}
           className="tnum w-full bg-transparent py-2.5 text-[15px] font-medium outline-none"
           value={displayValue}
+          placeholder={props.placeholder}
           min={min}
           max={props.max}
           step={props.step ?? 1}
@@ -646,6 +651,21 @@ function ToneIcon({ tone }: { tone: Tone }) {
 type Tone = 'leaf' | 'alarm' | 'amber' | 'neutral'
 
 /**
+ * True while a tool opened on its first question this visit (PRODUCT rule 1,
+ * 2026-12-03). Before hydration it follows `waiting`, so the server HTML and the
+ * first client render agree; at hydration it latches, and stays true after the
+ * question is answered, so the form a visitor is typing in never jumps away.
+ * A tool puts it on its grid as `data-asking`, which puts the form first on a phone.
+ */
+export function useAsking(waiting: boolean, hydrated: boolean): boolean {
+  const [latched, setLatched] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (hydrated && latched === null) setLatched(waiting)
+  }, [hydrated, waiting, latched])
+  return latched ?? waiting
+}
+
+/**
  * A heading for the result column, for screen-reader heading navigation only:
  * the answer is the first thing on a phone, and without this the page outline
  * stopped at the form's heading (A11Y N5). Kept outside the live region so it is
@@ -673,6 +693,7 @@ export function ResultHero({
   sample,
   sampleChip,
   sampleNote,
+  waiting,
   children,
 }: {
   label: string
@@ -688,9 +709,25 @@ export function ResultHero({
   sample?: boolean
   sampleChip?: string
   sampleNote?: string
+  /**
+   * PRODUCT rule 1 (2026-12-03): until the first question is answered there is
+   * no answer to show, only this line saying what to fill in. No figures, no
+   * sample result.
+   */
+  waiting?: ReactNode
   children?: ReactNode
 }) {
   const t = useT()
+  if (waiting) {
+    return (
+      <section data-result-hero data-waiting className="rounded-2xl border border-dashed border-line-strong bg-card p-5 sm:p-6">
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <p className="text-[14px] font-medium leading-snug text-ink-soft">{label}</p>
+          <p className="mt-2 text-[16px] leading-relaxed text-ink">{waiting}</p>
+        </div>
+      </section>
+    )
+  }
   const deltaCls = delta
     ? { loss: 'bg-alarm-soft text-alarm', gain: 'bg-leaf-soft text-leaf', neutral: 'bg-paper text-ink-soft' }[delta.tone]
     : ''

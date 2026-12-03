@@ -32,27 +32,47 @@ function Body() {
   const t = useT()
   const [draft, setDraft] = useState<Draft>(DEFAULT)
   const [hydrated, setHydrated] = useState(false)
+  // No verdict until the person has answered something here (re-score,
+  // 2026-12-03): a green "nothing will be flagged" on untouched defaults read
+  // as a promise about someone the page knew nothing about.
+  const [answered, setAnswered] = useState(false)
 
   useEffect(() => {
-    setDraft(readJson<Draft>(STORAGE_KEY, DEFAULT))
+    const saved = readJson<Draft | null>(STORAGE_KEY, null)
+    if (saved) {
+      setDraft(saved)
+      setAnswered(true)
+    }
     setHydrated(true)
   }, [])
   useEffect(() => {
-    if (!hydrated) return
+    if (!hydrated || !answered) return
     writeJson(STORAGE_KEY, draft)
-  }, [draft, hydrated])
+  }, [draft, hydrated, answered])
 
   const result = useMemo(() => bgvPrep(draft), [draft])
   const steps = bgvSteps(result.items)
   // Everything not numbered above shows once, as a line: the company-type tip.
   const loose = result.items.filter((item) => item.id !== 'core-docs' && !steps.includes(item.id))
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  const set = (patch: Partial<Draft>) => {
+    setAnswered(true)
+    setDraft((d) => ({ ...d, ...patch }))
+  }
 
   return (
     <div data-tool="bgv-prep" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         {/* Answer first: say plainly when nothing will be flagged (round 6). */}
+        {!answered ? (
+          <div data-bgv-unanswered className="space-y-2">
+            <p className="text-[15px] font-semibold leading-relaxed">{t('bgv-prep.verdict.unanswered')}</p>
+            {/* Someone whose answers are all the defaults still gets a verdict (re-score, 2026-12-03). */}
+            <button type="button" onClick={() => setAnswered(true)} className="text-[14px] font-semibold text-ink underline">
+              {t('bgv-prep.noneApply')}
+            </button>
+          </div>
+        ) : (
         <VerdictBanner tone={result.highRisk ? 'alarm' : 'leaf'}>
           {t(
             result.highRisk
@@ -62,6 +82,7 @@ function Body() {
                 : 'bgv-prep.verdict.clear',
           )}
         </VerdictBanner>
+        )}
         <Card className="space-y-3">
           {/* Before you join: one lead step, at most two after it (rule 9, as on the PF page). */}
           <h3 className="text-[15px] font-semibold">{t('bgv-prep.todo.title')}</h3>
@@ -106,7 +127,8 @@ function Body() {
         </section>
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       </div>
-      <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">
+      {/* Typing into a field counts as an answer even when the value stays the same (a 0 typed over 0). */}
+      <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20" onInputCapture={() => setAnswered(true)}>
         <h2 className="text-[18px] font-semibold leading-snug">{t('bgv-prep.formTitle')}</h2>
         <NumberField integer label={t('bgv-prep.gap')} hint={t('bgv-prep.gapHint')} suffix={t('unit.months')} value={draft.gapMonths} onChange={(v) => set({ gapMonths: v })} />
         <Toggle label={t('bgv-prep.dualPf')} checked={draft.dualPf} onChange={(v) => set({ dualPf: v })} />

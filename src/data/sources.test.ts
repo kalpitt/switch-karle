@@ -4,7 +4,7 @@ import { dictionaries } from '../i18n'
 import { STATE_NAMES } from '../engine/professionalTax'
 import type { StateCode } from '../engine/types'
 import { INFO_PAGES } from './infoPages'
-import { CORRECTIONS, FNF_MODE_SOURCES, offerSources, ptSourceId, RENDER_TIME_SOURCES, SOURCES, sourceById, TOOL_SOURCES, verifiedRange } from './sources'
+import { CORRECTIONS, FNF_LAYOFF_SOURCES, FNF_MODE_SOURCES, offerSources, ptSourceId, RENDER_TIME_SOURCES, SOURCES, sourceById, TOOL_SOURCES, verifiedRange } from './sources'
 import { TOOLS } from './tools'
 import { HINDI_PENDING } from '../i18n/hi-pending'
 
@@ -78,7 +78,7 @@ describe('sources registry', () => {
   })
 
   it("gives the F&F checker's row every rule either mode shows, and nothing else", () => {
-    const both = new Set([...FNF_MODE_SOURCES.checker, ...FNF_MODE_SOURCES.estimate])
+    const both = new Set([...FNF_MODE_SOURCES.checker, ...FNF_MODE_SOURCES.estimate, ...FNF_LAYOFF_SOURCES])
     expect([...TOOL_SOURCES['fnf-checker']].sort()).toEqual([...both].sort())
     expect(FNF_MODE_SOURCES.estimate).toContain('final-month-salary')
     expect(FNF_MODE_SOURCES.checker).not.toContain('final-month-salary')

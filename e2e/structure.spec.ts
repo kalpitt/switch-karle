@@ -202,17 +202,23 @@ test('a step page leads with one tool and lists the rest', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/')
 })
 
-// Decision A, 2026-11-28: from a step page the form comes before the worked
-// example on a phone; opened directly, the example still comes first.
-test('arriving from a step page, the form is above the worked example', async ({ page }) => {
+// PRODUCT rule 1 (2026-12-03): a tool that opens on its question puts the form
+// above the answer on a phone, however the visitor arrived, and keeps it there
+// once the answer appears. (Decision A, 2026-11-28, did this from step pages only.)
+test('a tool opening on its question has the form above the answer, before and after typing', async ({ page }) => {
   const formAboveExample = () =>
     page.evaluate(() => {
       const form = document.querySelector('[data-tool] input')!.getBoundingClientRect().top
-      const example = document.querySelector('[data-example-bar]')!.getBoundingClientRect().top
-      return form < example
+      const answer = document.querySelector('[data-result-hero]')!.getBoundingClientRect().top
+      return form < answer
     })
   await open(page, '/real-hike/')
-  expect(await formAboveExample()).toBe(false)
+  expect(await formAboveExample()).toBe(true)
+  await page.getByLabel('Current CTC').fill('780000')
+  await page.getByLabel('New CTC').fill('960000')
+  await page.getByLabel('New CTC').blur()
+  await expect(page.locator('[data-result-hero]')).not.toHaveAttribute('data-waiting')
+  expect(await formAboveExample()).toBe(true)
   await open(page, '/start/offer/')
   await page.getByRole('link', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/real-hike\/$/)
@@ -273,7 +279,8 @@ test('a tool names the step it belongs to, one tap from the rest', async ({ page
 })
 
 test('the worked example is a bar across the top of the answer', async ({ page }) => {
-  await open(page, '/decoder/')
+  // The Decoder opens on its question since 2026-12-03; the gratuity tool still shows an example.
+  await open(page, '/gratuity/')
   const bar = page.locator('[data-result-hero] [data-example-bar]')
   await expect(bar).toBeVisible()
   await expect(bar).toContainText('Example')

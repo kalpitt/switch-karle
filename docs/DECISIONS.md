@@ -22,6 +22,23 @@ offers Copy, Open ChatGPT and Open Gemini. Nothing is sent from the page, so
 the fixer no longer needs the 2026-11-26 exception in `PRIVACY.md`. The Worker
 code is removed; a paid model can come back later if people want one tap.
 
+## 2026-12-03 — Tools open on their first question, not on a sample result
+
+Kalpit chose "Yes, question first" on 2026-12-03, after the reviewer-ceiling
+analysis (thread "Find what blocks 9/10 reviewer scores"). This replaces
+`PRODUCT.md` rule 1 as written in September ("boot on example numbers behind an
+`Example` chip") and its 2026-11-16 amendment.
+
+Why: the sample result on a tool's first screen was the most repeated complaint
+from fresh reviewers since 2026-11-16. People read it as their own answer, or
+had to type over sample values; 6 of 7 personas on 2026-11-28 and all 4
+reviewers on 2026-12-03 raised it, and it held scores at 7 to 8.
+
+What changes: a tool opens on one empty question with a faded hint, and shows
+the answer as soon as that question is answered. Code lands in its own pull
+request, starting with the five persona pages (notice checklist, F&F checker,
+in-hand hike, offer decoder, PF guide); other tools follow.
+
 ## 2026-12-03 — Hindi comes back now, ahead of the other fixes
 
 Kalpit chose "Yes, Hindi pass next" on 2026-12-03, reversing the timing of the

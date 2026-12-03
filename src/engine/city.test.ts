@@ -5,6 +5,7 @@ import {
   cityFromLegacyMetro,
   isHraMetro,
   normaliseCity,
+  cityOnStateChange,
   ptVariesByTown,
 } from './city'
 import { HRA_METRO_STATE_CODES } from './salary'
@@ -56,5 +57,15 @@ describe('professional tax set town by town', () => {
     expect(ptVariesByTown('KL', 'other')).toBe(true)
     expect(ptVariesByTown('KA', 'bengaluru')).toBe(false)
     expect(ptVariesByTown('KA', 'other')).toBe(false)
+  })
+})
+
+describe('cityOnStateChange', () => {
+  it('picks the one qualifying city of a state, keeps a city that still fits, else other', () => {
+    expect(cityOnStateChange('KA', 'other')).toBe('bengaluru')
+    expect(cityOnStateChange('TN', 'mumbai')).toBe('chennai')
+    expect(cityOnStateChange('MH', 'pune')).toBe('pune')
+    expect(cityOnStateChange('MH', 'chennai')).toBe('other')
+    expect(cityOnStateChange('KL', 'bengaluru')).toBe('other')
   })
 })

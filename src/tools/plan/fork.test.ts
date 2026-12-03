@@ -3,7 +3,7 @@ import { addDays } from '../../engine/dates'
 import { cliffs, switchCalendar } from '../../engine/switchCalendar'
 import { chosenGratuityCliff, dateStepReachable, doorEngineInput, isGratuityCliff } from './fork'
 import { answerProblems, firstCleanTrade, gratuityToSpeakOf, soonerDefault, weekChangesADate } from './fork'
-import { questionsSubmittable, resignDatesMovedFrom, whatIsAhead } from './fork'
+import { questionsSubmittable, resignDatesMovedFrom, whatADateLoses, whatIsAhead } from './fork'
 
 describe('a moved resign date is named so it can be deleted from a calendar', () => {
   it('names nothing on the first pick', () => {
@@ -236,5 +236,20 @@ describe('whatIsAhead (the answer sentence names only what is at stake)', () => 
   })
   it('is null when nothing is ahead', () => {
     expect(whatIsAhead(at('2020-01-01', undefined), '2026-11-19', 90)).toBeNull()
+  })
+})
+
+describe('whatADateLoses (the Leave sooner card names what that date loses)', () => {
+  // Joined 13 June 2022, 60 days notice, hike in April: gratuity is safe from a
+  // last working day of 5 March 2027, the hike from 1 May 2027.
+  const cliffs = switchCalendar({ joinDate: '2022-06-13', noticePeriodDays: 60, hikeCreditMonth: 4, workWeekDays: 5, coveredByAct: true, asOf: '2026-12-03' }).cliffs
+  it('11 February keeps gratuity and loses only the hike', () => {
+    expect(whatADateLoses(cliffs, '2027-02-11', '2026-12-03', 60)).toBe('hike')
+  })
+  it('a December date loses both', () => {
+    expect(whatADateLoses(cliffs, '2026-12-10', '2026-12-03', 60)).toBe('both')
+  })
+  it('1 May loses nothing', () => {
+    expect(whatADateLoses(cliffs, '2027-05-01', '2026-12-03', 60)).toBeNull()
   })
 })

@@ -63,7 +63,14 @@ does not span rows, so it stays under the answer on a phone even from a step
 page (no worked example there). Arriving on any page from
 a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
 (same-origin referrer only), and `index.css` puts the tool's form before its
-worked example on a phone (decision A). `/resign-date/`
+worked example on a phone (decision A). Since 2026-12-03 (PRODUCT rule 1)
+the Decoder, in-hand hike, notice checklist, F&F checker and PF guide open on
+their question instead: the visitor's own facts start empty (the Decoder's
+`BLANK_OFFER`; the Decoder never saves an empty CTC), `ResultHero` shows only
+a `waiting` line until they are filled, and `useAsking` in `ui.tsx` sets
+`data-asking` on the tool's grid, which keeps the form above the answer on a
+phone for the whole visit. The other tools still show a worked example.
+`/resign-date/`
 (`tools/plan/page.tsx`) renders `Plan` with `current=PLAN_PAGE`; since
 2026-11-19 it is the plan's only page, and every link back to the plan (the
 last "Next" link, search, the step page, the calendar file's event link via
@@ -433,7 +440,8 @@ this origin's `/start/laid-off/` (or `/hi/start/laid-off/`), otherwise in the
 checker; it reads the referrer itself, so `Base.astro`'s inline script and its
 CSP hash are unchanged. A draft saved before 2026-11-28 loads as before: the
 default fills `leaveDays`, and an absent or unknown `mode` stays unset.
-Switching mode is not an edit for the Example bar.
+Since 2026-12-03 it opens on empty dates and figures and shows no answer until
+all four are filled in; switching mode does not change that.
 
 **One home per fact, and it is load-bearing.** A join date in both records is
 how someone types it once and sees two different gratuity dates.
@@ -584,6 +592,7 @@ Ship with goldens. A constant's status lives beside its code:
 | Gratuity: eligibility §53(1) + §54 (190/240-WORKING-day rule, days actually worked under §54(B)(a) and its Explanation, not calendar days), payable years §53(2) Expl.3, 10-employee First Schedule | `src/engine/gratuity.ts`, `src/engine/dates.ts` (`workingDaysBetween`, `nthWorkingDayFrom`) | VERIFIED 2026-09-27 (Code on Social Security, 2020 PDF + S.O. 5319(E)). Was PGA 1972, repealed 21-Nov-2025. Public holidays/unearned leave not modelled: date shown is the earliest possible |
 | Gratuity ₹20L cap (Code §53(3), "as may be notified") | `src/engine/gratuity.ts` `GRATUITY_CAP` | **VERIFIED 2026-11-28** (Code §164(2)(a) carries S.O. 1420(E) of 29-Mar-2018 over; MoLE FAQ 30.12.2025 Q12 "currently ₹ 20 lakhs"). Tax side: ITA 2025 §19 Table Sl. 5 still names the repealed 1972 Act; General Clauses Act §8(1) reads it as the Code's §53 |
 | Gratuity base: basic + DA, a floor of the Code's "wages" (§2(88) 50% add-back) | `src/engine/gratuity.ts` | **VERIFIED 2026-11-28 as a floor** (Code §2(88); MoLE FAQs 30.12.2025 and 16.03.2026). Add-back not computed: whether a plain "special allowance" counts is not settled |
+| Layoff pay: 15 days' average pay per completed year (part over 6 months = a year), one year's service, one month's notice or wages in lieu (IR Code §70(a)-(b)); "worker" only (§2(zr): not managerial/admin, not a supervisor over ₹18,000); base basic + DA, a floor of §2(zq) wages | `src/engine/retrenchment.ts`, `src/engine/fnf.ts` `estimateFnF` | **VERIFIED 2026-12-03** (Industrial Relations Code, 2020 Gazette text, labour.gov.in; ₹18,000 not raised per MoLE FAQ compilation 25.10.2026 Q154/Q189). ÷30 per day is a convention (`retrenchment-day`); 240-day deeming (§66) and the re-skilling fund (§83) not modelled |
 | Punjab State Development Tax ₹2,400 | `src/engine/professionalTax.ts` | VERIFIED 2026-08-23 (PSDT Act 2018); other listed states stay ₹0 + `PT_AMOUNT_UNVERIFIED` by design |
 | Karnataka professional tax ₹2,500/year | `src/engine/professionalTax.ts` | **VERIFIED 2026-09-28** (Karnataka Act No. 33 of 2025, in force 1 April 2025) |
 | EPF 12% / ₹25,000 wage ceiling | `src/engine/salary.ts` | **VERIFIED 2026-09-27** (S.O. 5109(E), 17 Sep 2026) |
@@ -599,6 +608,7 @@ Ship with goldens. A constant's status lives beside its code:
 | Relocation PT table | `src/engine/professionalTax.ts`, `src/engine/relocation.ts` | Incomplete by design (unverified states → ₹0: JH, CG, ML, TR, Other). MH, GJ, AP, WB, KL figures not primary-verified; see the file header for what was and was not reached |
 | Form 16 combined: one standard deduction per person (s.19(1) Sl. 2, s.15(2)) · advance-tax interest s.404/s.424/s.425 (not computed) | `src/engine/form16.ts` | **VERIFIED 2026-11-28** (ITA 2025 as amended by the Finance Act 2026) |
 | Old Form 12B is Form No. 122 (Rule 204(1)) | `src/engine/taxDeclaration.ts`, form16-shock and tax-declaration copy | **VERIFIED 2026-11-28** (Income-tax Rules, 2026) |
+| When money owed on leaving is due: wages within two working days (counted from the last working day, Mon–Fri), gratuity within 30 days, interest if late | `src/engine/noticeTracker.ts` (`moneyDueAfter`) | **VERIFIED 2026-12-03** (Code on Wages 2019 s.17(2), s.45; Code on Social Security 2020 s.56(3)–(5)) |
 | Final month's salary in F&F estimate mode: gross × day of the month of the last working day ÷ days in that month | `src/engine/fnf.ts` (`estimateFnF`) | **Convention** 2026-11-28 (`final-month-salary`): no statute fixes how a part month is paid; separate from the unpaid-leave ÷ 30 |
 | Notice pay: no GST (Circular 178 para 7.5; Madras HC GE T&D 2019); leave against notice needs the employer's agreement (Delhi HC Adarsh Kalhia 2026) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-11-28** |
 | Gratuity at 4 years + 190/240 days | `src/engine/gratuity.ts` | **Unsettled in law**: Madras, Kerala and Calcutta High Courts yes; Karnataka no. Shown as `unsettled` |

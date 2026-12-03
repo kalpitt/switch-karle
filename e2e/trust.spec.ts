@@ -36,7 +36,7 @@ test('every footer links to the four pages and the source code', async ({ page }
     await expect(footer.locator(`a[href="/${slug}/"]`).first()).toBeVisible()
   }
   await expect(footer.locator('a[href="https://github.com/kalpitt/switch-karle"]')).toBeVisible()
-  await expect(footer.locator('a[href="/sources/"]').first()).toContainText('Sources checked')
+  await expect(footer.locator('a[href="/sources/"]').first()).toContainText('All sources on this site checked')
   // One privacy line (decided 2026-11-07), not a second "never leaves this device".
   await expect(footer).toContainText('Runs in your browser. Nothing you type is sent anywhere.')
   await expect(footer).not.toContainText('never leaves this device')
@@ -71,6 +71,8 @@ for (const [path, summary, show] of [
 ] as const) {
   test(`the Decoder receipt is one line with the full list behind a tap: ${path}`, async ({ page }) => {
     await page.goto(path)
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    await page.locator('[data-tool] input[type="number"]').first().fill('24')
     const receipt = page.locator('[data-receipt]')
     await expect(receipt.locator('p').first()).toContainText(summary)
     await expect(receipt.locator('p a')).toHaveAttribute('href', path.replace('decoder', 'sources'))

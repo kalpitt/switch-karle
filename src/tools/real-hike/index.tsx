@@ -20,10 +20,11 @@ import {
   Select,
   ShareRow,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { offerSources, ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -46,27 +47,31 @@ interface Draft {
   haircut: boolean
 }
 
+/**
+ * An offer saved in the Decoder is the visitor's own: it fills the new offer.
+ * Nothing is invented for the current job (PRODUCT rule 1, 2026-12-03).
+ */
 function fromDecoder(): Draft {
+  if (!hasSavedOffer()) return skeleton()
   const o = loadOffer()
   return {
-    currentCtc: o.ctcAnnual,
-    currentVariable: o.variableAnnual,
-    currentState: o.state,
-    nextCtc: Math.round(o.ctcAnnual * 1.3),
+    ...skeleton(),
+    nextCtc: o.ctcAnnual,
     nextVariable: o.variableAnnual,
+    currentState: o.state,
     nextState: o.state,
     nextBasicPercent: o.basicPercent,
-    haircut: false,
   }
 }
 
+/** Both CTCs empty and no bonus: the stated assumptions (state, basic share) at their defaults. */
 function skeleton(): Draft {
   return {
-    currentCtc: DEFAULT_OFFER.ctcAnnual,
-    currentVariable: DEFAULT_OFFER.variableAnnual,
+    currentCtc: 0,
+    currentVariable: 0,
     currentState: DEFAULT_OFFER.state,
-    nextCtc: Math.round(DEFAULT_OFFER.ctcAnnual * 1.3),
-    nextVariable: DEFAULT_OFFER.variableAnnual,
+    nextCtc: 0,
+    nextVariable: 0,
     nextState: DEFAULT_OFFER.state,
     nextBasicPercent: DEFAULT_OFFER.basicPercent,
     haircut: false,
@@ -112,8 +117,11 @@ function Body() {
   const [draft, setDraft] = useState<Draft>(skeleton)
   const [template, setTemplate] = useState<OfferInput>(DEFAULT_OFFER)
   const [hydrated, setHydrated] = useState(false)
+  /** The basic and PF split come from an offer the visitor saved in the Decoder, not our defaults. */
+  const [inherits, setInherits] = useState(false)
 
   useEffect(() => {
+    setInherits(hasSavedOffer())
     const offer = loadOffer()
     setTemplate(offer)
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
@@ -138,8 +146,9 @@ function Body() {
     }
   }, [draft, template])
 
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(skeleton())
+  // Both CTCs typed: before that there is no answer to show (PRODUCT rule 1).
+  const waiting = !(draft.currentCtc > 0 && draft.nextCtc > 0)
+  const asking = useAsking(waiting, hydrated)
   const paper = Math.round(result.ctcHikePct)
   const bank = Math.round(result.inHandHikePct)
   // Rupees a month first (persona review, 2026-11-28): "how much more a month?"
@@ -182,11 +191,11 @@ function Body() {
   ].join('\n')
 
   return (
-    <div data-tool="real-hike" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="real-hike" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.real-hike') : undefined}
           label={t(up ? 'hero.real-hike' : 'hero.real-hike.less')}
           value={`${up ? '+' : '−'}${formatINR(Math.abs(monthly))}`}
           delta={{ text: t('hero.real-hike.paper', { bank, paper }), tone: bank < paper ? 'loss' : 'gain' }}
@@ -213,6 +222,7 @@ function Body() {
             ]}
           />
         </ResultHero>
+        {!waiting && (
         <Card className="space-y-2">
           <Ledger
             rows={[
@@ -228,7 +238,8 @@ function Body() {
           {result.regimeFlip && <p className="text-[14px] leading-relaxed text-amberflag">{t('real-hike.regimeFlip')}</p>}
           {result.haircutApplied && <p className="text-[14px] leading-relaxed text-ink-soft">{t('real-hike.haircutNote')}</p>}
         </Card>
-        {!isExample && (
+        )}
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
@@ -272,7 +283,7 @@ function Body() {
           checked={draft.haircut}
           onChange={(v) => set({ haircut: v })}
         />
-        <InheritNote text={t('ui.inherit')} linkLabel={t('ui.inheritLink')} href={withLang(lang, 'decoder')} />
+        {inherits && <InheritNote text={t('ui.inherit')} linkLabel={t('ui.inheritLink')} href={withLang(lang, 'decoder')} />}
       </Card>
       <NextStep className="lg:order-last lg:col-start-2" from="real-hike" />
     </div>

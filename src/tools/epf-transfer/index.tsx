@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Card, ResultHeading, DateField, Disclaimer, Receipt, ResultHero, Select, Toggle } from '../../components/ui'
+import { Card, ResultHeading, DateField, Disclaimer, Receipt, ResultHero, Select, Toggle, useAsking } from '../../components/ui'
 import { TOOL_SOURCES } from '../../data/sources'
 import { epfGuide, EPFO_MEMBER_PORTAL, type EpfIntent } from '../../engine/epf'
 import { formatLongDate } from '../../lib/formatDate'
@@ -22,8 +22,9 @@ interface Draft {
 
 const DEFAULT: Draft = {
   intent: 'transfer',
-  joinDate: '2023-04-01',
-  exitDate: '2026-08-31',
+  // Empty until typed (PRODUCT rule 1, 2026-12-03).
+  joinDate: '',
+  exitDate: '',
   dateOfExitMarked: false,
   nameMatchesAadhaar: true,
   dobMatchesAadhaar: true,
@@ -52,16 +53,16 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
+  const waiting = !draft.joinDate || !draft.exitDate
+  const asking = useAsking(waiting, hydrated)
   const result = useMemo(() => {
+    if (waiting) return null
     try {
       return epfGuide(draft)
     } catch {
       return null
     }
-  }, [draft])
-
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(DEFAULT)
+  }, [draft, waiting])
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const years = result?.completedYears ?? 0
   const trap = result?.prematureWithdrawalTrap ?? false
@@ -79,7 +80,7 @@ function Body() {
   // Name the visitor's own last day once it has passed. Never on the example
   // (rule 1), and only after hydration, so the server HTML does not read a clock.
   const lastDay =
-    firstFlag?.id === 'doe-unmarked' && hydrated && !isExample && draft.exitDate && draft.exitDate < todayIso()
+    firstFlag?.id === 'doe-unmarked' && hydrated && draft.exitDate && draft.exitDate < todayIso()
       ? t('epf-transfer.doFirst.lastDay', { date: formatLongDate(draft.exitDate, lang) })
       : null
   let verdict: string
@@ -100,11 +101,11 @@ function Body() {
   }
 
   return (
-    <div data-tool="epf-transfer" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="epf-transfer" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.epf-transfer') : undefined}
           label={t('hero.epf-transfer')}
           verdict={verdict}
           tone={trap ? 'alarm' : 'neutral'}
