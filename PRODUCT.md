@@ -60,8 +60,7 @@ Form-16s seen coming before March.
 
 **The first visit says what this is and asks which step you are at.** One
 sentence on what Switch Karle is, a line naming what is inside (calculators and
-letters), the promise that nothing typed is sent anywhere (the one tool that
-sends text, the callback fixer, says so on its own screen), and one question.
+letters), the promise that nothing typed is sent anywhere, and one question.
 Five answers in plain words: thinking of leaving, applying or interviewing, I
 have an offer, resigning or on notice, joining a new job. Each answer opens one
 short page with the single best tool for that moment and a few others. Someone
@@ -130,18 +129,19 @@ capacity does not make any of these a better idea:
 - **Resume builders, ATS scorers, cover letters, interview-question banks.**
   There is no primary source for what an ATS scores. Anything we shipped here
   would be invented advice with a confident face on it. One exception since
-  2026-11-26: the callback fixer rewrites the user's own Naukri and LinkedIn
-  headline, skills and top bullets, using only facts already in their resume.
-  It never invents a number, gives no score, and builds no resume.
+  2026-11-26: the callback fixer helps the user rewrite their own Naukri and
+  LinkedIn headline, skills and top bullets, using only facts already in their
+  resume. It gives no score and builds no resume.
 - **Naukri, Resdex or LinkedIn automation.** Gets the user shadowbanned or
   blacklisted. The harm lands on them, not on us.
 - **An in-page AI assistant, or any browser-to-LLM call, even with the user's
   own key.** No chatbot, and the browser never talks to a model provider.
   Prompt Studio stays the shape for open-ended help: we write the prompt, the
-  user runs it in their own AI. One exception since 2026-11-26: the callback
-  fixer sends resume text, with contact details removed on the device first, to
-  our own server in Kalpit's Cloudflare account, which asks a model running in
-  that account and keeps nothing. The page says so before the button.
+  user runs it in their own AI. The callback fixer works the same
+  way since 2026-12-03: it removes contact details on the device, builds the
+  prompt with the user's resume in it, and the user pastes it into their own
+  ChatGPT or Gemini. (It briefly called our own server; free models scored
+  5/10 against 8/10 for a strong one, so it never launched that way.)
 - **Multi-offer stalling engines and pretextual negotiation scripts.** We help
   people negotiate honestly. We do not teach them to lie.
 - **Salary or personal data in a URL.** Not in a query string, not in a hash,
@@ -256,10 +256,9 @@ was.
 
 ## The trust position
 
-The product sends nothing anywhere, with one named exception. No accounts, no
-analytics. The callback fixer (since 2026-11-26) sends resume text, with
-contact details removed first, to our own server for one AI call, and stores
-nothing; its own screen says so. Every other tool runs only in the browser. That is the strongest thing about it, and it is currently
+The product sends nothing anywhere. No accounts, no analytics. Every tool runs
+only in the browser; the callback fixer hands the user a prompt for their own
+AI. That is the strongest thing about it, and it is currently
 claimed in a footer, below a page two and a half screens tall, long after the
 user has typed a salary.
 
