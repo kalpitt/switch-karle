@@ -185,8 +185,7 @@ test('plan: "I want to start looking now" hands focus to the line that replaces 
   await expect(since).toBeFocused()
 })
 
-// Hindi is hidden during the rebuild (2026-11-19): these check that the Hindi page still
-// works, by structure. Its words are rewritten in the Hindi pass.
+// Hindi pages, checked by structure so a reworded Hindi line does not break them.
 test('plan in Hindi: the start-looking line is announced and focused too', async ({ page }) => {
   await answerAsRavi(page, '/hi/resign-date/')
   await page.locator('[data-tool="plan"] button.w-full').first().click()
@@ -331,12 +330,10 @@ test('a missing Hindi page is in Hindi, and its other-language button goes to th
   await expect(page.getByRole('link', { name: 'होम page पर जाएं' })).toHaveAttribute('href', '/hi/')
 })
 
-// Hindi is hidden until its translation pass (HINDI_ON, 2026-11-19): an English
-// page offers no way into Hindi, and a Hindi page reached by its address still
-// switches back to the same English tool. When HINDI_ON is true again, restore the
-// English-to-Hindi click here.
 test('language toggle keeps you on the same tool', async ({ page }) => {
-  await open(page, '/hi/gratuity/')
+  await open(page, '/gratuity/')
+  await page.getByRole('link', { name: /Hindi/ }).click()
+  await expect(page).toHaveURL(/^http:\/\/[^/]+\/hi\/gratuity\/$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
   await page.getByRole('link', { name: 'English' }).click()
@@ -344,11 +341,11 @@ test('language toggle keeps you on the same tool', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
-test('while Hindi is hidden, no English page links into Hindi', async ({ page }) => {
-  for (const path of ['/', '/tools/', '/gratuity/', '/no-such-page/']) {
+test('every English page offers the Hindi switch (Hindi pass, 2026-12-03)', async ({ page }) => {
+  for (const path of ['/', '/tools/', '/gratuity/']) {
     await page.goto(path)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page.locator('body a[href^="/hi"]'), path).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /Hindi/ }), path).toHaveCount(1)
   }
 })
 

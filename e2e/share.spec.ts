@@ -59,12 +59,14 @@ test('What to say shares the situation that is picked now', async ({ page }) => 
   expect(text).toContain('Expected CTC reply https://switchkarle.fyi/what-to-say/#expected-ctc')
 })
 
-test('home, a step page and the plan show it; info pages and Hindi pages do not', async ({ page }) => {
-  for (const path of ['/', '/start/laid-off/', '/resign-date/']) {
+test('home, a step page, the plan and Hindi pages show it; info pages do not', async ({ page }) => {
+  for (const path of ['/', '/start/laid-off/', '/resign-date/', '/hi/gratuity/']) {
     await open(page, path)
     await expect(block(page), path).toBeVisible()
   }
-  for (const path of ['/about/', '/privacy/', '/tools/', '/hi/gratuity/']) {
+  // A Hindi page shares the Hindi address.
+  await expect(block(page).locator('a[data-share-linkedin]')).toHaveAttribute('href', /switchkarle\.fyi%2Fhi%2Fgratuity%2F$/)
+  for (const path of ['/about/', '/privacy/', '/tools/']) {
     await open(page, path)
     await expect(block(page), path).toHaveCount(0)
   }

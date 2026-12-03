@@ -10,6 +10,21 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-03 — Hindi comes back now, ahead of the other fixes
+
+Kalpit chose "Yes, Hindi pass next" on 2026-12-03, reversing the timing of the
+2026-11-19 decision (Hindi hidden until after the rebuild). Why: both fresh
+reviewers in the 2026-12-02 joining-page round said they would share the site
+much more widely if it were in Hindi, and his new goal (2026-12-02) puts helping
+people switch above earlier constraints.
+
+How: an AI writer translated the 353 English strings added or changed since
+2026-11-19, in the house style that `hindiStyle.test.ts` enforces; a separate AI
+reviewer checked meaning, numbers and placeholders and fixed 16 (11 of them
+meaning errors). `HINDI_ON` is true, `en-baseline.json` is deleted, the pending
+list is empty, and the share block now also shows on Hindi pages. A native
+writer's review stays in ROADMAP "Later".
+
 ## 2026-12-02 — The joining step leads with one joining checklist
 
 An agent call under Kalpit's 2026-12-02 goal, "helping out to switch is

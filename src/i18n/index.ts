@@ -30,10 +30,9 @@ export async function loadDictionary(lang: Lang): Promise<void> {
 
 const pageLang: Lang | null =
   typeof document === 'undefined' ? null : document.documentElement.lang === 'hi' ? 'hi' : 'en'
-// While Hindi waits for its translation pass (`hi-pending.ts`, 2026-11-19), a
-// Hindi page also loads English, so a string with no Hindi yet shows in English
-// as it did on the server, never as its raw key. The Hindi pass empties the list
-// and this goes back to loading one language.
+// If an English string is ever waiting for Hindi (`hi-pending.ts`), a Hindi page
+// also loads English, so it shows in English as it did on the server, never as
+// its raw key. With the list empty it loads one language.
 if (pageLang === 'hi' && HINDI_PENDING.length > 0) await Promise.all([loadDictionary('hi'), loadDictionary('en')])
 else if (pageLang) await loadDictionary(pageLang)
 else await Promise.all([loadDictionary('en'), loadDictionary('hi')])
