@@ -163,7 +163,6 @@ function Body() {
               end={formatLongDate(result.flipDate, lang)}
             />
           )}
-          <PlanDatesNote dates={fromPlan} />
           {/* A plan-derived last working day rests on our day-one reading: say so on the receipt. */}
           <Receipt ids={fromPlan.lastWorkingDay ? [...TOOL_SOURCES['gratuity'], 'last-working-day'] : TOOL_SOURCES['gratuity']} />
           {result?.eligible && <p className="text-[14px] leading-relaxed text-ink-soft">{t('gratuity.formula')}</p>}
@@ -199,6 +198,8 @@ function Body() {
             rememberCurrentJob({ monthlyBasicDA: v })
           }}
         />
+        {/* Shown with the fields, so the plan's dates are named before the answer appears. */}
+        <PlanDatesNote dates={fromPlan} />
         <DateField label={t('gratuity.join')} value={draft.joinDate} onChange={(v) => set({ joinDate: v })} />
         <DateField label={t('gratuity.exit')} value={draft.exitDate} onChange={(v) => set({ exitDate: v })} />
         <Toggle

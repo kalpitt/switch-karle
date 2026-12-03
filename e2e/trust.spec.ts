@@ -51,6 +51,11 @@ test('the Hindi footer carries the same single privacy line', async ({ page }) =
 
 test('a statutory verdict carries its receipt, and the form says what happens to what you type', async ({ page }) => {
   await page.goto('/hi/gratuity/')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  const tool = page.locator('[data-tool]')
+  await tool.locator('input[inputmode="numeric"], input[type="text"]').first().fill('50000')
+  await tool.locator('input[type="date"]').nth(0).fill('2019-04-01')
+  await tool.locator('input[type="date"]').nth(1).fill('2026-03-31')
   const receipt = page.locator('[data-receipt]')
   await expect(receipt).toContainText('Code on Social Security, 2020')
   // Since 2026-11-28 (decision B) the open points sit in the list behind the tap;
