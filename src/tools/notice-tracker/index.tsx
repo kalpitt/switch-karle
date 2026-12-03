@@ -62,6 +62,61 @@ function MilestoneLink({ id, lang, done }: { id: NoticeItemId; lang: Lang; done:
   )
 }
 
+/**
+ * When the money owed on leaving falls due by law, and what to do if it does
+ * not come (2026-12-03). Dates from `moneyDueAfter`; the rules are on the
+ * receipt (`wages-on-exit`, `gratuity-payment-time`).
+ */
+function MoneyDueCard({ wagesBy, gratuityBy }: { wagesBy: string; gratuityBy: string }) {
+  const t = useT()
+  const { lang } = useLang()
+  return (
+    <Card className="space-y-3">
+      <h2 className="text-[16px] font-semibold leading-snug">{t('notice-tracker.money.title')}</h2>
+      <div className="text-[13px] leading-relaxed">
+        <p className="font-semibold tnum">{t('notice-tracker.money.wages', { date: formatLongDate(wagesBy, lang) })}</p>
+        <p className="text-ink-soft">{t('notice-tracker.money.wagesWhy')}</p>
+      </div>
+      <div className="text-[13px] leading-relaxed">
+        <p className="font-semibold tnum">{t('notice-tracker.money.gratuity', { date: formatLongDate(gratuityBy, lang) })}</p>
+        <p className="text-ink-soft">{t('notice-tracker.money.gratuityWhy')}</p>
+      </div>
+      <div className="text-[13px] leading-relaxed">
+        <h3 className="font-semibold">{t('notice-tracker.money.lateTitle')}</h3>
+        <ol className="mt-1 list-decimal space-y-1 pl-5 text-ink-soft">
+          <li>{t('notice-tracker.money.late1')}</li>
+          <li>{t('notice-tracker.money.late2')}</li>
+          <li>{t('notice-tracker.money.late3')}</li>
+        </ol>
+      </div>
+      <a
+        href={toolHref(lang, 'fnf-checker')}
+        className="no-print inline-flex min-h-[44px] items-center rounded-xl border border-line-strong px-3 py-2 text-[13px] font-semibold text-ink-soft transition-colors hover:border-field hover:text-ink"
+      >
+        {t('notice-tracker.money.link')}
+      </a>
+    </Card>
+  )
+}
+
+const PAPERS = ['relieving', 'experience', 'fnf', 'payslips', 'assets', 'form16'] as const
+
+/** What to have in hand when you walk out: a list, not dated, so not in the engine. */
+function PapersCard() {
+  const t = useT()
+  return (
+    <Card className="space-y-2">
+      <h2 className="text-[16px] font-semibold leading-snug">{t('notice-tracker.papers.title')}</h2>
+      <p className="text-[13px] leading-relaxed text-ink-soft">{t('notice-tracker.papers.why')}</p>
+      <ul className="list-disc space-y-1 pl-5 text-[13px] leading-relaxed">
+        {PAPERS.map((id) => (
+          <li key={id}>{t(`notice-tracker.papers.${id}`)}</li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export default function NoticeTrackerTool({ lang = 'en' }: { lang?: Lang }) {
   return (
     <IslandRoot lang={lang} current="notice-tracker">
@@ -177,6 +232,8 @@ function Body() {
             )
           })}
         </Card>
+        {result && <MoneyDueCard wagesBy={result.moneyDue.wagesBy} gratuityBy={result.moneyDue.gratuityBy} />}
+        <PapersCard />
         <Disclaimer>{t('ui.disclaimerContract')}</Disclaimer>
       </div>
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">

@@ -349,6 +349,21 @@ test('every English page offers the Hindi switch (Hindi pass, 2026-12-03)', asyn
   }
 })
 
+// 2026-12-03: the checklist says when the money is due by law, what to do if it is late,
+// and which papers to take on the last day, in both languages.
+test('notice checklist: money due dates and last-day papers', async ({ page }) => {
+  await open(page, '/notice-tracker/')
+  await expect(page.getByRole('heading', { name: 'When your money is due' })).toBeVisible()
+  await expect(page.getByText(/^Last salary: by /)).toBeVisible()
+  await expect(page.getByText(/^Gratuity, if you have completed 5 years: by /)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'If it is late' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Papers to collect on your last day' })).toBeVisible()
+  await expect(page.getByText('Experience letter')).toBeVisible()
+  await open(page, '/hi/notice-tracker/')
+  await expect(page.getByRole('heading', { name: 'आपका पैसा कब तक आना चाहिए' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'आख़िरी दिन ये काग़ज़ ज़रूर लें' })).toBeVisible()
+})
+
 test('erase removes everything the site saved', async ({ page }) => {
   await answerThreeQuestions(page)
   expect((await savedKeys(page)).length).toBeGreaterThan(0)
