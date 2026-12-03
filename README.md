@@ -11,7 +11,7 @@ new place.
 Free and open source. Every number runs in your browser. Nothing is uploaded. No
 accounts, no analytics, no AI calls.
 
-You find openings on Naukri or LinkedIn. We do not do job listings, resumes, ATS
+You find openings on Naukri or LinkedIn. We do not do job listings, resume builders, ATS
 scoring or interview banks, and we are not going to — see [PRODUCT.md](PRODUCT.md)
 for what that decision is and why.
 

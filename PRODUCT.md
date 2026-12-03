@@ -140,10 +140,9 @@ capacity does not make any of these a better idea:
   provider, even with the user's own key.** Where a message can be written
   from a template and what the user typed, we hand them the finished message
   to copy, not a prompt with blanks to run elsewhere. Where a feature needs a
-  model, it follows the callback fixer's pattern (2026-11-26): our own server
-  in Kalpit's Cloudflare account, contact details removed on the device first,
-  nothing kept, the page saying so before the button, and each such feature
-  passing the test in `PRIVACY.md` on its own. Prompt Studio stays for
+  model, it calls our own server in Kalpit's Cloudflare account: contact
+  details removed on the device first, nothing kept, the page saying so before
+  the button, and the feature passing the test in `PRIVACY.md` on its own. Prompt Studio stays for
   open-ended help, such as researching a company, where the user's own AI is
   genuinely better.
 - **Multi-offer stalling engines and pretextual negotiation scripts.** We help

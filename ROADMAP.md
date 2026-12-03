@@ -48,11 +48,8 @@ These have been decided. Re-opening them wastes time:
   off, a referral message, and a WhatsApp share of the link.
   *Why:* people get stuck in the middle of the search, with no recruiter calls
   and momentum gone by week two, not at the exit where most tools sit.
-  *Before launch:* the launch eval on 14 made-up resumes passes (every hard
-  check on every run, and a blind judge finds no invented fact and ours at
-  least as good as a strong general AI on most). Changed 2026-12-03 from "ten
-  resumes Kalpit fixed by hand", so the launch does not wait on him; if he
-  sends real ones, they are judged the same way.
+  *Before launch:* on ten resumes Kalpit already fixed by hand, ours is at least
+  as good as plain ChatGPT on 7 and invents nothing on all 10.
   *Then:* 15 to 20 people Kalpit knows, at least 5 of them friends of friends.
   Day 3: did you update Naukri? Day 14: recruiter calls, against the two weeks
   before. No email sign-up and no counters.
@@ -146,8 +143,8 @@ Permanently rejected on reputational, ethical, or privacy grounds:
 - Job listings, aggregation, search · Naukri Resdex or LinkedIn automation
 - ATS scores or any score for a resume or profile
 - Multi-offer stalling engines and pretextual negotiation scripts
-- Generic AI chatbot wrapper, or direct browser-to-LLM-API calls (AI features
-  call our own server, as the callback fixer does)
+- Generic AI chatbot wrapper, or direct browser-to-LLM-API calls (an AI feature
+  calls our own server, never a provider from the browser)
 - Salary or personal data in a URL hash or query string
 - IndexedDB
 - **A one-tap Google Calendar template link.** It is genuinely better than a

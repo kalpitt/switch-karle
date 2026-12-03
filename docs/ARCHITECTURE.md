@@ -241,7 +241,36 @@ counter, no third-party script.
 Local-first is the **default**, not the boundary — that changed on 2026-08-30.
 User data may leave the device only to deliver a feature the user explicitly
 turned on, only to a destination Kalpit controls, and only while it stays on.
-Nothing today does. No third-party analytics. No IndexedDB. No salary in URLs.
+No feature does today: the profile fixer (below) builds a prompt for the
+user's own AI and sends nothing. No third-party analytics. No IndexedDB. No
+salary in URLs.
+
+### The profile fixer: a prompt for the user's own AI
+
+Shipped 2026-11-26 as a server tool, switched to own-AI mode on 2026-12-03
+before launch (`docs/DECISIONS.md`): free models we could host scored 5/10 in
+the launch eval, a strong model 8/10 with the same rules. Slug
+`fix-my-profile`, stage 1, listed on the applying step after its lead.
+
+- `src/engine/profileFix.ts` (pure, golden-tested): `cleanResume` strips the
+  name (and later copies of it), phones, emails, links, labelled and
+  unlabelled addresses, date of birth, PAN, Aadhaar, family and declaration
+  lines, and reports what it removed. `cleanJobPost` runs only the inline
+  rules on a pasted job post.
+- `src/prompts/profileFix.ts`: `profilePrompt` builds the whole paste: the
+  rules (prompt v3 from the eval), the cleaned resume, the role and the job
+  post.
+- The page sends nothing. It shows Copy prompt, Open ChatGPT and Open Gemini,
+  the prompt itself behind "See exactly what you will paste", where each
+  part goes, the notice-period answer and a share link.
+- `src/lib/resumeFile.ts` reads PDF (`pdfjs-dist`) and Word (`mammoth`) in the
+  browser, loaded only when a file is picked. `astro.config.mjs` puts both in
+  `resume-pdf`/`resume-docx` chunks and the service worker skips them, so no
+  visitor downloads them by opening the site.
+- The island keeps nothing in storage (no `storageKey`): a resume does not
+  belong in a browser that may be an employer's.
+- `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or
+  link, that no request leaves the page, plus the PDF and Word readers.
 
 ### Three tools persist raw sensitive text, indefinitely, in plaintext
 

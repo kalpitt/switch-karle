@@ -46,7 +46,7 @@ What changes, each with the evidence behind it:
 - **Ready messages, not prompts** (`PRODUCT.md`). Where a message can be
   written from a template, the user gets the finished message. The persona
   whose offer went quiet wanted the email and got an AI prompt with blanks.
-  AI features follow the callback fixer's pattern, each passing `PRIVACY.md`.
+  A feature that needs a model calls our own server, and passes `PRIVACY.md`.
 - **Receipts one tap away** (`PRODUCT.md` rule 3). One plain line on how the
   number was worked out; sections behind a tap. 5 of 7 personas called the
   citations a wall of legal text.
@@ -55,8 +55,9 @@ What changes, each with the evidence behind it:
   refusals outdated on 2026-11-16.
 - **Short checklists allowed** (`PRODUCT.md` rule 9): three to five "do this
   now" steps where a situation is several things at once. Two personas asked.
-- **Fixer launch gate** (`ROADMAP.md`, Now): the made-up-resume eval and blind
-  judge, instead of ten resumes Kalpit fixed by hand.
+- **Fixer launch gate:** recommended as the made-up-resume eval instead of ten
+  resumes Kalpit fixed by hand; overtaken the same day by the entry below, when
+  the fixer became a prompt for the user's own AI. Left to that work.
 - **Plain words first in Hindi** (`PRODUCT.md` rule 8).
 - **Dropped:** the ban on a save-as-picture control, whose only reason was the
   ended plan trial.
@@ -67,6 +68,20 @@ or LinkedIn automation, no lying or stalling scripts, the erase control, and
 no promotion or analytics until Kalpit sets a launch date.
 
 Site changes follow in their own pull requests.
+
+---
+
+## 2026-12-03 — The profile fixer builds a prompt for the user's own AI
+
+**Kalpit picked it** on a decision card ("Prompt for their own AI"), after the
+launch eval. On a blind judge, every free model we could run on Workers AI
+scored 5/10 at best (Gemma 4 26B, Qwen3.8, gpt-oss, Llama 4 Scout) against 8/10
+for a strong model given the same rules, and Gemma wrote the target role as the
+person's current title. So the page no longer calls a server: it takes contact
+and personal details out in the browser, builds the prompt (eval prompt v3) and
+offers Copy, Open ChatGPT and Open Gemini. Nothing is sent from the page, so
+the fixer no longer needs the 2026-11-26 exception in `PRIVACY.md`. The Worker
+code is removed; a paid model can come back later if people want one tap.
 
 ---
 
@@ -291,6 +306,15 @@ project files, not this repo.
   current pay), the Decoder second. Reviewers holding an offer asked "how much
   more a month?", which the Decoder alone does not answer.
 - **D. A short page for people who were laid off.**
+
+## 2026-11-26 — Claude merges the fixer's rule-file pull requests
+
+**Decided by Kalpit** ("can you merge these yourself? don't make me the
+bottleneck"), about the callback fixer's direction pull request (#129), which
+`AGENTS.md` rule 1 reserves for him. Claude merged #129 once `check` and `e2e`
+passed, and merges the fixer's pull requests the same way, watching the deploy
+and its smoke test. Whether this extends to every direction pull request is
+not yet written into `AGENTS.md`; until he says so, it covers the fixer's work.
 
 ## 2026-11-26 — Build the callback fixer: AI on one page, through our own server
 
