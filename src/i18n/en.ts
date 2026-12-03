@@ -637,15 +637,15 @@ export const en: Record<string, string> = {
   'gratuity.verdict.no': 'Not yet: {years} completed years so far.',
   'gratuity.flip': 'Next date that changes this: {date}.',
   'gratuity.note.s42-rounding':
-    'Under the Code on Social Security, 2020 s.53(2), any part of a year of service beyond six months counts as a full payable year; exactly six months does not.',
+    'Any part of a year of service beyond six months counts as a full payable year; exactly six months does not.',
   'gratuity.note.act-may-not-apply':
     'The Code on Social Security, 2020 may not cover this employer (it has never had ten or more employees). Company policy may still pay gratuity.',
   'gratuity.note.ineligible-service':
     'Service below 5 completed years and below the 4-years-plus fast path (190 working days on a 5-day week, 240 on a 6-day week — weekends do not count). Five full years is the date no one can argue with.',
   'gratuity.note.cap-applied':
-    'Capped at ₹20,00,000, the ceiling notified in 2018 under the old Act. The Code (s.53(3)) lets the government notify a new one; none had been found when this was checked.',
+    'Capped at ₹20,00,000, the ceiling notified in 2018 under the old Act. The new law lets the government notify a new one; none had been found when this was checked.',
   'gratuity.note.code-wages':
-    'Since 21 November 2025, gratuity is paid on “wages” as the Code on Social Security, 2020 defines them (s.2(88)): basic and DA, plus any amount by which the excluded parts of your pay, such as HRA and conveyance, exceed half of it. This uses basic + DA only, so treat it as the floor.',
+    'Since 21 November 2025, gratuity is paid on “wages” as the new law defines them: basic and DA, plus any amount by which the excluded parts of your pay, such as HRA and conveyance, exceed half of it. This uses basic + DA only, so treat it as the floor.',
 
   'leave-encashment.title': 'Leave encashment calculator',
   'leave-encashment.desc':
@@ -656,8 +656,8 @@ export const en: Record<string, string> = {
   'leave-encashment.basis': 'Daily rate',
   'leave-encashment.basis.26': '÷ 26 (working-day convention)',
   'leave-encashment.basis.30': '÷ 30 (calendar-month convention)',
-  'leave-encashment.verdict.resign': '{amount} for your unused leave, tax-free up to ₹25,00,000 under s.19(1) of the Income-tax Act, 2025.',
-  'leave-encashment.verdict.retire': '{amount} for your unused leave, tax-free up to ₹25,00,000 under s.19(1) of the Income-tax Act, 2025.',
+  'leave-encashment.verdict.resign': '{amount} for your unused leave, tax-free up to ₹25,00,000.',
+  'leave-encashment.verdict.retire': '{amount} for your unused leave, tax-free up to ₹25,00,000.',
   'leave-encashment.why': 'How it is worked out: {days} days of leave × your basic of {basic}/month ÷ {basis} days.',
   'leave-encashment.caseNote': 'The Bombay High Court held in CIT v. D.P. Malhotra that "retirement, whether on superannuation or otherwise" covers resignation too.',
   'leave-encashment.limbsNote':

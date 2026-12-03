@@ -464,13 +464,13 @@ export const hiSuite: Record<string, string> = {
   'gratuity.verdict.no': 'अभी नहीं: अब तक {years} completed years।',
   'gratuity.flip': 'यह बदलने वाली अगली date: {date}।',
   'gratuity.note.s42-rounding':
-    'Code on Social Security, 2020 s.53(2) के तहत service के साल का कोई भी हिस्सा छह महीने से ज़्यादा हुआ तो पूरा साल गिना जाता है; ठीक छह महीने नहीं।',
+    'Service के साल का कोई भी हिस्सा छह महीने से ज़्यादा हुआ तो पूरा साल गिना जाता है; ठीक छह महीने नहीं।',
   'gratuity.note.act-may-not-apply':
     'Code on Social Security, 2020 शायद इस employer पर apply न हो (यहाँ कभी दस या ज़्यादा employees नहीं रहे)। Company policy से फिर भी gratuity मिल सकती है।',
   'gratuity.note.ineligible-service': 'Service 5 completed years से कम है और 4-years-plus fast path से भी कम (5-day week पर 190 working days, 6-day पर 240 working days — weekend नहीं गिनता)। पूरे 5 साल पूरे होने की date पर कोई बहस नहीं हो सकती।',
-  'gratuity.note.cap-applied': '₹20,00,000 पर cap लगा है। यह ceiling 2018 में पुराने Act के तहत notify हुई थी। Code (s.53(3)) के तहत सरकार नई ceiling notify कर सकती है; check करते समय कोई नई नहीं मिली।',
+  'gratuity.note.cap-applied': '₹20,00,000 पर cap लगा है। यह ceiling 2018 में पुराने Act के तहत notify हुई थी। नए क़ानून के तहत सरकार नई ceiling notify कर सकती है; check करते समय कोई नई नहीं मिली।',
   'gratuity.note.code-wages':
-    '21 नवंबर 2025 से gratuity Code on Social Security, 2020 की “wages” (s.2(88)) पर मिलती है: basic और DA, और अगर HRA, conveyance जैसे excluded हिस्से आपकी pay के आधे से ज़्यादा हैं तो उससे ऊपर वाला हिस्सा भी। यह सिर्फ़ basic + DA पर है, इसलिए इसे कम से कम की रकम मानें।',
+    '21 नवंबर 2025 से gratuity नए क़ानून की “wages” पर मिलती है: basic और DA, और अगर HRA, conveyance जैसे excluded हिस्से आपकी pay के आधे से ज़्यादा हैं तो उससे ऊपर वाला हिस्सा भी। यह सिर्फ़ basic + DA पर है, इसलिए इसे कम से कम की रकम मानें।',
 
   // ---- Leave encashment ----
   'leave-encashment.title': 'Leave encashment calculator',
@@ -482,8 +482,8 @@ export const hiSuite: Record<string, string> = {
   'leave-encashment.basis': 'Daily rate',
   'leave-encashment.basis.26': '÷ 26 (working-day convention)',
   'leave-encashment.basis.30': '÷ 30 (calendar-month convention)',
-  'leave-encashment.verdict.resign': 'आपकी बची leave के लिए {amount}, Income-tax Act, 2025 की s.19(1) के तहत ₹25,00,000 तक tax-free।',
-  'leave-encashment.verdict.retire': 'आपकी बची leave के लिए {amount}, Income-tax Act, 2025 की s.19(1) के तहत ₹25,00,000 तक tax-free।',
+  'leave-encashment.verdict.resign': 'आपकी बची leave के लिए {amount}, ₹25,00,000 तक tax-free।',
+  'leave-encashment.verdict.retire': 'आपकी बची leave के लिए {amount}, ₹25,00,000 तक tax-free।',
   'leave-encashment.why': 'हिसाब ऐसे बना: {days} दिन की छुट्टी × आपकी basic {basic}/month ÷ {basis} दिन।',
   'leave-encashment.caseNote': 'Bombay High Court ने CIT v. D.P. Malhotra में कहा था कि "retirement, whether on superannuation or otherwise" resignation को भी cover करता है।',
   'leave-encashment.limbsNote': 'दो limbs जो यह tool compute नहीं करता, हर साल की service के 30 दिन leave और 10 महीनों की average salary, इस amount को सिर्फ़ कम कर सकते हैं, कभी बढ़ा नहीं सकते।',
