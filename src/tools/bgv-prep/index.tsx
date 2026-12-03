@@ -65,9 +65,13 @@ function Body() {
         <ResultHeading />
         {/* Answer first: say plainly when nothing will be flagged (round 6). */}
         {!answered ? (
-          <p data-bgv-unanswered className="text-[15px] font-semibold leading-relaxed">
-            {t('bgv-prep.verdict.unanswered')}
-          </p>
+          <div data-bgv-unanswered className="space-y-2">
+            <p className="text-[15px] font-semibold leading-relaxed">{t('bgv-prep.verdict.unanswered')}</p>
+            {/* Someone whose answers are all the defaults still gets a verdict (re-score, 2026-12-03). */}
+            <button type="button" onClick={() => setAnswered(true)} className="text-[14px] font-semibold text-ink underline">
+              {t('bgv-prep.noneApply')}
+            </button>
+          </div>
         ) : (
         <VerdictBanner tone={result.highRisk ? 'alarm' : 'leaf'}>
           {t(
@@ -123,7 +127,8 @@ function Body() {
         </section>
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       </div>
-      <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">
+      {/* Typing into a field counts as an answer even when the value stays the same (a 0 typed over 0). */}
+      <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20" onInputCapture={() => setAnswered(true)}>
         <h2 className="text-[18px] font-semibold leading-snug">{t('bgv-prep.formTitle')}</h2>
         <NumberField integer label={t('bgv-prep.gap')} hint={t('bgv-prep.gapHint')} suffix={t('unit.months')} value={draft.gapMonths} onChange={(v) => set({ gapMonths: v })} />
         <Toggle label={t('bgv-prep.dualPf')} checked={draft.dualPf} onChange={(v) => set({ dualPf: v })} />

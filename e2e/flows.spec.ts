@@ -708,6 +708,18 @@ test('BGV prep: what the check looks at, and a short numbered list before you jo
   await expect(page.getByText(/Send the first reminder email/)).toHaveCount(1)
 })
 
+test('BGV prep: answers left at their defaults still get a verdict', async ({ page }) => {
+  await open(page, '/bgv-prep/')
+  // A 0 typed over the 0 already there counts as an answer.
+  await page.getByLabel(/Gap between jobs/).fill('0')
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toBeVisible()
+  await page.reload()
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: 'None of these apply to me' }).click()
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toBeVisible()
+})
+
 // Round 6 (2026-12-02): one joining page. The answer is a short numbered list;
 // the email to old HR copies with its brackets in, and goes once both answers say
 // nothing is pending.
