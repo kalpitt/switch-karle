@@ -28,9 +28,20 @@ jobs:
   eval:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Each entry is one model and prompt to try. While a prompt or model change is
+    # being chosen, list the candidates here; afterwards keep only what is live.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gemma-v2, model: '', prompt: scripts/fixer-eval/prompt-v2.txt }
+          - { name: gptoss120-v2, model: '@cf/openai/gpt-oss-120b', prompt: scripts/fixer-eval/prompt-v2.txt }
+          - { name: llama4scout-v2, model: '@cf/meta/llama-4-scout-17b-16e-instruct', prompt: scripts/fixer-eval/prompt-v2.txt }
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      MODEL: ${{ matrix.model }}
+      PROMPT_FILE: ${{ matrix.prompt }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,11 +53,14 @@ jobs:
       - name: Run the eval against the real model
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No Cloudflare secrets: eval skipped."; exit 0; fi
-          npx --yes tsx@4 scripts/fixer-eval/run.ts --out fixer-eval-out
+          # The text models this account can use today, for choosing candidates.
+          curl -s -H "authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/models/search?task=Text%20Generation&per_page=100" | jq -r '.result[].name' | sort | tr '\n' ' ' || true
+          echo
+          npx --yes tsx@4 scripts/fixer-eval/run.ts --out fixer-eval-out ${{ matrix.prompt && '--no-repeat' || '' }}
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fixer-eval-report
+          name: fixer-eval-report-${{ matrix.name }}
           path: fixer-eval-out/
           if-no-files-found: ignore

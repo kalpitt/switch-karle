@@ -19,7 +19,7 @@
  * printed and uploaded.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanResume } from '../../src/engine/profileFix'
 import { handleFix, type Env } from '../../src/worker/fix'
@@ -34,6 +34,7 @@ const flag = (name: string) => {
 const only = flag('--only')?.split(',')
 const outDir = flag('--out') ?? 'fixer-eval-out'
 const aiCmd = flag('--ai-cmd')
+const promptOverride = process.env.PROMPT_FILE ? readFileSync(process.env.PROMPT_FILE, 'utf8') : ''
 
 const account = process.env.CLOUDFLARE_ACCOUNT_ID
 const token = process.env.CLOUDFLARE_API_TOKEN
@@ -73,6 +74,8 @@ function envFor(calls: CallRecord[]): Env {
     AI: {
       async run(model: string, input: Record<string, unknown>) {
         const messages = input.messages as { role: string; content: string }[]
+        // PROMPT_FILE tries a new system prompt on the same cases before it goes into the Worker.
+        if (promptOverride) for (const m of messages) if (m.role === 'system') m.content = promptOverride
         const userMessage = messages.find((m) => m.role === 'user')?.content ?? ''
         const raw = await callModel(model, input)
         const u = (raw as { usage?: { prompt_tokens?: number; completion_tokens?: number } } | null)?.usage
@@ -141,7 +144,7 @@ for (const c of chosen) {
   await runCase(c, '')
 }
 // Small models at temperature 0.3 vary: the riskiest cases run twice, and both must pass.
-for (const c of chosen.filter((x) => RISKY.includes(x.id))) {
+for (const c of chosen.filter((x) => RISKY.includes(x.id) && !args.includes('--no-repeat'))) {
   if (stoppedBusy) break
   await runCase(c, '#2')
 }
@@ -158,6 +161,7 @@ const rawSkills = scores.reduce((n, s) => n + (s.score.raw?.skills.length ?? 0),
 
 const md: string[] = []
 md.push(`# Profile fixer eval`, '')
+md.push(`Prompt: ${process.env.PROMPT_FILE || 'the Worker\'s own'}`)
 md.push(`Model: ${aiCmd ? `stand-in via --ai-cmd (NOT the real model)` : (process.env.MODEL ?? 'wrangler default')}`)
 md.push(`Runs: ${scores.length}. Hard fails: ${hardFails.length}.${stoppedBusy ? ' STOPPED: free quota used up (busy).' : ''}`)
 md.push(`Tokens: ${usage.prompt} in, ${usage.completion} out (check neurons in the Cloudflare dashboard).`)
