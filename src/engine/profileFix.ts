@@ -167,7 +167,7 @@ export function cleanJobPost(raw: string): string {
 
 export type ResumeProblem = 'empty' | 'tooShort' | 'tooLong'
 
-/** Checked on the cleaned text, which is what gets sent. */
+/** Checked on the cleaned text, which is what goes into the prompt. */
 export function resumeProblem(cleaned: string): ResumeProblem | null {
   const n = cleaned.trim().length
   if (n === 0) return 'empty'
