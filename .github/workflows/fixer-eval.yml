@@ -34,9 +34,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gemma-v2, model: '', prompt: scripts/fixer-eval/prompt-v2.txt }
-          - { name: gptoss120-v2, model: '@cf/openai/gpt-oss-120b', prompt: scripts/fixer-eval/prompt-v2.txt }
-          - { name: llama4scout-v2, model: '@cf/meta/llama-4-scout-17b-16e-instruct', prompt: scripts/fixer-eval/prompt-v2.txt }
+          - { name: gemma-v3, model: '', prompt: scripts/fixer-eval/prompt-v3.txt }
+          - { name: deepseek-v3, model: '@cf/deepseek-ai/deepseek-v4.1-flash-1017', prompt: scripts/fixer-eval/prompt-v3.txt }
+          - { name: glm53-v3, model: '@cf/zai-org/glm-5.3', prompt: scripts/fixer-eval/prompt-v3.txt }
+          - { name: qwen38-v3, model: '@cf/qwen/qwen3.8-27b', prompt: scripts/fixer-eval/prompt-v3.txt }
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
