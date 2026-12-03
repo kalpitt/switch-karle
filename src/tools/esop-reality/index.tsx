@@ -15,12 +15,14 @@ import {
   Select,
   ShareRow,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
+import { withLang } from '../../lib/langPath'
 import { readJson, writeJson } from '../../lib/storage'
-import { useT, type Lang } from '../../i18n'
+import { useLang, useT, type Lang } from '../../i18n'
 
 const STORAGE_KEY = 'switchkarle.esop.v1' as const
 
@@ -34,13 +36,14 @@ interface Draft {
   liquid: boolean
 }
 
+/** Empty until typed (PRODUCT rule 1, 2026-12-03). */
 const DEFAULT_DRAFT: Draft = {
-  shares: 1_000,
+  shares: NaN,
   vestCadence: 'monthly',
-  strike: 10,
-  fmv: 110,
-  cliffMonths: 12,
-  vestMonths: 48,
+  strike: 0,
+  fmv: 0,
+  cliffMonths: NaN,
+  vestMonths: NaN,
   liquid: false,
 }
 
@@ -54,22 +57,26 @@ export default function EsopRealityTool({ lang = 'en' }: { lang?: Lang }) {
 
 function Body() {
   const t = useT()
+  const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT_DRAFT)
   const [taxable, setTaxable] = useState(1_800_000)
   const [regime, setRegime] = useState<'new' | 'old'>('new')
   const [hydrated, setHydrated] = useState(false)
+  /** The tax on the perquisite needs the visitor's own income: an offer saved in the Decoder. */
+  const [offerSaved, setOfferSaved] = useState(false)
   // The taxable income is seeded from the Decoder, which takes off the state's
   // professional tax in the old regime, so its source is named (TR2-05).
   const [ptId, setPtId] = useState(() => ptSourceId(DEFAULT_OFFER.state))
 
   useEffect(() => {
+    setOfferSaved(hasSavedOffer())
     const offer = loadOffer()
     setPtId(ptSourceId(offer.state))
     const b = decodeOffer(offer)
     setTaxable(b.recommendedRegime === 'new' ? b.newRegime.taxableIncome : b.oldRegime.taxableIncome)
     setRegime(b.recommendedRegime)
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
-    setDraft(saved ?? { ...DEFAULT_DRAFT, cliffMonths: offer.esop?.cliffMonths ?? 12, liquid: offer.esop?.liquid ?? false })
+    setDraft(saved ?? { ...DEFAULT_DRAFT, cliffMonths: offer.esop?.cliffMonths ?? NaN, liquid: offer.esop?.liquid ?? false })
     setHydrated(true)
   }, [])
 
@@ -78,18 +85,20 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
+  const grantIn = draft.shares > 0 && draft.fmv > 0 && draft.vestMonths > 0 && draft.cliffMonths >= 0
+  // Nothing typed yet: computed on placeholder figures so the code below has numbers, but none is shown.
   const result = useMemo(
     () =>
       esopReality({
-        ...draft,
+        ...(grantIn ? draft : { ...draft, shares: 1, fmv: 1, cliffMonths: 0, vestMonths: 12 }),
         taxableIncomeWithoutPerq: taxable,
         regime,
       }),
-    [draft, taxable, regime],
+    [draft, grantIn, taxable, regime],
   )
-
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(DEFAULT_DRAFT)
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !grantIn || !offerSaved
+  const asking = useAsking(waiting, hydrated)
   const verdict = result.underwater
     ? t('esop-reality.underwater', { cost: formatINR(result.exerciseCost) })
     : t('esop-reality.verdict', {
@@ -103,11 +112,22 @@ function Body() {
   const copyText = [verdict, t('esop-reality.provisional'), t('ui.disclaimer')].join('\n')
 
   return (
-    <div data-tool="esop-reality" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="esop-reality" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={
+            !waiting ? undefined : !grantIn ? (
+              t('wait.esop-reality')
+            ) : (
+              <>
+                {t('wait.esop-reality.offer')}{' '}
+                <a href={withLang(lang, 'decoder')} className="font-semibold underline">
+                  {t('wait.esop-reality.offerLink')}
+                </a>
+              </>
+            )
+          }
           label={t('hero.esop-reality')}
           value={formatINR(result.cashNeeded)}
           verdict={verdict}
@@ -115,6 +135,8 @@ function Body() {
         >
           <Receipt ids={[...TOOL_SOURCES['esop-reality'], ptId]} />
         </ResultHero>
+        {!waiting && (
+        <>
         <Card>
           <h3 className="mb-2 text-[15px] font-semibold">{t('esop-reality.vestTitle')}</h3>
           <VestChart rows={result.vestTable} total={draft.shares} cliff={draft.cliffMonths} cadence={draft.vestCadence} />
@@ -136,7 +158,7 @@ function Body() {
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('esop-reality.vestLetter')}</p>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('esop-reality.saleNote')}</p>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('esop-reality.provisional')}</p>
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
@@ -144,17 +166,19 @@ function Body() {
             printLabel={t('ui.print')}
           />
         )}
+        </>
+        )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>
 
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">
         <h2 className="text-[18px] font-semibold leading-snug">{t('esop-reality.formTitle')}</h2>
         <PrivacyLine />
-        <NumberField integer label={t('esop-reality.shares')} value={draft.shares} onChange={(v) => set({ shares: v })} />
+        <NumberField integer allowBlank label={t('esop-reality.shares')} placeholder={t('ui.eg', { v: 1000 })} value={draft.shares} onChange={(v) => set({ shares: v })} />
         <MoneyField label={t('esop-reality.strike')} hint={t('esop-reality.perShare')} value={draft.strike} onChange={(v) => set({ strike: v })} />
         <MoneyField label={t('esop-reality.fmv')} hint={t('esop-reality.fmvHint')} value={draft.fmv} onChange={(v) => set({ fmv: v })} />
-        <NumberField integer label={t('esop-reality.cliff')} suffix={t('unit.months')} value={draft.cliffMonths} onChange={(v) => set({ cliffMonths: v })} />
-        <NumberField integer label={t('esop-reality.vest')} suffix={t('unit.months')} value={draft.vestMonths} onChange={(v) => set({ vestMonths: v })} />
+        <NumberField integer allowBlank label={t('esop-reality.cliff')} placeholder={t('ui.eg', { v: 12 })} suffix={t('unit.months')} value={draft.cliffMonths} onChange={(v) => set({ cliffMonths: v })} />
+        <NumberField integer allowBlank label={t('esop-reality.vest')} placeholder={t('ui.eg', { v: 48 })} suffix={t('unit.months')} value={draft.vestMonths} onChange={(v) => set({ vestMonths: v })} />
         <Select
           label={t('esop-reality.cadence')}
           value={draft.vestCadence}

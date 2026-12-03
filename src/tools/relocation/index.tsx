@@ -17,10 +17,11 @@ import {
   ResultHero,
   Select,
   ShareRow,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -47,20 +48,22 @@ type SavedDraft = Partial<Draft> & {
   rentPaidMonthly?: number
 }
 
-/** What first paint shows when the Decoder has not seeded anything. */
+/** Empty until typed (PRODUCT rule 1, 2026-12-03); the two state pickers need a starting choice. */
 const FIXTURE: Draft = {
-  ctc: DEFAULT_OFFER.ctcAnnual,
+  ctc: 0,
   fromState: 'KA',
   fromCity: 'bengaluru',
-  fromRent: 40_000,
+  fromRent: 0,
   toState: 'MH',
   toCity: 'mumbai',
-  toRent: 40_000,
+  toRent: 0,
 }
 
+/** Only an offer the visitor saved in the Decoder fills in; nothing else is invented. */
 function fromDecoder(): Draft {
+  if (!hasSavedOffer()) return FIXTURE
   const o = loadOffer()
-  const rent = o.old?.rentPaidMonthly || 40_000
+  const rent = o.old?.rentPaidMonthly ?? 0
   const toState: StateCode = o.state === 'KA' ? 'MH' : 'KA'
   return {
     ctc: o.ctcAnnual,
@@ -124,7 +127,8 @@ function Body() {
   const fromOffer: OfferInput = useMemo(
     () => ({
       ...template,
-      ctcAnnual: draft.ctc,
+      // Nothing typed yet: computed on the placeholder offer so the code below has numbers, but none is shown.
+      ctcAnnual: draft.ctc > 0 ? draft.ctc : DEFAULT_OFFER.ctcAnnual,
       state: draft.fromState,
       city: draft.fromCity,
       old: {
@@ -148,8 +152,9 @@ function Body() {
   )
 
   const delta = result.inHandDeltaMonthly
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(FIXTURE)
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !(draft.ctc > 0)
+  const asking = useAsking(waiting, hydrated)
   const verdict =
     delta === 0
       ? t('relocation.verdict.nil')
@@ -175,11 +180,11 @@ function Body() {
   ].join('\n')
 
   return (
-    <div data-tool="relocation" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="relocation" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.relocation') : undefined}
           label={t('hero.relocation')}
           value={`${delta > 0 ? '+' : delta < 0 ? '−' : ''}${formatINR(Math.abs(delta))}`}
           unit={t('unit.perMonth')}
@@ -188,6 +193,8 @@ function Body() {
         >
           <Receipt ids={[...TOOL_SOURCES['relocation'], ptSourceId(draft.fromState), ptSourceId(draft.toState)]} />
         </ResultHero>
+        {!waiting && (
+        <>
         <Card className="space-y-2">
           <Ledger
             rows={[
@@ -208,13 +215,15 @@ function Body() {
           <p className="text-[14px] leading-relaxed text-ink-soft">{t('relocation.slabsNil')}</p>
           <p className="text-[14px] leading-relaxed text-ink-soft">{t('relocation.noCol')}</p>
         </Card>
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>

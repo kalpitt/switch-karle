@@ -12,6 +12,7 @@ import {
   Select,
   ShareRow,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
@@ -19,7 +20,7 @@ import { taxDeclaration } from '../../engine/taxDeclaration'
 import { formatINR } from '../../engine/format'
 import { STATE_NAMES } from '../../engine/professionalTax'
 import type { OfferInput, StateCode } from '../../engine/types'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { withLang } from '../../lib/langPath'
 import { useLang, useT, type Lang } from '../../i18n'
@@ -47,11 +48,12 @@ function Body() {
   const t = useT()
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT)
-  const [offer, setOffer] = useState<OfferInput>(DEFAULT_OFFER)
+  const [offer, setOffer] = useState<OfferInput>(BLANK_OFFER)
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    setOffer(loadOffer())
+    // Only an offer the visitor saved in the Decoder fills in (PRODUCT rule 1, 2026-12-03).
+    setOffer(hasSavedOffer() ? loadOffer() : BLANK_OFFER)
     setDraft(readJson<Draft>(STORAGE_KEY, DEFAULT))
     setHydrated(true)
   }, [])
@@ -60,12 +62,16 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
-  const result = useMemo(() => taxDeclaration({ offer, ...draft }), [offer, draft])
+  // Nothing typed yet: computed on the default offer so the code below has numbers, but none is shown.
+  const result = useMemo(
+    () => taxDeclaration({ offer: offer.ctcAnnual > 0 ? offer : DEFAULT_OFFER, ...draft }),
+    [offer, draft],
+  )
   /** Untouched fixture on first paint = worked example. The money comes from
    *  the Decoder's offer, so both it and the toggles have to be untouched. */
-  const isExample =
-    JSON.stringify(draft) === JSON.stringify(DEFAULT) &&
-    JSON.stringify(offer) === JSON.stringify(DEFAULT_OFFER)
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !(offer.ctcAnnual > 0)
+  const asking = useAsking(waiting, hydrated)
   const verdict = t(result.recommendedRegime === 'new' ? 'tax-declaration.verdict.new' : 'tax-declaration.verdict.old')
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const old = offer.old ?? EMPTY_OLD
@@ -79,11 +85,11 @@ function Body() {
   ].join('\n')
 
   return (
-    <div data-tool="tax-declaration" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="tax-declaration" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.tax-declaration') : undefined}
           label={t('hero.tax-declaration')}
           value={t(`regime.${result.recommendedRegime}`)}
           verdict={verdict}
@@ -91,6 +97,8 @@ function Body() {
         >
           <Receipt ids={[...TOOL_SOURCES['tax-declaration'], ptSourceId(offer.state)]} />
         </ResultHero>
+        {!waiting && (
+        <>
         <Card className="space-y-2">
           <p className="tnum text-[13px]">{t('tax-declaration.hraRow', { amount: formatINR(result.hraExemptionAnnual) })}</p>
           {result.recommendedRegime === 'new' && <p className="text-[14px] leading-relaxed text-ink-soft">{t('tax-declaration.hraUseless')}</p>}
@@ -101,13 +109,15 @@ function Body() {
             </p>
           ))}
         </Card>
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>
@@ -122,6 +132,7 @@ function Body() {
         </p>
         <MoneyField
           label={t('tax-declaration.ctc')}
+          placeholder={t('ui.money.placeholder')}
           value={offer.ctcAnnual}
           onChange={(v) => setOffer((o) => ({ ...o, ctcAnnual: v }))}
         />

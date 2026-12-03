@@ -4,7 +4,6 @@ import { decodeOffer } from '../../engine/salary'
 import { bonusClawback } from '../../engine/clawback'
 import { addMonths, monthsBetween } from '../../engine/dates'
 import { todayIso } from '../../lib/today'
-import { BUILD_DAY, useToday } from '../../lib/useToday'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
@@ -20,10 +19,11 @@ import {
   Select,
   ShareRow,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, type Lang } from '../../i18n'
 
@@ -46,18 +46,44 @@ interface Draft {
 /** A v1 draft, before the tool asked for dates. */
 type LegacyDraft = Partial<Draft> & { plannedTenureMonths?: number }
 
-function draftFrom(offer: OfferInput, today: string): Draft {
+/**
+ * Only what the visitor saved in the Decoder fills in; the rest starts empty
+ * (PRODUCT rule 1, 2026-12-03). Without a saved offer, nothing is assumed.
+ */
+function draftFrom(offer: OfferInput | null): Draft {
+  if (!offer) {
+    return {
+      amount: 0,
+      clawbackMonths: NaN,
+      creditDate: '',
+      plannedLwd: '',
+      noticePeriodDays: NaN,
+      netWording: true,
+      taxableIncome: 0,
+      regime: 'new',
+    }
+  }
   const b = decodeOffer(offer)
   return {
-    amount: offer.joiningBonus?.amount ?? 200_000,
-    clawbackMonths: offer.joiningBonus?.clawbackMonths ?? 12,
-    creditDate: today,
-    plannedLwd: addMonths(today, 6),
+    amount: offer.joiningBonus?.amount ?? 0,
+    clawbackMonths: offer.joiningBonus?.clawbackMonths ?? NaN,
+    creditDate: '',
+    plannedLwd: '',
     noticePeriodDays: offer.noticePeriodDays,
     netWording: true,
     taxableIncome: b.recommendedRegime === 'new' ? b.newRegime.taxableIncome : b.oldRegime.taxableIncome,
     regime: b.recommendedRegime,
   }
+}
+
+/** Figures for the hidden computation while nothing is typed; never shown. */
+const PLACEHOLDER: Pick<Draft, 'amount' | 'clawbackMonths' | 'creditDate' | 'plannedLwd' | 'noticePeriodDays' | 'taxableIncome'> = {
+  amount: 1,
+  clawbackMonths: 12,
+  creditDate: '2026-01-01',
+  plannedLwd: '2026-07-01',
+  noticePeriodDays: 30,
+  taxableIncome: 1,
 }
 
 /** v1 stored whole months. Re-express that as a last working day and keep the draft. */
@@ -71,7 +97,9 @@ function migrate(saved: LegacyDraft | null, base: Draft): Draft | null {
   return {
     ...base,
     ...rest,
-    plannedLwd: addMonths(base.creditDate, Math.max(0, Math.round(plannedTenureMonths))),
+    // A v1 draft had no credit date: count from today, as v1 did.
+    creditDate: base.creditDate || todayIso(),
+    plannedLwd: addMonths(base.creditDate || todayIso(), Math.max(0, Math.round(plannedTenureMonths))),
   }
 }
 
@@ -94,8 +122,7 @@ export default function BonusClawbackTool({ lang = 'en' }: { lang?: Lang }) {
 
 function Body() {
   const t = useT()
-  const today = useToday()
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(DEFAULT_OFFER, BUILD_DAY))
+  const [draft, setDraft] = useState<Draft>(() => draftFrom(null))
   const [hydrated, setHydrated] = useState(false)
   // The seeded taxable income comes from the Decoder, which takes off the
   // state's professional tax in the old regime, so its source is named (TR2-05).
@@ -104,7 +131,7 @@ function Body() {
   useEffect(() => {
     const offer = loadOffer()
     setPtId(ptSourceId(offer.state))
-    const base = draftFrom(offer, todayIso())
+    const base = draftFrom(hasSavedOffer() ? offer : null)
     setDraft(migrate(readJson<LegacyDraft | null>(STORAGE_KEY, null), base) ?? base)
     setHydrated(true)
   }, [])
@@ -114,22 +141,30 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
-  const served = monthsServed(draft)
+  const filled =
+    draft.amount > 0 &&
+    draft.clawbackMonths > 0 &&
+    !!draft.creditDate &&
+    !!draft.plannedLwd &&
+    draft.noticePeriodDays >= 0 &&
+    draft.taxableIncome > 0
+  const safe: Draft = filled ? draft : { ...draft, ...PLACEHOLDER }
+  const served = monthsServed(safe)
   const result = useMemo(
     () =>
       bonusClawback({
-        amount: draft.amount,
-        clawbackMonths: draft.clawbackMonths,
-        plannedTenureMonths: monthsServed(draft),
-        taxableIncome: draft.taxableIncome,
-        regime: draft.regime,
-        noticePeriodDays: draft.noticePeriodDays,
+        amount: safe.amount,
+        clawbackMonths: safe.clawbackMonths,
+        plannedTenureMonths: monthsServed(safe),
+        taxableIncome: safe.taxableIncome,
+        regime: safe.regime,
+        noticePeriodDays: safe.noticePeriodDays,
       }),
-    [draft],
+    [draft, filled],
   )
-
-  /** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(draftFrom(DEFAULT_OFFER, today))
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !filled
+  const asking = useAsking(waiting, hydrated)
   const tone = result.effectiveValueAtPlanned < 0 ? 'alarm' : result.repaymentIfLeaveAtPlanned > 0 ? 'amber' : 'leaf'
   const verdict = draft.netWording
     ? result.effectiveValueAtPlanned < 0
@@ -165,11 +200,11 @@ function Body() {
   const sample = result.curve.filter((p) => wanted.has(p.exitMonth))
 
   return (
-    <div data-tool="bonus-clawback" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="bonus-clawback" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.bonus-clawback') : undefined}
           label={t('hero.bonus-clawback')}
           value={formatINR(result.repaymentIfLeaveAtPlanned)}
           verdict={verdict}
@@ -177,6 +212,8 @@ function Body() {
         >
           <Receipt ids={[...TOOL_SOURCES['bonus-clawback'], ptId]} />
         </ResultHero>
+        {!waiting && (
+        <>
         <Card className="space-y-2">
           <p className="tnum text-[13px] font-semibold">{servedLine}</p>
           <p className="tnum text-[13px]">{t('bonus-clawback.tax', { amount: formatINR(result.taxOnBonus) })}</p>
@@ -196,13 +233,15 @@ function Body() {
             </p>
           ))}
         </Card>
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>
@@ -213,6 +252,8 @@ function Body() {
         <MoneyField label={t('bonus-clawback.amount')} placeholder={t('ui.money.placeholder')} value={draft.amount} onChange={(v) => set({ amount: v })} />
         <NumberField
           integer
+          allowBlank
+          placeholder={t('ui.eg', { v: 12 })}
           label={t('bonus-clawback.window')}
           suffix={t('unit.months')}
           value={draft.clawbackMonths}
@@ -232,6 +273,8 @@ function Body() {
         />
         <NumberField
           integer
+          allowBlank
+          placeholder={t('ui.eg', { v: 60 })}
           label={t('bonus-clawback.notice')}
           suffix={t('unit.days')}
           value={draft.noticePeriodDays}
@@ -240,6 +283,7 @@ function Body() {
         <MoneyField
           label={t('bonus-clawback.taxableIncome')}
           hint={t('bonus-clawback.taxableIncomeHint')}
+          placeholder={t('ui.money.placeholder')}
           value={draft.taxableIncome}
           onChange={(v) => set({ taxableIncome: v })}
         />

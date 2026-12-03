@@ -3,9 +3,9 @@ import { decodeOffer } from '../../engine/salary'
 import { formatINR, formatLPA } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Card, ResultHeading, Disclaimer, InheritNote, MoneyField, ResultHero, ShareRow, Toggle } from '../../components/ui'
+import { Card, ResultHeading, Disclaimer, InheritNote, MoneyField, ResultHero, ShareRow, Toggle, useAsking } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { DEFAULT_OFFER, loadOffer, hasSavedOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -20,11 +20,11 @@ interface Draft {
   teamStay: boolean
 }
 
-/** What first paint shows when the Decoder has not seeded anything. */
+/** Empty until typed (PRODUCT rule 1, 2026-12-03). */
 const FIXTURE: Draft = {
-  currentCtc: DEFAULT_OFFER.ctcAnnual,
-  counterCtc: Math.round(DEFAULT_OFFER.ctcAnnual * 1.15),
-  outsideCtc: Math.round(DEFAULT_OFFER.ctcAnnual * 1.3),
+  currentCtc: 0,
+  counterCtc: 0,
+  outsideCtc: 0,
   promisedPromo: false,
   teamStay: false,
 }
@@ -48,15 +48,8 @@ function Body() {
     const o = loadOffer()
     setTemplate(o)
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
-    setDraft(
-      saved ?? {
-        currentCtc: o.ctcAnnual,
-        counterCtc: Math.round(o.ctcAnnual * 1.15),
-        outsideCtc: Math.round(o.ctcAnnual * 1.3),
-        promisedPromo: false,
-        teamStay: false,
-      },
-    )
+    // An offer saved in the Decoder is the visitor's own outside offer; nothing else is invented.
+    setDraft(saved ?? (hasSavedOffer() ? { ...FIXTURE, outsideCtc: o.ctcAnnual } : FIXTURE))
     setHydrated(true)
   }, [])
 
@@ -67,8 +60,9 @@ function Body() {
 
   const counter = useMemo(() => decodeOffer({ ...template, ctcAnnual: draft.counterCtc }), [template, draft.counterCtc])
   const outside = useMemo(() => decodeOffer({ ...template, ctcAnnual: draft.outsideCtc }), [template, draft.outsideCtc])
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(FIXTURE)
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !(draft.counterCtc > 0 && draft.outsideCtc > 0)
+  const asking = useAsking(waiting, hydrated)
   const paperGap = draft.outsideCtc - draft.counterCtc
   const bankGap = outside.inHandMonthly - counter.inHandMonthly
   const verdict =
@@ -80,11 +74,11 @@ function Body() {
   const copyText = [verdict, t('counter-offer.honest'), t('ui.disclaimer')].join('\n')
 
   return (
-    <div data-tool="counter-offer" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="counter-offer" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.counter-offer') : undefined}
           label={t('hero.counter-offer')}
           value={paperGap > 0 ? formatINR(bankGap) : undefined}
           unit={t('unit.perMonth')}
@@ -92,17 +86,21 @@ function Body() {
           verdict={verdict}
           tone={paperGap > 0 ? 'amber' : 'leaf'}
         />
+        {!waiting && (
+        <>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('counter-offer.honest')}</p>
         {(draft.promisedPromo || draft.teamStay) && (
           <p className="text-[14px] leading-relaxed text-ink-soft">{t('counter-offer.nonRupee')}</p>
         )}
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>

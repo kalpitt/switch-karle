@@ -13,6 +13,7 @@ import {
   ResultHero,
   ShareRow,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { NextStep } from '../../components/NextStep'
@@ -48,10 +49,11 @@ interface Draft {
   workWeekDays?: 5 | 6
 }
 
+/** Empty until typed (PRODUCT rule 1, 2026-12-03); covered by the Act until told otherwise. */
 const DEFAULT_DRAFT: Draft = {
-  lastDrawnBasicDA: 100_000,
-  joinDate: '2021-08-01',
-  exitDate: '2026-08-31',
+  lastDrawnBasicDA: 0,
+  joinDate: '',
+  exitDate: '',
   coveredByAct: true,
 }
 
@@ -71,8 +73,6 @@ function Body() {
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT_DRAFT)
   const [hydrated, setHydrated] = useState(false)
-  /** What first paint showed when nothing was saved here; the example the user has not yet edited. */
-  const [example, setExample] = useState<Draft | null>(DEFAULT_DRAFT)
   /** The plan dates placed on boot; empty when the tool had its own saved draft. */
   const [seeded, setSeeded] = useState<PlanDates>({})
 
@@ -92,23 +92,12 @@ function Body() {
       )
     if (saved) {
       setDraft(fill(saved))
-      setExample(null)
     } else {
-      // No draft here yet: the plan's dates replace the sample ones, and the
-      // sample answer stays only for what the plan does not know.
+      // No draft here yet: the plan's dates and the shared basic + DA fill
+      // what the visitor already told us; the rest stays empty.
       const planned = seedFromPlan(DEFAULT_DRAFT, loadPlanDates(), PLAN_MAP, false)
-      const boot = fill(planned.draft)
-      setDraft(boot)
+      setDraft(fill(planned.draft))
       setSeeded(planned.seeded)
-      // Every figure is the person's own (basic + DA and work week from the
-      // record, both dates from the plan), so it is their answer, not the
-      // worked example: nothing on screen was invented by the page.
-      const allTheirs =
-        job.monthlyBasicDA !== undefined &&
-        job.workWeekDays !== undefined &&
-        planned.seeded.joinDate !== undefined &&
-        planned.seeded.lastWorkingDay !== undefined
-      setExample(allTheirs ? null : boot)
     }
     setHydrated(true)
   }, [])
@@ -119,14 +108,16 @@ function Body() {
   }, [draft, hydrated])
 
   const result = useMemo(() => {
+    if (!draft.joinDate || !draft.exitDate || !(draft.lastDrawnBasicDA > 0)) return null
     try {
       return gratuity(draft)
     } catch {
       return null
     }
   }, [draft])
-  /** Nothing typed in this tool yet = worked example, even where the record filled the basic. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(example ?? DEFAULT_DRAFT)
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !draft.joinDate || !draft.exitDate || !(draft.lastDrawnBasicDA > 0)
+  const asking = useAsking(waiting, hydrated)
   const verdict = result
     ? result.eligible
       ? // The multiplier is said, so ×completed years is not mistaken for it (TR2-14);
@@ -142,8 +133,6 @@ function Body() {
     : null
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const fromPlan = stillFromPlan(draft, seeded, PLAN_MAP)
-  /** Both dates are the plan's, so only figures can still be samples. */
-  const planDated = fromPlan.joinDate !== undefined && fromPlan.lastWorkingDay !== undefined
 
   const copyText = result && verdict
     ? [verdict, result.flipDate ? t('gratuity.flip', { date: formatLongDate(result.flipDate, lang) }) : '', t('ui.disclaimer')]
@@ -152,12 +141,11 @@ function Body() {
     : ''
 
   return (
-    <div data-tool="gratuity" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="gratuity" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
-          sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
+          waiting={waiting ? t('wait.gratuity') : undefined}
           label={t('hero.gratuity')}
           value={result?.eligible ? formatINR(result.amount) : undefined}
           sub={
@@ -188,7 +176,7 @@ function Body() {
             {t(`gratuity.note.${n.id}`)}
           </p>
         ))}
-        {!isExample && result && (
+        {!waiting && result && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
@@ -204,6 +192,7 @@ function Body() {
         <MoneyField
           label={t('gratuity.basic')}
           hint={t('gratuity.basicHint')}
+          placeholder={t('ui.money.placeholderMonthly')}
           value={draft.lastDrawnBasicDA}
           onChange={(v) => {
             set({ lastDrawnBasicDA: v })
