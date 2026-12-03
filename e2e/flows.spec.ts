@@ -832,14 +832,22 @@ test('joining checklist: the step page leads to it, and on a phone the answer st
   expect(heroTop).toBeLessThan(formTop)
 })
 
-test('expected CTC reply: copies with the brackets still in, under a method and no market bands', async ({ page }) => {
+test('expected CTC reply: copies with the brackets still in, under a method and how to read the market', async ({ page }) => {
   await open(page, '/what-to-say/#expected-ctc')
   await expect(page.getByText('Not sure which number to give?')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open the in-hand hike calculator' })).toHaveAttribute('href', '/real-hike/')
-  await expect(page.getByText('We do not show market salary bands. There is no honest source for them.')).toBeVisible()
+  await expect(page.getByText('Check the market yourself')).toBeVisible()
   await expect(page.locator('main button').filter({ hasText: /^Copy/ })).toHaveCount(1)
   await expect(page.getByText('Anything in [brackets] is still blank. Fill it in after you copy.')).toBeVisible()
   await expect(page.getByText('If they insist on one number')).toBeVisible()
+  await expect(page.getByText('If they say it is too high')).toBeVisible()
+  // The page never suggests a percentage; it only says what the person's own ask is.
+  await expect(page.locator('[data-ask-pct]')).toHaveCount(0)
+  await page.getByLabel('Current CTC (per year)').fill('8')
+  await page.getByLabel('Expected CTC (per year)').fill('10.5')
+  await expect(page.locator('[data-ask-pct]')).toHaveText(
+    'That is 31% more than your current CTC, on paper. What lands in your bank each month usually goes up by less, so check it in the calculator.',
+  )
 })
 
 test('decoder: what a full variable adds, after tax, averaged over the year', async ({ page }) => {
@@ -851,4 +859,21 @@ test('decoder: what a full variable adds, after tax, averaged over the year', as
     'If the ₹2,40,000 variable pays in full, you get about ₹1,60,383 a month after tax, averaged over the year.',
   )
   await expect(page.getByText('Used here only for the Offer check, which flags a notice period over 60 days.')).toBeVisible()
+})
+
+test('offer gone quiet: three things to do now and a ready email, not an AI prompt', async ({ page }) => {
+  await open(page, '/offer-goes-cold/')
+  await expect(page.locator('[data-do-now] li')).toHaveCount(3)
+  await expect(page.getByText('Follow-up email prompt')).toHaveCount(0)
+  const email = page.locator('[data-cold-email] pre')
+  await expect(email).toContainText('Dear [Name],')
+  await expect(page.getByText('Anything in [brackets] is still blank. Fill it in after you copy.').first()).toBeVisible()
+  await page.getByLabel('Recruiter or HR name').fill('Asha')
+  await page.getByLabel('New company').fill('Acme')
+  await page.getByLabel('Role you were offered').fill('Data Analyst')
+  await page.getByLabel('Your last working day').fill('2027-01-15')
+  await expect(email).toContainText('Subject: Data Analyst offer: confirming my joining date')
+  await expect(email).toContainText('Dear Asha,')
+  await expect(email).toContainText('the Data Analyst role at Acme')
+  await expect(page.locator('[data-cold-email]').getByText('Anything in [brackets]')).toHaveCount(0)
 })

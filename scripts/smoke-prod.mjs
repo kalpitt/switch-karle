@@ -103,6 +103,10 @@ if (pages.length < 20) fail(`sitemap lists only ${pages.length} pages`)
     // page, so the first svg rect in main is no longer the bar.
     await page.goto(`${origin}/decoder/`)
     await page.waitForFunction(() => !document.querySelector('astro-island[ssr]'))
+    // Since 2026-12-03 (PRODUCT rule 1) the Decoder opens on its question with
+    // no answer: type a CTC first, as a visitor would.
+    await page.getByLabel('Total CTC').fill('24')
+    await page.locator('main svg rect[data-seg="in-hand"]').waitFor({ timeout: 5_000 })
     const { rupee, ratio } = await page.evaluate(() => {
       const rect = document.querySelector('main svg rect[data-seg="in-hand"]')
       const svg = rect?.closest('svg')

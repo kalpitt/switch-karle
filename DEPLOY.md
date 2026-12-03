@@ -54,7 +54,9 @@ fails if any of these is wrong:
   "Start" opens `/resign-date/`, where the three questions lead to the dates
   screen ("See my options", then a heading with the earliest safe day and
   "Choose <date>" buttons); the
-  Decoder shows a ₹ figure and its bar is not drawn 100% full. When a button's
+  Decoder, once a CTC of 24 is typed into "Total CTC" (it opens on that
+  question since 2026-12-03), shows a ₹ figure and its bar is not drawn 100%
+  full. When a button's
   words change, change them in `scripts/smoke-prod.mjs` in the same pull
   request, or the smoke job fails after the deploy.
 - The service worker installs and activates, and `/gratuity/`, never opened
