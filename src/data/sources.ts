@@ -56,6 +56,7 @@ const ITA_2025_ICAI = 'https://resource.cdn.icai.org/87647dtc-aps2139-inceome-ta
 const IT_RULES_2026 =
   'https://www.incometaxindia.gov.in/documents/81799/11848482/En-Notified-IT-Rules-2026-20-03-2026.pdf'
 const SS_CODE = 'https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf'
+const WAGES_CODE = 'https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf'
 
 export const SOURCES: readonly SourceEntry[] = [
   // ── Income tax ────────────────────────────────────────────────────────────
@@ -364,6 +365,27 @@ export const SOURCES: readonly SourceEntry[] = [
   },
 
   {
+    id: 'wages-on-exit',
+    doc: 'Code on Wages, 2019',
+    section: 's.17(2)',
+    citation: 'Code on Wages, 2019 (Act 29 of 2019) s.17(2), s.17(3), s.45(2), s.45(6)',
+    url: WAGES_CODE,
+    note: true,
+    status: 'verified',
+    checked: '2026-12-03',
+    where: 'src/engine/noticeTracker.ts',
+  },
+  {
+    id: 'gratuity-payment-time',
+    doc: 'Code on Social Security, 2020',
+    section: 's.56(3)',
+    citation: 'Code on Social Security, 2020 (Act 36 of 2020) s.53(1), s.56(3), s.56(4), s.56(5)',
+    url: SS_CODE,
+    status: 'verified',
+    checked: '2026-12-03',
+    where: 'src/engine/noticeTracker.ts',
+  },
+  {
     id: 'unpaid-leave-divisor',
     doc: '',
     section: '',
@@ -576,7 +598,7 @@ export const TOOL_SOURCES = {
   'tax-declaration': [...TAX, 'hra-rule-279', 'declaration-rule-205', 'form-122'],
   // Not statutory tools, but each prints a date that rests on a convention.
   'resignation-letter': ['last-working-day'],
-  'notice-tracker': ['last-working-day'],
+  'notice-tracker': ['last-working-day', 'wages-on-exit', 'gratuity-payment-time'],
   'notice-buyout': ['notice-buyout-divisor', 'notice-pay-tax'],
 } as const satisfies Record<string, readonly string[]>
 
