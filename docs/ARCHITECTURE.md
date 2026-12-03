@@ -64,12 +64,16 @@ page (no worked example there). Arriving on any page from
 a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
 (same-origin referrer only), and `index.css` puts the tool's form before its
 worked example on a phone (decision A). Since 2026-12-03 (PRODUCT rule 1)
-the Decoder, in-hand hike, notice checklist, F&F checker and PF guide open on
-their question instead: the visitor's own facts start empty (the Decoder's
+every calculator opens on its question instead (the Decoder, in-hand hike,
+notice checklist, F&F checker and PF guide first; the other twelve the same
+day): the visitor's own facts start empty (the Decoder's
 `BLANK_OFFER`; the Decoder never saves an empty CTC), `ResultHero` shows only
 a `waiting` line until they are filled, and `useAsking` in `ui.tsx` sets
 `data-asking` on the tool's grid, which keeps the form above the answer on a
-phone for the whole visit. The other tools still show a worked example.
+phone for the whole visit. Only a figure the visitor typed or saved elsewhere
+(a Decoder offer, the shared current-job record, the plan's dates) fills a
+field; while a tool waits it may compute on placeholder figures so its code
+has numbers, but nothing from them is shown.
 `/resign-date/`
 (`tools/plan/page.tsx`) renders `Plan` with `current=PLAN_PAGE`; since
 2026-11-19 it is the plan's only page, and every link back to the plan (the
@@ -385,12 +389,9 @@ which made the tool audit the sheet against itself and report no gap.
 `src/tools/currentJob.test.ts` pins that those two fields stay under `seedOnly`.
 
 On boot each tool overlays the record on its saved draft or fixture, so for a
-shared field the latest value typed anywhere wins everywhere. The Example chip
-compares against that overlaid boot state, not the bare fixture, so a
-record-filled field beside fixture dates still reads as an example — never a
-verdict on a number the page invented (`docs/DECISIONS.md`, standing rule 8).
-That is stricter than the older "Decoder-seeded values count as Entered" rule,
-which the record replaces for these six tools.
+shared field the latest value typed anywhere wins everywhere. Fixtures are
+empty since 2026-12-03, so a record-filled field never sits beside an invented
+one: the tool waits until every field its answer needs is filled.
 
 The record never echoes on mount, so `loadCurrentJob` calls `releaseBootEcho` on
 every read — without it, the first value typed into any of the six tools would
@@ -478,8 +479,8 @@ holds, which drives the "From your plan" line (`PlanDatesNote`). Readers:
 `fnf-checker` (join date, last working day). The last working day rests on the
 count in `lastWorkingDay()` (resignation date + notice, the resignation day left out; the courts' default since 2026-11-28, was + notice − 1), a convention, so those two tools add the
 `last-working-day` source to their receipt whenever they show a plan-derived
-one. Gratuity drops the Example chip only when nothing on screen is a fixture:
-basic + DA and the work week from the record, both dates from the plan.
+one. Gratuity shows the "From your plan" line with its form, so it is there
+before the answer; the answer waits for basic + DA as well as both dates.
 `src/data/planDates.test.ts` and `src/tools/journeyLinks.test.ts` pin this.
 
 Erase needs no change for the new key: `src/lib/erase.ts` sweeps the

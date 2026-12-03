@@ -3,7 +3,7 @@ import { form16Shock } from '../../engine/form16'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Card, ResultHeading, CopyButton, Disclaimer, Ledger, MoneyField, Receipt, ResultHero, ShareRow } from '../../components/ui'
+import { Card, ResultHeading, CopyButton, Disclaimer, Ledger, MoneyField, Receipt, ResultHero, ShareRow, useAsking } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
 import { decodeOffer } from '../../engine/salary'
@@ -28,12 +28,16 @@ interface Draft {
  * it were the only one. The gap that leaves is the lesson (golden in
  * `src/engine/form16.test.ts`). Employer 2 is still never cloned from employer 1.
  */
-const FIXTURE: Draft = {
+/** Figures for the hidden computation while nothing is typed; never shown (PRODUCT rule 1, 2026-12-03). */
+const PLACEHOLDER: Draft = {
   employer1Gross: 1_000_000,
   employer1Tds: computeTax(1_000_000 - STANDARD_DEDUCTION.new, 'new').totalTax,
   employer2Gross: 1_300_000,
   employer2Tds: computeTax(1_300_000 - STANDARD_DEDUCTION.new, 'new').totalTax,
 }
+
+/** Empty until typed. */
+const FIXTURE: Draft = { employer1Gross: 0, employer1Tds: 0, employer2Gross: 0, employer2Tds: 0 }
 
 export default function Form16ShockTool({ lang = 'en' }: { lang?: Lang }) {
   return (
@@ -48,8 +52,6 @@ function Body() {
   const [draft, setDraft] = useState<Draft>(FIXTURE)
   const [regime, setRegime] = useState<'new' | 'old'>('new')
   const [hydrated, setHydrated] = useState(false)
-  /** Where the numbers came from: fixture (example) vs decoder seed vs saved draft. */
-  const [origin, setOrigin] = useState<'example' | 'decoder' | 'saved'>('example')
   // The regime is seeded from the Decoder, whose old-regime figure takes off the
   // state's professional tax, so its source is named (TR2-05).
   const [ptId, setPtId] = useState(() => ptSourceId(DEFAULT_OFFER.state))
@@ -65,14 +67,13 @@ function Body() {
     setPtId(ptSourceId(offer.state))
     const b = decodeOffer(offer)
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
-    // The worked example is a new-regime year; a decoded offer brings its own regime.
+    // With no saved figures the year is new-regime; a decoded offer brings its own regime.
     setRegime(saved || decoderHasData ? b.recommendedRegime : 'new')
     // Employer 2 is never cloned from employer 1's figures (master plan 3.3).
     setDraft(
       saved ??
         (decoderHasData ? { employer1Gross: b.grossSalary, employer1Tds: 0, employer2Gross: 0, employer2Tds: 0 } : FIXTURE),
     )
-    setOrigin(saved ? 'saved' : decoderHasData ? 'decoder' : 'example')
     setHydrated(true)
   }, [])
 
@@ -81,9 +82,11 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
-  const result = useMemo(() => form16Shock({ ...draft, regime }), [draft, regime])
-  /** Recomputed every render so the first edit turns the example note into a verdict. */
-  const isExample = origin === 'example' && JSON.stringify(draft) === JSON.stringify(FIXTURE)
+  const filled = draft.employer1Gross > 0 && draft.employer2Gross > 0
+  const result = useMemo(() => form16Shock({ ...(filled ? draft : PLACEHOLDER), regime }), [draft, filled, regime])
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !filled
+  const asking = useAsking(waiting, hydrated)
   const verdict =
     result.shock > 0
       ? t('form16-shock.verdict.owe', { amount: formatINR(result.shock) })
@@ -103,11 +106,11 @@ function Body() {
   ].join('\n')
 
   return (
-    <div data-tool="form16-shock" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="form16-shock" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.form16-shock') : undefined}
           label={t(result.shock > 0 ? 'hero.form16-shock.owe' : 'hero.form16-shock.ok')}
           value={formatINR(Math.abs(result.shock))}
           verdict={verdict}
@@ -122,9 +125,11 @@ function Body() {
           />
           <Receipt ids={[...TOOL_SOURCES['form16-shock'], ptId]} />
         </ResultHero>
+        {!waiting && (
+        <>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('form16-shock.stdNote')}</p>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('form16-shock.omit234')}</p>
-        {!isExample && (
+        {!waiting && (
           <Card className="space-y-2">
             <h3 className="text-[15px] font-semibold">{t('form16-shock.form12bTitle')}</h3>
             <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-ink-soft">{form12b}</p>
@@ -132,13 +137,15 @@ function Body() {
             <p className="text-xs leading-relaxed text-ink-faint">{t('form16-shock.form12bNote')}</p>
           </Card>
         )}
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>

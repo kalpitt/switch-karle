@@ -18,10 +18,11 @@ import {
   Select,
   ShareRow,
   Toggle,
+  useAsking,
 } from '../../components/ui'
 import { offerSources, ptSourceId, TOOL_SOURCES } from '../../data/sources'
 import { PrivacyLine } from '../../components/PrivacyLine'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useLang, useT, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -30,17 +31,19 @@ const STORAGE_KEY = 'switchkarle.compare.v1' as const
 
 type Slot = { label: string; offer: OfferInput }
 
+/** Both offers empty until typed (PRODUCT rule 1, 2026-12-03). */
+const BLANK_SLOTS: Slot[] = [
+  { label: 'A', offer: BLANK_OFFER },
+  { label: 'B', offer: BLANK_OFFER },
+]
+
+/** An offer saved in the Decoder is the visitor's own offer A; offer B is never invented. */
 function defaultSlots(): Slot[] {
+  if (!hasSavedOffer()) return BLANK_SLOTS
   const a = loadOffer()
-  const b: OfferInput = {
-    ...DEFAULT_OFFER,
-    ctcAnnual: Math.round(a.ctcAnnual * 1.2),
-    variableAnnual: a.variableAnnual,
-    state: a.state,
-  }
   return [
     { label: 'A', offer: a },
-    { label: 'B', offer: b },
+    { label: 'B', offer: { ...BLANK_OFFER, state: a.state } },
   ]
 }
 
@@ -55,13 +58,7 @@ export default function OfferComparisonTool({ lang = 'en' }: { lang?: Lang }) {
 function CompareBody() {
   const t = useT()
   const { lang } = useLang()
-  const [slots, setSlots] = useState<Slot[]>(() => [
-    { label: 'A', offer: DEFAULT_OFFER },
-    {
-      label: 'B',
-      offer: { ...DEFAULT_OFFER, ctcAnnual: 2_880_000 },
-    },
-  ])
+  const [slots, setSlots] = useState<Slot[]>(BLANK_SLOTS)
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
@@ -75,14 +72,14 @@ function CompareBody() {
     writeJson(STORAGE_KEY, slots)
   }, [slots, hydrated])
 
-  const result = useMemo(() => compareOffers(slots.map((s) => s.offer)), [slots])
-
-  /**
-   * Example state = untouched fixture (§9.2). Slots seeded from a saved
-   * Decoder offer differ from the fixture, so they correctly show Entered.
-   */
-  const isExample =
-    JSON.stringify(slots.map((s) => s.offer)) === JSON.stringify(defaultSlots().map((s) => s.offer))
+  // Until every offer has a CTC, computed on the placeholder offer so the code below has numbers; none is shown.
+  const result = useMemo(
+    () => compareOffers(slots.map((s) => (s.offer.ctcAnnual > 0 ? s.offer : DEFAULT_OFFER))),
+    [slots],
+  )
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !slots.every((s) => s.offer.ctcAnnual > 0)
+  const asking = useAsking(waiting, hydrated)
 
   const patch = (i: number, offer: OfferInput) => {
     setSlots((prev) => prev.map((s, idx) => (idx === i ? { ...s, offer } : s)))
@@ -103,7 +100,7 @@ function CompareBody() {
       ? 0
       : result.forVerdict[winner]!.inHandMonthly -
         Math.max(...result.forVerdict.filter((_, i) => i !== winner).map((b) => b.inHandMonthly))
-  const copyText = isExample
+  const copyText = waiting
     ? ''
     : [
         t('offer-comparison.copyTitle'),
@@ -139,13 +136,11 @@ function CompareBody() {
   ]
 
   return (
-    <div data-tool="offer-comparison" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="offer-comparison" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
-          sampleChip={t('offer-comparison.exampleChip')}
-          sampleNote={t('offer-comparison.exampleNote')}
+          waiting={waiting ? t('wait.offer-comparison') : undefined}
           label={
             winner === null ? t('offer-comparison.delta') : t('hero.offer-comparison', { label: slots[winner]!.label })
           }
@@ -169,6 +164,8 @@ function CompareBody() {
             ]}
           />
         </ResultHero>
+        {!waiting && (
+        <>
         {slots.length === 2 ? (
           <Card>
             <h3 className="mb-3 text-[15px] font-semibold">{t('offer-comparison.delta')}</h3>
@@ -197,13 +194,15 @@ function CompareBody() {
         {result.flags.asymmetricPfCeiling && (
           <p className="text-[14px] leading-relaxed text-amberflag">{t('offer-comparison.flag.ceiling')}</p>
         )}
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('offer-comparison.copyLine')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>
@@ -225,7 +224,7 @@ function CompareBody() {
             onClick={() =>
               setSlots((prev) => [
                 ...prev,
-                { label: 'C', offer: { ...DEFAULT_OFFER, ctcAnnual: 3_000_000, state: 'MH' } },
+                { label: 'C', offer: { ...BLANK_OFFER, state: prev[0]!.offer.state } },
               ])
             }
           >

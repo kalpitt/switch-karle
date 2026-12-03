@@ -278,17 +278,6 @@ test('a tool names the step it belongs to, one tap from the rest', async ({ page
   await expect(page.locator('[data-more-for]')).toHaveCount(0)
 })
 
-test('the worked example is a bar across the top of the answer', async ({ page }) => {
-  // The Decoder opens on its question since 2026-12-03; the gratuity tool still shows an example.
-  await open(page, '/gratuity/')
-  const bar = page.locator('[data-result-hero] [data-example-bar]')
-  await expect(bar).toBeVisible()
-  await expect(bar).toContainText('Example')
-  const hero = (await page.locator('[data-result-hero]').boundingBox())!
-  const box = (await bar.boundingBox())!
-  expect(Math.round(box.width)).toBe(Math.round(hero.width - 2))
-})
-
 test('the buyout calculator and the buyout email point at each other', async ({ page }) => {
   await open(page, '/notice-buyout/')
   await expect(page.locator('[data-see-also="buyout-ask"] a')).toHaveAttribute('href', '/what-to-say/#buyout-ask')

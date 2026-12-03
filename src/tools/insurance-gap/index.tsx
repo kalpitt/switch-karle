@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Card, ResultHeading, DateField, Disclaimer, ResultHero, Toggle } from '../../components/ui'
-import { addDays } from '../../engine/dates'
-import { todayIso } from '../../lib/today'
-import { BUILD_DAY, useToday } from '../../lib/useToday'
+import { Card, ResultHeading, DateField, Disclaimer, ResultHero, Toggle, useAsking } from '../../components/ui'
 import { insuranceGap } from '../../engine/insurance'
 import { formatLongDate } from '../../lib/formatDate'
 import { readJson, writeJson } from '../../lib/storage'
@@ -18,8 +15,9 @@ interface Draft {
   hasPersonalCover: boolean
 }
 
-function skeleton(today: string): Draft {
-  return { lastWorkingDay: today, newJoinDate: addDays(today, 15), hasPersonalCover: false }
+/** Empty until typed (PRODUCT rule 1, 2026-12-03). */
+function skeleton(): Draft {
+  return { lastWorkingDay: '', newJoinDate: '', hasPersonalCover: false }
 }
 
 export default function InsuranceGapTool({ lang = 'en' }: { lang?: Lang }) {
@@ -32,14 +30,13 @@ export default function InsuranceGapTool({ lang = 'en' }: { lang?: Lang }) {
 
 function Body() {
   const t = useT()
-  const today = useToday()
   const { lang } = useLang()
-  const [draft, setDraft] = useState<Draft>(() => skeleton(BUILD_DAY))
+  const [draft, setDraft] = useState<Draft>(skeleton)
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
-    setDraft(saved ?? skeleton(todayIso()))
+    setDraft(saved ?? skeleton())
     setHydrated(true)
   }, [])
   useEffect(() => {
@@ -48,15 +45,16 @@ function Body() {
   }, [draft, hydrated])
 
   const result = useMemo(() => {
+    if (!draft.lastWorkingDay || !draft.newJoinDate) return null
     try {
       return insuranceGap(draft)
     } catch {
       return null
     }
   }, [draft])
-
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(skeleton(today))
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !draft.lastWorkingDay || !draft.newJoinDate
+  const asking = useAsking(waiting, hydrated)
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const verdict =
     !result
@@ -73,11 +71,11 @@ function Body() {
             })
 
   return (
-    <div data-tool="insurance-gap" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="insurance-gap" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.insurance-gap') : undefined}
           label={t('hero.insurance-gap')}
           value={String(result?.uncovered ? result.uncoveredDays : 0)}
           unit={` ${t('unit.days')}`}
@@ -93,6 +91,8 @@ function Body() {
             />
           )}
         </ResultHero>
+        {!waiting && (
+        <>
         {result?.joinOverlapsLwd && <p className="text-[14px] leading-relaxed text-amberflag">{t('insurance-gap.overlap')}</p>}
         <Card className="space-y-2">
           <h3 className="text-[15px] font-semibold">{t('insurance-gap.factors')}</h3>
@@ -102,6 +102,8 @@ function Body() {
             </p>
           ))}
         </Card>
+        </>
+        )}
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       </div>
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">

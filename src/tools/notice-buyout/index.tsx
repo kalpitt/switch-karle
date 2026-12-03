@@ -4,7 +4,7 @@ import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { SeeAlso } from '../../components/SeeAlso'
-import { Card, ResultHeading, Disclaimer, MoneyField, NumberField, Receipt, ResultHero, Select, ShareRow } from '../../components/ui'
+import { Card, ResultHeading, Disclaimer, MoneyField, NumberField, Receipt, ResultHero, Select, ShareRow, useAsking } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { TOOL_SOURCES } from '../../data/sources'
 import { fillFromCurrentJob, loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
@@ -24,13 +24,14 @@ interface Draft {
 }
 
 /** Pure fixture — what first paint shows when neither storage nor the current-job record fills it. */
+/** Empty until typed (PRODUCT rule 1, 2026-12-03); no leave set against notice until told. */
 const PURE_DEFAULT: Draft = {
   basis: 'basic',
   mode: 'pay',
-  unservedDays: 30,
+  unservedDays: NaN,
   leaveDaysApplied: 0,
-  monthlyBasic: 80_000,
-  monthlyGross: 150_000,
+  monthlyBasic: 0,
+  monthlyGross: 0,
 }
 
 export default function NoticeBuyoutTool({ lang = 'en' }: { lang?: Lang }) {
@@ -45,8 +46,6 @@ function Body() {
   const t = useT()
   const [draft, setDraft] = useState<Draft>(PURE_DEFAULT)
   const [hydrated, setHydrated] = useState(false)
-  /** What first paint showed when nothing was saved here; the example the user has not yet edited. */
-  const [example, setExample] = useState<Draft | null>(PURE_DEFAULT)
 
   useEffect(() => {
     // Current pay comes from the current-job record, never from the Decoder:
@@ -73,11 +72,8 @@ function Body() {
       // Spread over the fixture so a draft saved before leave netting existed
       // hydrates with zero leave rather than undefined.
       setDraft(fill({ ...PURE_DEFAULT, ...saved }))
-      setExample(null)
     } else {
-      const boot = fill(PURE_DEFAULT)
-      setDraft(boot)
-      setExample(boot)
+      setDraft(fill(PURE_DEFAULT))
     }
     setHydrated(true)
   }, [])
@@ -87,13 +83,20 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
-  const result = useMemo(() => buyoutQuote(draft), [draft])
-  const resultOnOtherBasis = useMemo(
-    () => buyoutQuote({ ...draft, basis: draft.basis === 'basic' ? 'gross' : 'basic' }),
-    [draft],
+  const filled = draft.unservedDays > 0 && draft.monthlyBasic > 0 && draft.monthlyGross > 0
+  // Nothing typed yet: computed on placeholder figures so the code below has numbers, but none is shown.
+  const safe = useMemo(
+    () => (filled ? draft : { ...draft, unservedDays: 1, leaveDaysApplied: 0, monthlyBasic: 1, monthlyGross: 1 }),
+    [draft, filled],
   )
-  /** Nothing typed in this tool yet = worked example, even where the record filled a field. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(example ?? PURE_DEFAULT)
+  const result = useMemo(() => buyoutQuote(safe), [safe])
+  const resultOnOtherBasis = useMemo(
+    () => buyoutQuote({ ...safe, basis: safe.basis === 'basic' ? 'gross' : 'basic' }),
+    [safe],
+  )
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !filled
+  const asking = useAsking(waiting, hydrated)
   const verdict =
     draft.mode === 'pay'
       ? t('notice-buyout.verdict.pay', { amount: formatINR(result.amount) })
@@ -108,11 +111,11 @@ function Body() {
   ].join('\n')
 
   return (
-    <div data-tool="notice-buyout" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="notice-buyout" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.notice-buyout') : undefined}
           label={t(draft.mode === 'pay' ? 'hero.notice-buyout.pay' : 'hero.notice-buyout.recover')}
           value={formatINR(result.amount)}
           verdict={verdict}
@@ -120,6 +123,8 @@ function Body() {
         >
           <Receipt ids={TOOL_SOURCES['notice-buyout']} />
         </ResultHero>
+        {!waiting && (
+        <>
         <Card>
           <h3 className="mb-2 text-[15px] font-semibold">{t('notice-buyout.bothBases')}</h3>
           <p className="tnum flex justify-between gap-3 text-[13px]">
@@ -155,13 +160,15 @@ function Body() {
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('notice-buyout.leaveCandidate')}</p>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('notice-buyout.divisor')}</p>
         <p className="text-[14px] leading-relaxed text-amberflag">{t('notice-buyout.gstNote')}</p>
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimerContract')}</Disclaimer>
       </div>
@@ -188,7 +195,9 @@ function Body() {
         />
         <NumberField
           integer
+          allowBlank
           label={t('notice-buyout.days')}
+          placeholder={t('ui.eg', { v: 30 })}
           suffix={t('unit.days')}
           value={draft.unservedDays}
           onChange={(v) => set({ unservedDays: v })}
@@ -197,9 +206,9 @@ function Body() {
           label={t('notice-buyout.leaveDays')}
           hint={t('notice-buyout.leaveDaysHint')}
           suffix={t('unit.days')}
-          max={draft.unservedDays}
+          max={draft.unservedDays > 0 ? draft.unservedDays : undefined}
           value={draft.leaveDaysApplied}
-          onChange={(v) => set({ leaveDaysApplied: Math.min(draft.unservedDays, v) })}
+          onChange={(v) => set({ leaveDaysApplied: draft.unservedDays > 0 ? Math.min(draft.unservedDays, v) : v })}
         />
         <MoneyField
           label={t('notice-buyout.basic')}

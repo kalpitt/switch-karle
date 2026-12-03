@@ -401,12 +401,25 @@ test('notice checklist: money due dates and last-day papers', async ({ page }) =
 
 // 2026-12-03: the headline number says how it was worked out, in both languages.
 test('headline numbers carry a how-it-was-worked-out line', async ({ page }) => {
+  const fillGratuity = async () => {
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    const tool = page.locator('[data-tool]')
+    await tool.locator('input[inputmode="numeric"], input[type="text"]').first().fill('50000')
+    await tool.locator('input[type="date"]').nth(0).fill('2019-04-01')
+    await tool.locator('input[type="date"]').nth(1).fill('2026-03-31')
+  }
   await open(page, '/gratuity/')
+  await fillGratuity()
   await expect(page.getByText(/^How it is worked out: 15 days of your last basic \+ DA/)).toBeVisible()
   await open(page, '/leave-encashment/')
+  await page.getByLabel('Leave days', { exact: true }).fill('20')
+  await page.getByLabel('Monthly basic', { exact: true }).fill('50000')
   await expect(page.getByText(/^How it is worked out: \d+ days of leave × your basic/)).toBeVisible()
   await open(page, '/counter-offer/')
+  await page.getByLabel('Counter they offered', { exact: true }).fill('3000000')
+  await page.getByLabel('Outside offer', { exact: true }).fill('3600000')
   await expect(page.getByText(/^In-hand each month: ₹[\d,]+ from the outside offer/)).toBeVisible()
+  // The figures typed on the English page are saved, so the Hindi page answers on them.
   await open(page, '/hi/gratuity/')
   await expect(page.getByText(/^हिसाब ऐसे बना:/)).toBeVisible()
 })

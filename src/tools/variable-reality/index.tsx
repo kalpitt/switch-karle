@@ -15,10 +15,11 @@ import {
   Receipt,
   ResultHero,
   ShareRow,
+  useAsking,
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { offerSources, ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { DEFAULT_OFFER, loadOffer } from '../../data/defaults'
+import { DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -32,13 +33,15 @@ interface Draft {
 }
 
 /** What first paint shows when the Decoder has not seeded anything. */
+/** Empty until typed (PRODUCT rule 1, 2026-12-03); a full year until told otherwise. */
 const FIXTURE: Draft = {
-  ctc: DEFAULT_OFFER.ctcAnnual,
-  variable: DEFAULT_OFFER.variableAnnual,
+  ctc: 0,
+  variable: 0,
   monthsInFy: 12,
 }
 
 function fromDecoder(): Draft {
+  if (!hasSavedOffer()) return FIXTURE
   const o = loadOffer()
   return { ctc: o.ctcAnnual, variable: o.variableAnnual, monthsInFy: 12 }
 }
@@ -75,10 +78,15 @@ function Body() {
     () => ({ ...template, ctcAnnual: draft.ctc, variableAnnual: draft.variable }),
     [template, draft.ctc, draft.variable],
   )
-  const result = useMemo(() => variableReality({ offer, monthsInFy: draft.monthsInFy }), [offer, draft.monthsInFy])
+  // Nothing typed yet: computed on the default offer so the code below has numbers, but none is shown.
+  const result = useMemo(
+    () => variableReality({ offer: draft.ctc > 0 ? offer : DEFAULT_OFFER, monthsInFy: draft.monthsInFy }),
+    [offer, draft.ctc, draft.monthsInFy],
+  )
   const atRiskPct = result.quotedVariable <= 0 || draft.ctc <= 0 ? 0 : Math.round((result.quotedVariable / draft.ctc) * 100)
-/** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(draft) === JSON.stringify(FIXTURE)
+  // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
+  const waiting = !(draft.ctc > 0)
+  const asking = useAsking(waiting, hydrated)
   const verdict = t('variable-reality.verdict', {
     pct: atRiskPct,
     fixed: formatINR(result.inHandMonthlyFixed),
@@ -93,11 +101,11 @@ function Body() {
   ].join('\n')
 
   return (
-    <div data-tool="variable-reality" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+    <div data-tool="variable-reality" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         <ResultHero
-          sample={isExample}
+          waiting={waiting ? t('wait.variable-reality') : undefined}
           label={t('hero.variable-reality')}
           value={formatINR(result.inHandMonthlyFixed)}
           unit={t('unit.perMonth')}
@@ -106,6 +114,8 @@ function Body() {
         >
           <Receipt ids={[...offerSources(TOOL_SOURCES['variable-reality'], template.gratuityInCtc), ptSourceId(template.state)]} />
         </ResultHero>
+        {!waiting && (
+        <>
         <Card>
           <h3 className="mb-3 text-[15px] font-semibold">{t('variable-reality.table')}</h3>
           <CompareBars
@@ -135,13 +145,15 @@ function Body() {
           )}
           <p className="text-[14px] leading-relaxed text-ink-soft">{t('variable-reality.fullYearTax')}</p>
         </Card>
-        {!isExample && (
+        {!waiting && (
           <ShareRow
             copyText={copyText}
             copyLabel={t('ui.copyResult')}
             copiedLabel={t('ui.copied')}
             printLabel={t('ui.print')}
           />
+        )}
+        </>
         )}
         <Disclaimer>{t('ui.disclaimer')}</Disclaimer>
       </div>

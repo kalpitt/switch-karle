@@ -29,7 +29,8 @@ test('gratuity opens on the plan’s join date and last working day, and says so
   await expect(page.getByLabel('Last working day', { exact: true })).toHaveValue('2027-07-31')
   await expect(page.locator('[data-plan-dates]')).toContainText('From your plan: join date 12 January 2022')
   await expect(page.locator('[data-plan-dates]')).toContainText('last working day 31 July 2027')
-  // How the notice is counted is a convention, and the receipt keeps saying so.
+  // How the notice is counted is a convention, and the receipt keeps saying so once there is an answer.
+  await page.getByLabel('Monthly basic + DA', { exact: true }).fill('80000')
   await expect(page.locator('[data-receipt]')).toContainText('Convention, not law: Last working day')
 
   // Changing a date in the tool makes it the person's own: the line stops claiming it.
@@ -57,16 +58,18 @@ test('with the plan dates and a saved basic + DA and work week, gratuity is thei
   await expect(page.locator('[data-result-hero]').getByText('Example', { exact: true })).toHaveCount(0)
 })
 
-test('with only the plan dates, the pay is still the worked example and says so', async ({ page }) => {
+// PRODUCT rule 1 (2026-12-03): the plan's dates fill in, but no answer until the pay is typed.
+test('with only the plan dates, gratuity asks for the pay and shows no figure', async ({ page }) => {
   await seedPlan(page)
   await open(page, '/gratuity/')
-  await expect(page.locator('[data-result-hero]').getByText('Example', { exact: true })).toBeVisible()
-  await expect(page.locator('[data-result-hero]')).toContainText('Dates from your plan.')
+  await expect(page.locator('[data-result-hero]')).toHaveAttribute('data-waiting')
+  await expect(page.locator('[data-plan-dates]')).toBeVisible()
 })
 
-test('without a plan, gratuity keeps its sample answer', async ({ page }) => {
+test('without a plan, gratuity opens on empty fields and no answer', async ({ page }) => {
   await open(page, '/gratuity/')
-  await expect(page.getByLabel('Join date', { exact: true })).toHaveValue('2021-08-01')
+  await expect(page.getByLabel('Join date', { exact: true })).toHaveValue('')
+  await expect(page.locator('[data-result-hero]')).toHaveAttribute('data-waiting')
   await expect(page.locator('[data-plan-dates]')).toHaveCount(0)
 })
 
