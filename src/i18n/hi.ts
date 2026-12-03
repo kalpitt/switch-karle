@@ -167,7 +167,7 @@ export const hi: Record<string, string> = {
   'state.RJ': 'राजस्थान',
   'state.other': 'अन्य / पता नहीं',
   'city.label': 'शहर (Work city)',
-  'city.hint': 'सिर्फ़ Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad और Bengaluru को मूल salary (basic) का 50% HRA limb मिलता है (Rule 279, Income-tax Rules, 2026)। बाक़ी कहीं भी 40%। सिर्फ़ पुरानी tax व्यवस्था (old regime) में। अगर आप इनमें से किसी शहर में काम करते हैं, तो उसे चुनें।',
+  'city.hint': 'सिर्फ़ पुरानी tax व्यवस्था (old regime) के लिए। Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad और Bengaluru में tax-free किराया भत्ता (HRA) मूल salary (basic) के 50% तक हो सकता है, बाक़ी जगह 40% (Rule 279, Income-tax Rules, 2026)। नई व्यवस्था में इससे आपका number नहीं बदलता।',
   'city.mumbai': 'मुंबई',
   'city.pune': 'पुणे',
   'city.kolkata': 'कोलकाता',

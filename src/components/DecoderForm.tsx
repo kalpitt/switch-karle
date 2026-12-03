@@ -1,6 +1,6 @@
 import type { OfferInput, StateCode } from '../engine/types'
 import { STATE_NAMES } from '../engine/professionalTax'
-import { cityChoicesFor, cityFromLegacyMetro, isHraMetro, normaliseCity, ptVariesByTown, type CityChoice } from '../engine/city'
+import { cityChoicesFor, cityFromLegacyMetro, isHraMetro, normaliseCity, cityOnStateChange, ptVariesByTown, type CityChoice } from '../engine/city'
 import { useT } from '../i18n'
 import { Card, Details, Label, NumberField, Select, Toggle } from './ui'
 import { PrivacyLine } from './PrivacyLine'
@@ -67,7 +67,7 @@ export function DecoderForm({
           value={value.state}
           onChange={(e) => {
             const state = e.target.value as StateCode
-            setCity(state, normaliseCity(state, city))
+            setCity(state, cityOnStateChange(state, city))
           }}
         >
           {(Object.keys(STATE_NAMES) as StateCode[]).map((s) => (

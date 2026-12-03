@@ -241,6 +241,25 @@ export type AheadWhat = 'gratuity' | 'hike' | 'both'
  * "your hike" to someone who skipped the hike question, nor "your gratuity" to
  * someone whose gratuity is already safe.
  */
+/**
+ * Which of gratuity and the hike one typed resign date loses (2026-12-03). The
+ * "Leave sooner" card used to name everything still ahead, so a date that
+ * keeps gratuity and loses only the hike read as losing both.
+ */
+export function whatADateLoses(cliffs: readonly Cliff[], resignDate: string, today: string, noticePeriodDays: number): AheadWhat | null {
+  const lost = markForfeited(
+    cliffs.filter((c) => stillAhead(c, today, noticePeriodDays)),
+    resignDate,
+    noticePeriodDays,
+  ).filter((c) => c.forfeited === true)
+  const gratuity = lost.some(isGratuityCliff)
+  const hike = lost.some((c) => c.id === 'hike')
+  if (gratuity && hike) return 'both'
+  if (gratuity) return 'gratuity'
+  if (hike) return 'hike'
+  return null
+}
+
 export function whatIsAhead(cliffs: readonly Cliff[], today: string, noticePeriodDays: number): AheadWhat | null {
   const ahead = cliffs.filter((c) => stillAhead(c, today, noticePeriodDays))
   const gratuity = ahead.some(isGratuityCliff)

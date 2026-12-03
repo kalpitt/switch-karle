@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { auditFnF, disputeItems, estimateFnF, type FnFEstimate } from '../../engine/fnf'
-import { dayOfMonth } from '../../engine/dates'
+import { dayOfMonth, isIsoDate } from '../../engine/dates'
+import { moneyDueAfter } from '../../engine/noticeTracker'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import {
@@ -336,6 +337,14 @@ function Body() {
       : estimate.total < 0
         ? t('fnf-checker.estimate.verdictOwe')
         : t('fnf-checker.estimate.verdict', { amount: formatINR(estimate.total) })
+  const estimateMail =
+    estimate && isIsoDate(draft.lastWorkingDay)
+      ? t('fnf-checker.estimate.mail', {
+          lwd: formatLongDate(draft.lastWorkingDay, lang),
+          gratuity: estimateGratuity > 0 ? t('fnf-checker.estimate.mailGratuity') : '',
+          amount: formatINR(estimate.total),
+        })
+      : ''
   const totalLabel = t(estimateGratuity > 0 ? 'fnf-checker.estimate.totalWithGratuity' : 'fnf-checker.estimate.total')
   const estimateCopy =
     estimate && estimateVerdict
@@ -463,6 +472,23 @@ function Body() {
               <li>{t('fnf-checker.estimate.ask.date')}</li>
             </ul>
             <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.estimate.ask.then')}</p>
+            {isIsoDate(draft.lastWorkingDay) && (
+              <p data-money-due className="text-[14px] font-semibold leading-relaxed">
+                {t('fnf-checker.estimate.due', {
+                  wagesBy: formatLongDate(moneyDueAfter(draft.lastWorkingDay).wagesBy, lang),
+                  gratuityBy: formatLongDate(moneyDueAfter(draft.lastWorkingDay).gratuityBy, lang),
+                })}
+              </p>
+            )}
+          </Card>
+        )}
+        {estimating && !isExample && estimate && estimate.total > 0 && isIsoDate(draft.lastWorkingDay) && (
+          <Card className="space-y-2">
+            <h3 className="text-[15px] font-semibold">{t('fnf-checker.estimate.mailTitle')}</h3>
+            <pre data-hr-mail className="whitespace-pre-wrap rounded-xl bg-paper p-3 font-sans text-[13px] leading-relaxed">
+              {estimateMail}
+            </pre>
+            <CopyButton text={estimateMail} label={t('fnf-checker.estimate.mailCopy')} copiedLabel={t('ui.copied')} />
           </Card>
         )}
         {estimating && !isExample && estimate && (

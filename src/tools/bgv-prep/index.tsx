@@ -32,27 +32,43 @@ function Body() {
   const t = useT()
   const [draft, setDraft] = useState<Draft>(DEFAULT)
   const [hydrated, setHydrated] = useState(false)
+  // No verdict until the person has answered something here (re-score,
+  // 2026-12-03): a green "nothing will be flagged" on untouched defaults read
+  // as a promise about someone the page knew nothing about.
+  const [answered, setAnswered] = useState(false)
 
   useEffect(() => {
-    setDraft(readJson<Draft>(STORAGE_KEY, DEFAULT))
+    const saved = readJson<Draft | null>(STORAGE_KEY, null)
+    if (saved) {
+      setDraft(saved)
+      setAnswered(true)
+    }
     setHydrated(true)
   }, [])
   useEffect(() => {
-    if (!hydrated) return
+    if (!hydrated || !answered) return
     writeJson(STORAGE_KEY, draft)
-  }, [draft, hydrated])
+  }, [draft, hydrated, answered])
 
   const result = useMemo(() => bgvPrep(draft), [draft])
   const steps = bgvSteps(result.items)
   // Everything not numbered above shows once, as a line: the company-type tip.
   const loose = result.items.filter((item) => item.id !== 'core-docs' && !steps.includes(item.id))
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  const set = (patch: Partial<Draft>) => {
+    setAnswered(true)
+    setDraft((d) => ({ ...d, ...patch }))
+  }
 
   return (
     <div data-tool="bgv-prep" className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="space-y-4 lg:order-last">
         <ResultHeading />
         {/* Answer first: say plainly when nothing will be flagged (round 6). */}
+        {!answered ? (
+          <p data-bgv-unanswered className="text-[15px] font-semibold leading-relaxed">
+            {t('bgv-prep.verdict.unanswered')}
+          </p>
+        ) : (
         <VerdictBanner tone={result.highRisk ? 'alarm' : 'leaf'}>
           {t(
             result.highRisk
@@ -62,6 +78,7 @@ function Body() {
                 : 'bgv-prep.verdict.clear',
           )}
         </VerdictBanner>
+        )}
         <Card className="space-y-3">
           {/* Before you join: one lead step, at most two after it (rule 9, as on the PF page). */}
           <h3 className="text-[15px] font-semibold">{t('bgv-prep.todo.title')}</h3>
