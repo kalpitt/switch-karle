@@ -2,8 +2,9 @@
 
 What this is, who it is for, and where their journey starts and ends.
 
-**Kalpit owns this file.** Agents never merge a change to it: since 2026-11-07
-an agent may propose an edit as its own pull request, and only he merges it. It is the first thing to read before building anything, and it
+**Kalpit owns this file.** An agent changes it only in its own pull request,
+with nothing else in it, and since 2026-11-26 may merge that when its checks
+pass. It is the first thing to read before building anything, and it
 outranks any inference you could draw from the code. If the code and this file
 disagree, the code is wrong or this file is stale — say so, do not pick one
 silently.
@@ -127,28 +128,36 @@ Permanently out of scope, on reputational, ethical or privacy grounds. More
 capacity does not make any of these a better idea:
 
 - **Job listings, aggregation, search.** Not our competence and not our value.
-- **Resume builders, ATS scorers, cover letters, interview-question banks.**
-  There is no primary source for what an ATS scores. Anything we shipped here
-  would be invented advice with a confident face on it. One exception since
-  2026-11-26: the callback fixer rewrites the user's own Naukri and LinkedIn
-  headline, skills and top bullets, using only facts already in their resume.
-  It never invents a number, gives no score, and builds no resume.
+- **ATS scores, or any score for a resume or profile.** There is no primary
+  source for what an ATS scores, so any score would be a made-up number with a
+  confident face on it. Help with the resume, the profile, a cover note or
+  interview preparation is in scope since 2026-12-03, on one condition: it
+  works only from facts the user gave, invents nothing about them, and gives
+  no score. The callback fixer (2026-11-26) is the first of these.
 - **Naukri, Resdex or LinkedIn automation.** Gets the user shadowbanned or
   blacklisted. The harm lands on them, not on us.
-- **An in-page AI assistant, or any browser-to-LLM call, even with the user's
-  own key.** No chatbot, and the browser never talks to a model provider.
-  Prompt Studio stays the shape for open-ended help: we write the prompt, the
-  user runs it in their own AI. One exception since 2026-11-26: the callback
-  fixer sends resume text, with contact details removed on the device first, to
-  our own server in Kalpit's Cloudflare account, which asks a model running in
-  that account and keeps nothing. The page says so before the button.
+- **A general chatbot, or a browser that talks straight to a model
+  provider, even with the user's own key.** Where a message can be written
+  from a template and what the user typed, we hand them the finished message
+  to copy, not a prompt with blanks to run elsewhere. Where a feature needs a
+  model, it follows the callback fixer's pattern (2026-11-26): our own server
+  in Kalpit's Cloudflare account, contact details removed on the device first,
+  nothing kept, the page saying so before the button, and each such feature
+  passing the test in `PRIVACY.md` on its own. Prompt Studio stays for
+  open-ended help, such as researching a company, where the user's own AI is
+  genuinely better.
 - **Multi-offer stalling engines and pretextual negotiation scripts.** We help
   people negotiate honestly. We do not teach them to lie.
 - **Salary or personal data in a URL.** Not in a query string, not in a hash,
   not compressed. URLs leak into history, referrers and proxy logs.
-- **Market salary bands or percentiles.** There is no permitted source. Bands
-  require either crowdsourced payslips, which we will not collect, or a number
-  we invented, which we will not ship.
+- **Invented salary numbers.** No band, percentile or "ask for X% more" that
+  we made up. Since 2026-12-03 we do help with what to ask for: work back from
+  the monthly in-hand pay the person wants, ask for a range whose lowest number
+  they would still accept, and read AmbitionBox, Glassdoor or Levels.fyi
+  themselves. A market percentage or band appears only when it comes from a
+  named, dated, published survey or dataset, shown with its source. This rule
+  until 2026-12-03 banned bands and suggested percentages outright; it was
+  written by an agent in September and never put to Kalpit as a decision.
 
 **Say this on the page, not only here.** A visitor who scans for the
 getting-hired half and finds nothing cannot tell "refused on principle" from
@@ -183,10 +192,13 @@ needs a document opened. Join date, monthly basic, notice days — all memorised
 one glance at a payslip. Contrast: the tracker will not save a card without a
 role, and someone at stage 0 has an employer to escape and no role to apply for.
 
-**3. Every number carries its receipt.** A statutory figure shows its section and
-the date it was checked. A conventional figure says it is a convention. We
-did this only in code until 2026-11-07; since then every statutory answer
-shows its receipt under the verdict, and `/sources/` lists them all.
+**3. Every number carries its receipt, one tap away.** A statutory figure has
+its section and the date it was checked. A conventional figure says it is a
+convention. Under the verdict goes one plain line on how the number was worked
+out; the Act, section and notification sit behind a tap, never as a block of
+legal text above or beside the answer. `/sources/` lists them all.
+Why the tap, since 2026-12-03: 5 of 7 persona reviewers on 2026-11-28 called
+the citations under the answer "a wall of legal text".
 
 **4. Bad news first, plainly.** The verdict leads with the number that hurts.
 Never a "42% hike!" headline above a 6% in-hand delta.
@@ -213,17 +225,22 @@ fill gratuity, F&F, the resignation letter and the notice tracker.
 **8. Hindi is the same product, not a translated shell.** Full parity is
 test-enforced. The register is code-mixed — *"Courts ने specialised training cost
 मांगा है"* — because that is how this audience actually talks about work. A
-native-writer pass should keep that, not sanitise it into pure Hindi.
+native-writer pass should keep that, not sanitise it into pure Hindi. But plain
+words come first: keep an English word only where people say it that way
+themselves ("notice period", "F&F"), and explain it once where it first appears.
+Since 2026-12-03, because reviewers read the Hindi pages as jargon.
 
 **Rules 9 to 14 came with the plan trial of 2026-09-07.** That trial ended on
 2026-11-16 without a ten-person result. They still hold for the plan and the
 tools, and are confirmed or reversed by the ten-person test in `ROADMAP.md`.
 
-**9. One next thing, never a list.** Show the single next action, not a queue.
-Finishing it reveals what comes after. A list of ten is a reason to close the
-tab. The one exception, since 2026-11-16, is the way in: the five steps on
-the home page, and the few tools listed on each step's page. A short list of
-places to start, shown once.
+**9. One next thing, or a short checklist, never a long list.** Show the single
+next action, not a queue. Finishing it reveals what comes after. A list of ten
+is a reason to close the tab. Two exceptions. The way in (since 2026-11-16):
+the five steps on the home page, and the few tools on each step's page. And a
+"do this now" checklist of three to five steps (since 2026-12-03), where the
+situation really is several small things at once, such as the first Monday at
+a new job or an offer going quiet; reviewers in both situations asked for one.
 
 **10. Fifteen minutes, or split it.** Any action that does not fit in fifteen
 minutes is really two actions. Break it before you ship it.
@@ -339,8 +356,10 @@ date.
 
 ## How this file is owned
 
-Kalpit writes it. An agent may propose a change as its own pull request, which
-only he merges, the same as `ROADMAP.md`.
+Kalpit writes it. An agent changes it only in its own pull request, with
+nothing else in it, and since 2026-11-26 may merge that when its checks pass,
+the same as `ROADMAP.md`. A change to what data is stored or sent still waits
+for Kalpit (`AGENTS.md`, rule 1).
 
 **If you are about to write a document explaining what this product should be,
 stop.** That document is this one. Three earlier strategy documents were deleted
