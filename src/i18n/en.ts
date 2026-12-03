@@ -1022,6 +1022,7 @@ export const en: Record<string, string> = {
   'joining-checklist.blank.lwd': '[Last working day]',
   'joining-checklist.ifSlow': 'No reply from your old HR?',
   'joining-checklist.ifSlowLink': 'Send a reminder email',
+  'joining-checklist.claimTime': 'EPFO’s rules say a complete claim should be settled within {days} days of EPFO receiving it. If something is missing, they should tell you within {gapDays} days.',
   'joining-checklist.ifSlowDoe': 'You can also raise the date of exit on the EPFO member portal.',
   'joining-checklist.formTitle': 'Your situation',
   'joining-checklist.pfExit': 'Has your old employer marked your PF date of exit?',
@@ -1602,6 +1603,7 @@ export const en: Record<string, string> = {
   'source.ita-deduction-cap': 'The ₹1.5 lakh cap on the old 80C deductions, your PF included',
   'source.tax-slabs': 'Tax slab rates, 4% cess and surcharge for FY 2026-27',
   'source.hra-rule-279': 'HRA exemption, and the eight cities that get 50% of basic',
+  'source.epf-claim-settlement': 'EPFO’s time limit to settle a complete PF claim',
   'source.epf-wage-ceiling': 'PF at 12% of basic, and the ₹25,000 a month wage ceiling',
   'source.gratuity-accrual': 'Gratuity inside a CTC at 4.81% of basic (15/26 ÷ 12)',
   'source.pt-KA': 'Karnataka professional tax',
@@ -1760,6 +1762,8 @@ export const en: Record<string, string> = {
     "Read from the Act as enacted (ICAI’s copy). Service with an earlier employer counts when its PF was transferred in.",
   'sourceNote.epf-tds':
     "Read from the Act as enacted (ICAI’s copy). The tool does not compute a TDS amount.",
+  'sourceNote.epf-claim-settlement':
+    'EPFO’s web copy of the Scheme (updated 1 December 2026) shows no sub-paragraph numbers; this is the last sub-paragraph of para 72. It says 30 days to settle and 20 days to report what is missing; its penalty sentence says 20 days.',
   'sourceNote.epf-interest-after-exit':
     'The Act exempts the balance “on the day he ceases to be an employee” (Sch. XI Pt A para 2(g)). Tax tribunals tax later interest year by year (ITAT Bangalore, Dilip Ranjrekar, 2017; ITAT Lucknow, Anurag Singh, 2014).',
 

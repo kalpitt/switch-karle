@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { joiningChecklist, type JoiningInput, type JoiningStepId, type JoiningWhen } from './joining'
+import { joiningChecklist, type JoiningInput, type JoiningStepId, type JoiningWhen, EPF_CLAIM_SETTLE_DAYS, EPF_CLAIM_DEFICIENCY_DAYS } from './joining'
 
 /**
  * Hand-derived goldens (round 6 spec, v2): all six combinations of the two
@@ -55,5 +55,12 @@ describe('joiningChecklist', () => {
       expect(plan.ifSlow).toBe(plan.mailAsks.length > 0)
       expect(plan.steps[0]!.id === 'mail-old-hr').toBe(plan.mailAsks.length > 0)
     }
+  })
+})
+
+describe('EPFO claim time limits (EPF Scheme 1952, para 72)', () => {
+  it('settles a complete claim within 30 days and reports a deficiency within 20', () => {
+    expect(EPF_CLAIM_SETTLE_DAYS).toBe(30)
+    expect(EPF_CLAIM_DEFICIENCY_DAYS).toBe(20)
   })
 })

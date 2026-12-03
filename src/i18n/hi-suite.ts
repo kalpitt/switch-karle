@@ -1058,6 +1058,7 @@ export const hiSuite: Record<string, string> = {
   'source.advance-tax-interest': 'कम advance tax पर interest (हिसाब नहीं किया जाता)',
   'source.epf-five-years': '5 साल की service के बाद PF withdrawal tax-free है',
   'source.epf-tds': 'PF withdrawal पर TDS: ₹50,000 या ज़्यादा पर 10%, PAN न हो तो 20%',
+  'source.epf-claim-settlement': 'पूरा PF claim settle करने की EPFO की समय-सीमा',
   'source.epf-interest-after-exit': 'Job छोड़ने के बाद जुड़े PF interest पर tax',
   'source.declaration-rule-205': 'नए employer को HRA proofs और landlord का PAN (Form No. 124)',
 
@@ -1171,6 +1172,7 @@ export const hiSuite: Record<string, string> = {
     "Act के enacted text से पढ़ा गया (ICAI की copy)। पिछले employer की service गिनी जाती है अगर उसका PF transfer होकर आया हो।",
   'sourceNote.epf-tds':
     "Act के enacted text से पढ़ा गया (ICAI की copy)। Tool TDS की रक़म नहीं निकालता।",
+  'sourceNote.epf-claim-settlement': 'EPFO की Scheme की web copy (1 December 2026 को update हुई) में sub-paragraph numbers नहीं हैं; यह para 72 का आख़िरी sub-paragraph है। इसमें settle करने के लिए 30 दिन और कमी बताने के लिए 20 दिन लिखे हैं; penalty वाले वाक्य में 20 दिन लिखा है।',
   'sourceNote.epf-interest-after-exit': 'Act उस balance को छूट देता है जो “on the day he ceases to be an employee” था (Sch. XI Pt A para 2(g))। Tax tribunals बाद के interest पर हर साल tax लगाते हैं (ITAT Bangalore, Dilip Ranjrekar, 2017; ITAT Lucknow, Anurag Singh, 2014)।',
 
   // ---- Hindi pass, 2026-12-03: strings written during the English-only rebuild ----
@@ -1374,6 +1376,7 @@ export const hiSuite: Record<string, string> = {
   'joining-checklist.blank.lwd': '[Last working day]',
   'joining-checklist.ifSlow': 'Old HR से कोई जवाब नहीं आया?',
   'joining-checklist.ifSlowLink': 'Reminder email भेजें',
+  'joining-checklist.claimTime': 'EPFO के rules कहते हैं कि पूरा भरा हुआ claim EPFO को मिलने के {days} दिन के अंदर settle होना चाहिए। अगर कुछ कमी है, तो वे आपको {gapDays} दिन के अंदर बताएं।',
   'joining-checklist.ifSlowDoe': 'आप EPFO member portal पर भी date of exit raise कर सकते हैं।',
   'joining-checklist.formTitle': 'आपकी situation',
   'joining-checklist.pfExit': 'क्या आपके old employer ने आपकी PF date of exit mark कर दी है?',

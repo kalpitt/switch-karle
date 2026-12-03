@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Card, CopyButton, DateField, Disclaimer, ResultHeading, ResultHero, Select, TextField, Toggle } from '../../components/ui'
+import { Card, CopyButton, DateField, Disclaimer, Receipt, ResultHeading, ResultHero, Select, TextField, Toggle } from '../../components/ui'
+import { TOOL_SOURCES } from '../../data/sources'
 import { BGV_CORE_DOCS } from '../../engine/bgv'
 import { EPFO_MEMBER_PORTAL } from '../../engine/epf'
-import { joiningChecklist, type JoiningStepId, type PfExitAnswer } from '../../engine/joining'
+import { EPF_CLAIM_DEFICIENCY_DAYS, EPF_CLAIM_SETTLE_DAYS, joiningChecklist, type JoiningStepId, type PfExitAnswer } from '../../engine/joining'
 import { formatLongDate } from '../../lib/formatDate'
 import { toolHref } from '../../lib/toolHref'
 import { useLang, useT, type Lang } from '../../i18n'
@@ -102,6 +103,9 @@ function Body() {
         <a href={toolHref(lang, 'epf-transfer')} className={linkCls}>
           {t('epf-transfer.title')}
         </a>
+        <span data-joining-claim-time className="mt-1 block">
+          {t('joining-checklist.claimTime', { days: EPF_CLAIM_SETTLE_DAYS, gapDays: EPF_CLAIM_DEFICIENCY_DAYS })}
+        </span>
       </>
     ),
   }
@@ -146,6 +150,7 @@ function Body() {
               {asksDoe && <> {t('joining-checklist.ifSlowDoe')}</>}
             </p>
           )}
+          <Receipt ids={TOOL_SOURCES['joining-checklist']} className="border-t border-line pt-3" />
         </Card>
         {mail && (
           <Card className="space-y-3">

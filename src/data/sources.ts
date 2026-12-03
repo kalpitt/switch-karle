@@ -502,6 +502,17 @@ export const SOURCES: readonly SourceEntry[] = [
     where: 'src/engine/epf.ts',
   },
   {
+    id: 'epf-claim-settlement',
+    doc: 'EPF Scheme, 1952',
+    section: 'para 72',
+    citation: 'Employees’ Provident Funds Scheme, 1952, para 72 (claim settlement sub-paragraph), EPFO web copy updated 1 Dec 2026',
+    url: 'https://www.epfo.gov.in/employees-provident-funds-scheme/',
+    note: true,
+    status: 'verified',
+    checked: '2026-12-03',
+    where: 'src/engine/joining.ts',
+  },
+  {
     id: 'form-122',
     doc: 'Income-tax Rules, 2026',
     section: 'Rule 204(1), Form No. 122',
@@ -561,6 +572,7 @@ export const TOOL_SOURCES = {
   ],
   'form16-shock': [...TAX, 'form16-combined', 'advance-tax-interest', 'form-122'],
   'epf-transfer': ['epf-five-years', 'epf-tds', 'epf-interest-after-exit'],
+  'joining-checklist': ['epf-claim-settlement'],
   'tax-declaration': [...TAX, 'hra-rule-279', 'declaration-rule-205', 'form-122'],
   // Not statutory tools, but each prints a date that rests on a convention.
   'resignation-letter': ['last-working-day'],

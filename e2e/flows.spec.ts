@@ -671,6 +671,9 @@ test('joining checklist: five steps first, then the email, and both answers take
   expect(listTop).toBeLessThan(mailTop)
   await expect(steps.first().getByRole('link', { name: 'Email your old HR. The email is ready below.' })).toHaveAttribute('href', '#joining-mail')
   await expect(page.locator('[data-result-hero]')).toContainText('Today')
+  // The claim time limit carries its source (EPF Scheme para 72).
+  await expect(page.locator('[data-joining-claim-time]')).toContainText('settled within 30 days')
+  await expect(page.locator('[data-tool="joining-checklist"]')).toContainText('EPF Scheme, 1952')
   // Each term is explained the first time the answer uses it.
   await expect(page.locator('[data-result-hero]')).toContainText('date of exit (the leaving date your old employer tells EPFO)')
   await expect(page.locator('[data-result-hero]')).toContainText('Form 13 (the transfer claim)')
