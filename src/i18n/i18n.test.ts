@@ -3,15 +3,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { dictionaries, translate, translateOrFallback } from './index'
-import { en } from './en'
-import { hi } from './hi'
-import { hiSuite } from './hi-suite'
 import { HINDI_PENDING } from './hi-pending'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const frozenHiKeys: string[] = JSON.parse(readFileSync(join(here, 'hi-freeze.json'), 'utf8'))
-/** The English at the start of the front-door rebuild (2026-11-19). The Hindi pass deletes it. */
-const enBaseline: Record<string, string> = JSON.parse(readFileSync(join(here, 'en-baseline.json'), 'utf8'))
 
 describe('translate', () => {
   it('returns the English string for the en dictionary', () => {
@@ -131,26 +126,10 @@ describe('dictionary integrity', () => {
   })
 })
 
-/**
- * Hindi is hidden during the front-door rebuild (Kalpit, 2026-11-19). Every
- * English string that is new or reworded since `en-baseline.json` must be on
- * the Hindi pass's list, so nothing is quietly left untranslated.
- */
-describe('Hindi pending list (rebuild, 2026-11-19)', () => {
-  it('lists every English key that is new or reworded since the baseline', () => {
-    const changed = Object.keys(en).filter((key) => enBaseline[key] !== en[key])
-    expect(changed.filter((key) => !HINDI_PENDING.includes(key))).toEqual([])
-  })
-
-  it('names only keys that exist in en.ts, each once', () => {
-    expect(HINDI_PENDING.filter((key) => !(key in en))).toEqual([])
-    expect(new Set(HINDI_PENDING).size).toBe(HINDI_PENDING.length)
-  })
-
-  it('lists nothing that is unchanged and already has its Hindi', () => {
-    // A key comes off the list when the Hindi pass translates it.
-    const done = HINDI_PENDING.filter((key) => enBaseline[key] === en[key] && (key in hi || key in hiSuite))
-    expect(done).toEqual([])
+/** The Hindi pass (2026-12-03) emptied the list; nothing waits for Hindi now. */
+describe('Hindi pending list', () => {
+  it('is empty: every English key has its Hindi', () => {
+    expect(HINDI_PENDING).toEqual([])
   })
 })
 

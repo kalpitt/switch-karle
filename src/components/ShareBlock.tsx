@@ -12,7 +12,7 @@ const SITUATIONS = TOOLS.filter((x) => x.partOf === WHAT_TO_SAY).map((x) => x.sl
  * "Send this to a friend" (decided 2026-11-28). Sits between the page's main
  * content and the footer, after the result. Plain links only: no counter, no
  * third-party script, and the link carries the page address and nothing else
- * (`src/lib/share.ts`). English pages only while Hindi is hidden.
+ * (`src/lib/share.ts`). On a Hindi page the link is the Hindi page.
  *
  * The links are rebuilt from the address at the moment of the tap, because
  * What to say changes its situation with `pushState`, which no event reports.
@@ -28,7 +28,8 @@ export function ShareBlock({ current }: { current: string }) {
     setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function')
   }, [])
 
-  if (lang !== 'en' || !sharesPage(current)) return null
+  if (!sharesPage(current)) return null
+  const own = `${lang === 'hi' ? '/hi' : ''}${current === 'home' ? '/' : `/${current}/`}`
 
   const titleFor = (hash: string): string => {
     if (current === 'home') return 'Switch Karle'
@@ -42,7 +43,7 @@ export function ShareBlock({ current }: { current: string }) {
   }
 
   const build = (where?: { pathname: string; hash: string }) => {
-    const pathname = where?.pathname ?? (current === 'home' ? '/' : `/${current}/`)
+    const pathname = where?.pathname ?? own
     const hash = (where?.hash ?? '').replace(/^#/, '')
     return shareLinks({
       pathname,
@@ -54,7 +55,7 @@ export function ShareBlock({ current }: { current: string }) {
   }
   // The path always comes from the page itself, so a link is never `/gratuity/index.html` or a
   // mistyped case; only the hash (a What to say situation) is read from the address.
-  const now = () => build({ pathname: current === 'home' ? '/' : `/${current}/`, hash: window.location.hash })
+  const now = () => build({ pathname: own, hash: window.location.hash })
   // The server renders links for the page's plain address; each tap refreshes them.
   const initial = build()
   const refresh = (kind: 'whatsapp' | 'linkedin') => (e: SyntheticEvent<HTMLAnchorElement>) => {

@@ -206,15 +206,13 @@ with a top-level `await`, which finishes before any island hydrates. On the
 server and in tests both load. This saves about 30 KB gzipped on English pages
 and 23 KB on Hindi ones.
 
-**Hindi hidden during the rebuild (2026-11-19).** `HINDI_ON` in
-`src/data/site.ts` is false: English pages render no language switch and no
-link into `/hi/` (a Hindi page keeps the switch, to get back to English). The
-`/hi/` pages still build and are tested. Every `en.ts` key that is new or
-reworded since `src/i18n/en-baseline.json` is listed in `src/i18n/hi-pending.ts`
-(enforced by `i18n.test.ts`); the parity test skips those keys, and a Hindi page
-also loads `en.ts` while the list is not empty, so they show in English rather
-than as raw keys. The Hindi pass empties the list, deletes the baseline and
-turns the flag on.
+**Hindi on (since 2026-12-03).** `HINDI_ON` in `src/data/site.ts` is true:
+every page shows the language switch, and the share block shares the page in
+its own language. It was off from 2026-11-19 to the Hindi pass of 2026-12-03,
+which translated the 353 strings written meanwhile and deleted
+`en-baseline.json`. `src/i18n/hi-pending.ts` stays as a safety valve and must
+be empty (`i18n.test.ts`): a key listed there would show in English on a Hindi
+page rather than as a raw key.
 
 ## Privacy
 

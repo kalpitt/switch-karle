@@ -8,4 +8,4 @@
  * `hreflang`, and are tested, so switching back on is the translation plus this
  * flag. What still needs Hindi is listed in `src/i18n/hi-pending.ts`.
  */
-export const HINDI_ON: boolean = false
+export const HINDI_ON: boolean = true

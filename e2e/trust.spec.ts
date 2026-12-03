@@ -22,10 +22,9 @@ for (const p of PAGES) {
       await expect(page.locator(`[data-info="${p.slug}"]`)).toContainText(p.text)
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`))
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /.+/)
-      // The language switch leads to this page's twin, not home. While Hindi is hidden
-      // (HINDI_ON, 2026-11-19) only a Hindi page shows it; restore the English half then.
+      // The language switch leads to this page's twin, not home.
       if (lang === 'hi') await expect(page.locator('header a[hreflang="en"]')).toHaveAttribute('href', `/${p.slug}/`)
-      else await expect(page.locator('header a[hreflang="hi"]')).toHaveCount(0)
+      else await expect(page.locator('header a[hreflang="hi"]')).toHaveAttribute('href', `/hi/${p.slug}/`)
     })
   }
 }
@@ -68,7 +67,7 @@ test('a statutory verdict carries its receipt, and the form says what happens to
 for (const [path, summary, show] of [
   // Reworded 2026-11-28 (round 3): the line and the toggle say the documents are this answer's.
   ['/decoder/', /documents behind this answer, checked \d+ \S+ – \d+ \S+ 2026/, 'Show the sources behind this answer'],
-  ['/hi/decoder/', /documents, check किए: \d+ \S+ – \d+ \S+ 2026/, 'पूरी list देखें'],
+  ['/hi/decoder/', /documents, check किए: \d+ \S+ – \d+ \S+ 2026/, 'इस जवाब के sources दिखाएं'],
 ] as const) {
   test(`the Decoder receipt is one line with the full list behind a tap: ${path}`, async ({ page }) => {
     await page.goto(path)

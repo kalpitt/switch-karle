@@ -150,7 +150,7 @@ test('a situation in the address opens What to say with it picked, and the langu
   await expect(page.getByRole('button', { name: /copy/i }).first()).toBeVisible()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://switchkarle.fyi/what-to-say/')
 
-  // Hindi is hidden (HINDI_ON, 2026-11-19), so the switch is tested from the Hindi side.
+  // The Hindi twin opens on the same situation.
   await open(page, '/hi/what-to-say/#buyout-ask')
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
   await expect(page.locator('main h2')).toHaveText('Notice buyout का email')
@@ -163,9 +163,9 @@ test('in Hindi, क्या कहें opens on the situation the address nam
   await open(page, '/hi/what-to-say/#decline-accepted')
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
   await expect(page.locator('h1')).toHaveText('क्या कहें')
-  await expect(page.getByRole('link', { name: 'हाँ के बाद मना करने का email' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.locator('main h2')).toHaveText('हाँ के बाद मना करने का email')
-  await expect(page).toHaveTitle('हाँ के बाद मना करने का email — Switch Karle')
+  await expect(page.getByRole('link', { name: 'मंज़ूर किया हुआ offer ठुकराने का email' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('main h2')).toHaveText('मंज़ूर किया हुआ offer ठुकराने का email')
+  await expect(page).toHaveTitle('मंज़ूर किया हुआ offer ठुकराने का email — Switch Karle')
   // Backed out of an accepted offer: Next goes back to the plan.
   await expect(page.locator('a[data-next-step="plan"]')).toHaveAttribute('href', '/hi/resign-date/')
 })
