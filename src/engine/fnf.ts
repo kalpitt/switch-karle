@@ -1,6 +1,7 @@
 import { dayOfMonth } from './dates'
 import { gratuity } from './gratuity'
 import { leaveEncash } from './leaveEncash'
+import { retrenchment, type RetrenchmentResult } from './retrenchment'
 
 export interface FnFPayslipLine {
   id: string
@@ -260,10 +261,16 @@ export interface FnFEstimateInput {
   recoveries: FnFPayslipLine[]
   workWeekDays?: 5 | 6
   coveredByAct?: boolean
+  /**
+   * Set when the employer ended the job (a layoff). `worker` is false when the
+   * person said they mainly manage or do admin work, or supervise on more than
+   * ₹18,000 a month: IR Code s.2(zr) leaves them out of s.70.
+   */
+  laidOff?: { noticeGiven: boolean; worker: boolean }
 }
 
 export interface FnFEstimateLine {
-  /** `salary-final-month`, `gratuity`, `leave-encashment`, `unpaid-leave`, or a recovery's id. */
+  /** `salary-final-month`, `gratuity`, `retrenchment`, `notice-pay`, `leave-encashment`, `unpaid-leave`, or a recovery's id. */
   id: string
   /** Whole rupees. Negative for money taken off (unpaid leave, recoveries). */
   amount: number
@@ -279,6 +286,8 @@ export interface FnFEstimate {
   /** Years gratuity is paid on (Code s.53(2)); 0 when none is due on these dates. */
   payableYears: number
   notIncluded: readonly (typeof ESTIMATE_NOT_INCLUDED)[number][]
+  /** The s.70 working when a covered worker was laid off; null otherwise. */
+  retrenchment: RetrenchmentResult | null
 }
 
 // CONVENTION: final month's salary = monthly gross x (day of month of the last
@@ -306,6 +315,21 @@ export function estimateFnF(input: FnFEstimateInput): FnFEstimate {
     { id: 'gratuity', amount: g.amount },
   ]
 
+  // Layoff money (IR Code s.70) on basic + DA, the same floor gratuity uses.
+  let layoff: RetrenchmentResult | null = null
+  if (input.laidOff?.worker) {
+    layoff = retrenchment({
+      joinDate: input.joinDate,
+      lastWorkingDay: input.lastWorkingDay,
+      monthlyWages: input.monthlyBasicDA != null && input.monthlyBasicDA > 0 ? input.monthlyBasicDA : input.monthlyBasic,
+      noticeGiven: input.laidOff.noticeGiven,
+    })
+    if (layoff.eligible) {
+      lines.push({ id: 'retrenchment', amount: layoff.compensation })
+      if (layoff.noticePay > 0) lines.push({ id: 'notice-pay', amount: layoff.noticePay })
+    }
+  }
+
   const leaveDays = clampNonNeg(input.leaveDays)
   if (leaveDays > 0) {
     // Gross only. The exemption needs service and salary history this mode does not ask.
@@ -326,6 +350,7 @@ export function estimateFnF(input: FnFEstimateInput): FnFEstimate {
     total: lines.reduce((sum, line) => sum + line.amount, 0),
     payableYears: g.payableYears,
     notIncluded: ESTIMATE_NOT_INCLUDED,
+    retrenchment: layoff,
   }
 }
 

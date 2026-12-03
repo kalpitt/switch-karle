@@ -520,7 +520,7 @@ test('tool pages on a phone: Next comes after the form, on screen and in reading
 // 2026-11-28: someone laid off usually has no settlement sheet yet. Arriving
 // from the laid-off page opens the estimate; Neha's own numbers give salary for
 // 12 of 31 days plus 7 years' gratuity, both lines and the total on one screen.
-test('F&F from the laid-off page: estimate mode, Neha’s total with salary and gratuity lines', async ({ page }) => {
+test('F&F from the laid-off page: estimate mode, Neha’s total with salary, gratuity and layoff lines', async ({ page }) => {
   await open(page, '/start/laid-off/')
   await page.getByRole('link', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/fnf-checker\/$/)
@@ -542,6 +542,26 @@ test('F&F from the laid-off page: estimate mode, Neha’s total with salary and 
 
   const hero = page.locator('[data-result-hero]')
   await expect(hero).toContainText('HR should pay you about')
+  // Arriving from the laid-off page, "laid off" starts answered: layoff pay and
+  // notice pay join the lines (IR Code s.70, 2026-12-03).
+  await expect(page.getByRole('switch', { name: /^My company ended my job \(layoff\)/ })).toBeChecked()
+  await expect(hero.locator('[data-estimate-line="retrenchment"]')).toContainText('15 days of basic (₹35,000 ÷ 30 × 15) for each of 7 years')
+  await expect(hero.locator('[data-estimate-line="notice-pay"]')).toContainText('One month of basic (₹35,000)')
+  await expect(hero).toContainText('₹1,22,500')
+  await expect(hero).toContainText('₹3,31,749')
+  await expect(hero.locator('[data-layoff-note]')).toContainText('Industrial Relations Code, 2020 s.70')
+  await expect(page.locator('[data-receipt]')).toContainText('Industrial Relations Code, 2020')
+  // A month's written notice takes notice pay away.
+  await page.getByRole('switch', { name: /^They gave me at least one month’s written notice/ }).click()
+  await expect(hero.locator('[data-estimate-line="notice-pay"]')).toHaveCount(0)
+  await expect(hero).toContainText('₹2,96,749')
+  // A mainly managerial role is outside the Code's "worker": no layoff lines, and the note says so.
+  await page.getByRole('switch', { name: /^I mainly manage people or do admin work/ }).click()
+  await expect(hero.locator('[data-estimate-line="retrenchment"]')).toHaveCount(0)
+  await expect(hero.locator('[data-layoff-note]')).toContainText('severance policy')
+  // Not laid off at all: back to salary and gratuity.
+  await page.getByRole('switch', { name: /^My company ended my job \(layoff\)/ }).click()
+  await expect(hero.locator('[data-layoff-note]')).toHaveCount(0)
   await expect(hero).toContainText('₹1,74,249')
   await expect(hero).not.toContainText('claimed')
   await hero.evaluate((el) => el.scrollIntoView({ block: 'start' }))

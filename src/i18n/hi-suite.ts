@@ -58,7 +58,7 @@ export const hiSuite: Record<string, string> = {
   'plan.act.summary': 'छोटा employer, दस से कम लोग?',
   'plan.act.hint': 'तो gratuity के लिए Code on Social Security आप पर लागू नहीं होता। अगर पिछले बारह महीनों में किसी भी दिन दस या ज़्यादा लोग थे, या employer कभी Code के तहत आ चुका है, तो Code अब भी लागू है। फिर भी company अपनी policy से gratuity दे सकती है।',
   'plan.act.none':
-    'जिस employer पर Code कभी लागू नहीं हुआ, उसके लिए Code कोई gratuity date तय नहीं करता। कानूनन कोई date आपको यहाँ नहीं रोक रही।',
+    'जिस employer पर Code कभी लागू नहीं हुआ, उसके लिए Code कोई gratuity date तय नहीं करता। क़ानूनन कोई date आपको यहाँ नहीं रोक रही।',
   'plan.hike.line': 'आपका hike {month} में आता है। {date} को या उससे पहले resign किया तो वह आपको नहीं मिलेगा।',
   'plan.cliffs.none': 'आगे कुछ नहीं है: इंतज़ार करने के लिए कोई gratuity या hike date नहीं।',
 
@@ -431,14 +431,14 @@ export const hiSuite: Record<string, string> = {
   'notice-buyout.days': 'Unserved दिन',
   'notice-buyout.basic': 'महीने का basic',
   'notice-buyout.gross': 'महीने का gross',
-  'notice-buyout.verdict.pay': 'बाक़ी notice के बदले पैसे देकर निकलने (buyout) में लगभग {amount} लगेगा। यह letter तय करती है, कोई कानून नहीं।',
+  'notice-buyout.verdict.pay': 'बाक़ी notice के बदले पैसे देकर निकलने (buyout) में लगभग {amount} लगेगा। यह letter तय करती है, कोई क़ानून नहीं।',
   'notice-buyout.verdict.recover': 'Unserved notice के बदले company आख़िरी हिसाब (F&F) से लगभग {amount} काट सकती है। Appointment letter check करें।',
   'notice-buyout.leaveDays': 'Notice के बदले लगाए गए leave days',
   'notice-buyout.leaveDaysHint': 'अगर offset करने नहीं देंगे तो 0 रखें। Unserved days से ज़्यादा कभी नहीं।',
   'notice-buyout.leaveApplied': '{days} leave days लगाए गए — {net} unserved days बचे। इनके बिना quote {before} है।',
   'notice-buyout.leaveCandidate': 'Leave को notice के बदले गिना जा सकता है या नहीं, यह आपका appointment letter और company policy तय करते हैं, कोई statute नहीं, और employer की सहमति ज़रूरी है (Delhi High Court, Adarsh Kalhia v. WAPCOS, 2026)। इस पर भरोसा करने से पहले लिखित में लें।',
   'notice-buyout.divisor':
-    'ज़्यादातर letters monthly figure को 30 से divide करती हैं, 26 से नहीं और actual calendar month से भी नहीं। यह contractual practice है, कानून नहीं।',
+    'ज़्यादातर letters monthly figure को 30 से divide करती हैं, 26 से नहीं और actual calendar month से भी नहीं। यह contractual practice है, क़ानून नहीं।',
   'notice-buyout.bothBases': 'दोनों bases, side by side',
   'notice-buyout.row.basic': 'Monthly basic पर',
   'notice-buyout.row.gross': 'Monthly cash gross पर',
@@ -589,7 +589,7 @@ export const hiSuite: Record<string, string> = {
   'resignation-letter.empIdHint': 'सिर्फ़ इसी page पर रहता है।',
   'resignation-letter.copyBlocked': 'Letter copy करने के लिए company, अपना role, अपने manager का नाम और अपना नाम भरें।',
   'resignation-letter.earliestJoin': 'दोनों गिनतियों में PF दफ़्तर (EPFO) के record में overlap के बिना सबसे जल्दी join date: {date} — यानी बाद वाले last working day के अगले दिन।',
-  'resignation-letter.epfo': 'ऊपर की दोनों गिनतियों में से कम से कम एक में आपकी नई join date last working day पर या उससे पहले है। PF दफ़्तर (EPFO) का portal अक्सर overlapping दिनों पर दो employers mark नहीं कर पाता — job छोड़ने की date (date of exit) record कराएं, या join date आगे बढ़ाएं। यह portal का behaviour है, कोई कानून नहीं।',
+  'resignation-letter.epfo': 'ऊपर की दोनों गिनतियों में से कम से कम एक में आपकी नई join date last working day पर या उससे पहले है। PF दफ़्तर (EPFO) का portal अक्सर overlapping दिनों पर दो employers mark नहीं कर पाता — job छोड़ने की date (date of exit) record कराएं, या join date आगे बढ़ाएं। यह portal का behaviour है, कोई क़ानून नहीं।',
   'resignation-letter.body.professional':
     'प्रिय {manager},\n\nकृपया इस letter को {company} में {role} के पद से मेरा resignation मानें, दिनांक {date}। Notice serve किया जाएगा। Last working day {lwd} होगा।\n\nएक written handover share किया जाएगा और एक clean transition के लिए उपलब्धता रहेगी। कृपया receipt और relieving process confirm करें।\n\nसादर',
   'resignation-letter.body.grateful':
@@ -942,7 +942,7 @@ export const hiSuite: Record<string, string> = {
   // ── Trust: receipts, the privacy line, and the pages about the site ──────
   'receipt.label': 'स्रोत:',
   'receipt.checked': '{items} ({date} को check किया)',
-  'receipt.convention': 'Convention है, कानून नहीं: {text}',
+  'receipt.convention': 'Convention है, क़ानून नहीं: {text}',
   'receipt.open': '{n} बातें अभी खुली हैं',
   'receipt.openOne': '1 बात अभी खुली है',
   'receipt.link': 'हम numbers कैसे check करते हैं',
@@ -952,7 +952,7 @@ export const hiSuite: Record<string, string> = {
   'ui.privacyLine': 'आप जो type करते हैं, वह कहीं नहीं भेजा जाता। यह इसी browser में save होता है ताकि दोबारा न लिखना पड़े।',
   'ui.privacyErase': 'मिटाएं',
   'ui.privacyCheck': 'कैसे check करें',
-  'ui.disclaimerContract': 'ये अनुमान हैं, tax या कानूनी सलाह नहीं। आपका अपना contract और letters ही तय करते हैं।',
+  'ui.disclaimerContract': 'ये अनुमान हैं, tax या क़ानूनी सलाह नहीं। आपका अपना contract और letters ही तय करते हैं।',
   'ui.resultHeading': 'आपका नतीजा',
   'resignation-letter.verdictNext': 'यह notice resign करने के अगले दिन से गिनता है, अदालतों का default। अगर आपका letter resignation के दिन को भी गिनता है, तो आपका last day एक दिन पहले है: {lwdNext}।',
 
@@ -983,13 +983,13 @@ export const hiSuite: Record<string, string> = {
   'about.what.p':
     'पूरा job switch, “बस, अब यहाँ नहीं” से नई नौकरी के पहले 90 दिन तक: offer असल में कितना देता है, resign करने से पहले ज़रूरी dates, manager और HR से क्या कहें, छोड़ते समय आपका कितना बनता है, और join करने के बाद PF, insurance और tax के काम।',
   'about.checks.title': 'Numbers कैसे check होते हैं',
-  'about.checks.p': 'हर tax और कानूनी नियम सीधे Act, notification या court के फ़ैसले से आता है, और ध्यान से बनाए गए AI agents हर number को उस text से मिलाते हैं। कोई इंसानी chartered accountant इन पर मुहर नहीं लगाता। जहाँ क़ानून कोई बात अभी खुली छोड़ता है, जवाब वह बताता है।',
+  'about.checks.p': 'हर tax और क़ानूनी नियम सीधे Act, notification या court के फ़ैसले से आता है, और ध्यान से बनाए गए AI agents हर number को उस text से मिलाते हैं। कोई इंसानी chartered accountant इन पर मुहर नहीं लगाता। जहाँ क़ानून कोई बात अभी खुली छोड़ता है, जवाब वह बताता है।',
   'about.promise.title': 'आपको इसकी क्या कीमत चुकानी है',
   'about.who.title': 'इसे कौन बनाता है',
   'about.who': 'Switch Karle को Kalpit Tiwari बनाते हैं।',
   'about.free':
     'यह free है। कोई paid version नहीं, कोई account नहीं बनाना, कोई backend server नहीं और कोई analytics नहीं। Tools आपके browser में चलते हैं।',
-  'about.advice': 'यह अनुमान देता है, tax या कानूनी सलाह नहीं।',
+  'about.advice': 'यह अनुमान देता है, tax या क़ानूनी सलाह नहीं।',
   'about.code': 'Source code public है, MIT licence के तहत।',
   'about.codeLink': 'GitHub पर source code पढ़ें',
   'about.more': 'Site के बारे में और',
@@ -1003,13 +1003,13 @@ export const hiSuite: Record<string, string> = {
     'कोई भी नियम सिर्फ़ primary document से आता है: Act, उसके तहत बने Rules, gazette notification, सरकारी rate chart या circular, या court का फ़ैसला। Tax blog से कभी नहीं, और AI की याददाश्त से भी कभी नहीं।',
   'sources.how.p2': 'Checking ध्यान से बनाए गए AI agents करते हैं। वे इन documents को खोलते हैं और हर number को section-by-section text से मिलाते हैं। “Source से check किया” का मतलब है कि उस date को यह मिलान हुआ। कोई इंसानी chartered accountant या lawyer इन पर मुहर नहीं लगाता। जहाँ क़ानून या अदालतें कोई बात खुली छोड़ती हैं, यह यहाँ और tool के जवाब के नीचे बताया जाता है।',
   'sources.how.p3':
-    'कुछ numbers कानून हैं ही नहीं, बस ज़्यादातर employers और letters ऐसे ही करते हैं। उन पर लिखा है “convention है, कानून नहीं”, और आपका अपना contract ही तय करता है।',
+    'कुछ numbers क़ानून हैं ही नहीं, बस ज़्यादातर employers और letters ऐसे ही करते हैं। उन पर लिखा है “convention है, क़ानून नहीं”, और आपका अपना contract ही तय करता है।',
   'sources.how.code': 'हर source उस code के पास भी लिखा है जो उसे इस्तेमाल करता है, और code public है।',
   'sources.checked.title': 'Source से check किए गए',
   'sources.open.title': 'अभी खुली बातें',
   'sources.open.intro': 'ये नियम इस्तेमाल हो रहे हैं, पर क़ानून या अदालतों ने इन्हें अभी तय नहीं किया, या हम primary document खोल नहीं पाए। इन पर टिका number provisional मानें।',
-  'sources.conventions.title': 'Convention है, कानून नहीं',
-  'sources.conventions.intro': 'कोई कानून इन्हें तय नहीं करता। ज़्यादातर employers और letters ऐसे ही करते हैं। आपका अपना contract ही तय करता है।',
+  'sources.conventions.title': 'Convention है, क़ानून नहीं',
+  'sources.conventions.intro': 'कोई क़ानून इन्हें तय नहीं करता। ज़्यादातर employers और letters ऐसे ही करते हैं। आपका अपना contract ही तय करता है।',
   'sources.corrections.title': 'सुधार',
   'sources.corrections.intro': 'इस site ने जो numbers और citations कभी ग़लत दिखाए, और हर एक किस date को ठीक हुआ।',
   'sources.checkedOn': '{date} को check किया',
@@ -1017,7 +1017,7 @@ export const hiSuite: Record<string, string> = {
   'sources.labelledOn': '{date} को label किया',
   'sources.usedBy': 'इनमें इस्तेमाल: {tools}',
   'sources.status.verified': 'Source से check किया',
-  'sources.status.convention': 'Convention है, कानून नहीं',
+  'sources.status.convention': 'Convention है, क़ानून नहीं',
 
   'source.ita-new-regime': 'नया tax regime',
   'source.ita-rebate': 'Rebate: ₹12 lakh taxable income तक कोई tax नहीं, उसके ठीक ऊपर marginal relief के साथ',
@@ -1084,7 +1084,7 @@ export const hiSuite: Record<string, string> = {
     'Resignation पर leave encashment को पूरी तरह taxable दिखाया गया था, एक repealed section के हवाले से। Income-tax Act, 2025 के s.19(1) के तहत यह ₹25 lakh तक exempt है, retirement की तरह ही।',
   'corrections.pt-ka': 'Karnataka का professional tax ₹2,400 साल दिखाया गया था। 1 April 2025 से यह ₹2,500 है (February में ₹300)।',
   'corrections.gratuity-code':
-    'Gratuity को 1972 के पुराने gratuity कानून के हवाले से बताया गया था, जो 21 November 2025 को repeal हो गया। अब यह Code on Social Security, 2020 के हवाले से है, और रक़म को कम से कम इतनी दिखाया जाता है।',
+    'Gratuity को 1972 के पुराने gratuity क़ानून के हवाले से बताया गया था, जो 21 November 2025 को repeal हो गया। अब यह Code on Social Security, 2020 के हवाले से है, और रक़म को कम से कम इतनी दिखाया जाता है।',
   'corrections.gratuity-working-days':
     'Gratuity की 190 / 240 दिन की गिनती calendar days से हो रही थी। Code असल में काम किए दिन गिनता है, इसलिए दिखाई गई date 40 से 76 दिन पहले थी। अब working days गिने जाते हैं।',
   'corrections.hra-eight-cities':
@@ -1132,7 +1132,7 @@ export const hiSuite: Record<string, string> = {
   'terms.title': 'शर्तें',
   'terms.description': 'Switch Karle अनुमान देता है, सलाह नहीं। इसका मतलब क्या है, और फ़ैसला कौन करता है।',
   'terms.estimates':
-    'यहाँ सब कुछ अनुमान है, tax, कानूनी या financial सलाह नहीं। किसी अहम फ़ैसले से पहले chartered accountant या lawyer से check करें।',
+    'यहाँ सब कुछ अनुमान है, tax, क़ानूनी या financial सलाह नहीं। किसी अहम फ़ैसले से पहले chartered accountant या lawyer से check करें।',
   'terms.contract':
     'आपका अपना contract, offer letter और payroll ही तय करते हैं। जहाँ कोई tool convention इस्तेमाल करता है, जैसे notice pay ÷ 30, leave ÷ 26 या ÷ 30, या last working day कैसे गिना जाए, वहाँ आपके documents ही मान्य हैं।',
   'terms.fy': 'Tax के नियम FY 2026-27 के हैं। कुछ बातें अभी खुली हैं, और “हम numbers कैसे check करते हैं” उनकी list देता है।',
@@ -1145,7 +1145,7 @@ export const hiSuite: Record<string, string> = {
   'sourceNote.tax-slabs':
     "Budget 2026 ने slab rates, rebate, surcharge और cess नहीं बदले। हमारा code Act का नाम लेता है, पर slab table का section अभी तय नहीं करता।",
   'sourceNote.gratuity-accrual':
-    "कोई कानून इसे तय नहीं करता। यह 15/26 ÷ 12 है, जिस तरह payroll साल की gratuity को बारह महीनों में बाँटता है।",
+    "कोई क़ानून इसे तय नहीं करता। यह 15/26 ÷ 12 है, जिस तरह payroll साल की gratuity को बारह महीनों में बाँटता है।",
   'sourceNote.pt-TN':
     "Chennai का rate। Tamil Nadu के दूसरे शहर अपना rate ख़ुद तय करते हैं।",
   'sourceNote.pt-other': 'अभी primary source से check नहीं किया, क्योंकि states की official sites नहीं खुलीं: Maharashtra, Gujarat, Andhra Pradesh, West Bengal और Kerala की amounts। Delhi, Haryana, Uttar Pradesh और Rajasthan ₹0 दिखाते हैं क्योंकि कोई professional-tax Act नहीं मिला, जो यह साबित नहीं करता कि कोई नहीं है। Jharkhand, Chhattisgarh, Meghalaya, Tripura और बाक़ी states ₹0 पर छोड़े गए हैं।',
@@ -1153,14 +1153,14 @@ export const hiSuite: Record<string, string> = {
   'sourceNote.gratuity-wages': '“Wages” basic + DA से शुरू होती हैं, और बाक़ी pay अगर कुल के आधे से ज़्यादा हो तो ऊपर वाला हिस्सा वापस जोड़ा जाता है। HRA, conveyance, LTA, employer PF और statutory bonus उस आधे में गिने जाते हैं; variable pay, ESOPs और reimbursements नहीं (Labour Ministry FAQs)। सादा “special allowance” गिना जाए या नहीं, यह तय नहीं है। Tool सिर्फ़ basic + DA लेता है, इसलिए असली रक़म इसके figure से कम नहीं होगी, ज़्यादा हो सकती है।',
   'sourceNote.gratuity-cap': 's.53(3) gratuity को notified amount पर cap करता है। 2018 का notification (₹20 lakh) s.164(2)(a) के तहत लागू रहता है, और Labour Ministry ₹20 lakh confirm करता है। कोई ऊँची limit notify नहीं हुई।',
   'sourceNote.leave-daily-rate':
-    "कोई कानून daily rate तय नहीं करता। आपके employer की leave policy तय करती है।",
+    "कोई क़ानून daily rate तय नहीं करता। आपके employer की leave policy तय करती है।",
   'sourceNote.notice-buyout-divisor':
-    "कोई कानून basis या ÷ 30 तय नहीं करता। Code on Wages का proviso दस या ज़्यादा employees के एक साथ ग़ैरहाज़िर होने पर लागू है, एक व्यक्ति के resignation पर नहीं। आपका contract तय करता है।",
+    "कोई क़ानून basis या ÷ 30 तय नहीं करता। Code on Wages का proviso दस या ज़्यादा employees के एक साथ ग़ैरहाज़िर होने पर लागू है, एक व्यक्ति के resignation पर नहीं। आपका contract तय करता है।",
   'sourceNote.unpaid-leave-divisor':
-    "कोई कानून ÷ 30 तय नहीं करता। Code on Wages ग़ैरहाज़िरी की कटौती को ग़ैरहाज़िर दिनों के अनुपात तक, और सारी कटौतियों को wages के 50% तक सीमित करता है।",
+    "कोई क़ानून ÷ 30 तय नहीं करता। Code on Wages ग़ैरहाज़िरी की कटौती को ग़ैरहाज़िर दिनों के अनुपात तक, और सारी कटौतियों को wages के 50% तक सीमित करता है।",
   'sourceNote.last-working-day': 'Resignation notice पर कोई statute लागू नहीं होता। Section 9 Central Acts पर लागू है, contracts पर नहीं। Supreme Court ने Haru Das Gupta में किसी date “से” गिनी गई अवधि का पहला दिन छोड़ा, इसलिए हम भी छोड़ते हैं। आपके letter के शब्द तय करते हैं।',
   'sourceNote.clawback-gross':
-    "कोई कानून वापसी तय नहीं करता: gross रक़म माँगना contract का चलन है। Joining bonus पर salary की तरह tax लगता है।",
+    "कोई क़ानून वापसी तय नहीं करता: gross रक़म माँगना contract का चलन है। Joining bonus पर salary की तरह tax लगता है।",
   'sourceNote.clawback-later-year': 'आपका employer उसी tax year में TDS adjust कर सकता है। बाद के साल में लौटाने पर कोई section लागू नहीं होता, पर tax tribunals उस बाद वाले साल की salary को सच में लौटाई गई रक़म से घटाने देते हैं (ITAT Delhi, 2026; ITAT Mumbai, 2026)। पहले भरा tax वापस नहीं मिलता। लौटाने का proof रखें; हो सकता है आपके Form 16 में यह न दिखे।',
   'sourceNote.esop-perquisite': 'Finance Act 2026 से amended Act से check किया गया: ये sections नहीं बदले। Job छोड़ने पर start-up की deferral ख़त्म हो जाती है; tax फिर 14 दिन में देना होता है (s.289(3))।',
   'sourceNote.form16-combined': 'हर व्यक्ति के लिए एक standard deduction, हर employer की कुल salary पर (s.19(1) Sl. 2; s.15(2) पुराने employer को भी गिनता है)। Tool बाक़ी deductions और exemptions छोड़ देता है, इसलिए दिखाया गया gap ऊपरी अनुमान है।',
@@ -1300,10 +1300,31 @@ export const hiSuite: Record<string, string> = {
   'fnf-checker.estimate.mail':
     'Subject: Full and final settlement statement\n\nDear HR team,\n\nMy last working day is {lwd}. Please send me my full and final settlement statement, showing how each line is worked out{gratuity}, and the date the money will reach my bank.\n\nBy my own estimate, about {amount} is due before tax and PF.\n\nThank you,',
   'fnf-checker.estimate.mailGratuity': ', with gratuity as its own line',
+  'fnf-checker.estimate.laidOff': 'Company ने मेरी नौकरी ख़त्म की (layoff)',
+  'fnf-checker.estimate.laidOffHint': 'Resign करने, fixed-term contract ख़त्म होने या misconduct पर निकाले जाने पर यह लागू नहीं होता।',
+  'fnf-checker.estimate.noticeGiven': 'उन्होंने कम से कम एक महीने का लिखित notice दिया',
+  'fnf-checker.estimate.notWorker': 'मेरा काम मुख्य रूप से लोगों को manage करना या admin का है, या मैं दूसरों को supervise करता/करती हूं और महीने में ₹18,000 से ज़्यादा कमाता/कमाती हूं',
+  'fnf-checker.estimate.notWorkerHint': 'क़ानून की layoff pay engineers, analysts, sales, support और बाक़ी staff को मिलती है। इन roles को नहीं।',
+  'fnf-checker.estimate.line.retrenchment': 'Layoff pay (retrenchment compensation)',
+  'fnf-checker.estimate.retrenchmentHow': 'हर साल के लिए 15 दिन की basic ({basic} ÷ 30 × 15), {years} साल। 6 महीने से ज़्यादा को पूरा साल गिना जाता है।',
+  'fnf-checker.estimate.line.notice-pay': 'Notice pay (एक महीने का notice नहीं मिला)',
+  'fnf-checker.estimate.noticePayHow': 'एक महीने की basic ({basic})। आपका contract इससे ज़्यादा दे सकता है, जैसे एक महीने का gross।',
+  'fnf-checker.estimate.layoffFloor': 'Layoff pay और notice pay basic pay पर निकाले गए हैं, जो क़ानून की सबसे कम रकम है (Industrial Relations Code, 2020 s.70)। क़ानून आपकी pay का और हिस्सा भी गिन सकता है, इसलिए असली रकम ज़्यादा हो सकती है, कम नहीं।',
+  'fnf-checker.estimate.layoffUnderYear': 'इन dates पर layoff pay नहीं बनती: क़ानून में एक साल की नौकरी चाहिए। अगर पिछले 12 महीनों में आपने 240 दिन काम किया है, तो वह एक साल गिना जाता है, इसलिए HR से पूछें।',
+  'fnf-checker.estimate.layoffNotWorker': 'क़ानून की layoff pay मुख्य रूप से managerial या admin roles, या ₹18,000 महीने से ज़्यादा कमाने वाले supervisors को नहीं मिलती। HR से company की severance policy लिखित में माँगें।',
+  'fnf-checker.estimate.notIncludedLaidOff': 'यह tax और PF कटने से पहले की रकम है। इसमें शामिल नहीं: क़ानून से ज़्यादा मिलने वाली severance, bonus और reimbursements। हर एक के बारे में HR से पूछें।',
+  'fnf-checker.estimate.mailLayoff': ', with retrenchment compensation under s.70 of the Industrial Relations Code, 2020 as its own line',
+  'fnf-checker.estimate.mailLayoffGratuity': ', with gratuity and retrenchment compensation under s.70 of the Industrial Relations Code, 2020 as their own lines',
+  'source.retrenchment': 'Layoff pay और notice pay',
+  'source.retrenchment-day': 'Layoff pay का एक दिन = महीने की basic ÷ 30',
   'fnf-checker.estimate.mailCopy': 'Email copy करें',
   'hero.fnf-checker.estimate': 'HR को आपको लगभग इतना देना चाहिए',
   'hero.fnf-checker.estimate.owe': 'आपको उन्हें लगभग इतना देना पड़ सकता है',
   'source.final-month-salary': 'आख़िरी महीने की salary: monthly gross ÷ उस महीने के दिन × last day तक के दिन',
+  'sourceNote.retrenchment':
+    'यह "worker" पर लागू होता है: मुख्य रूप से managerial या administrative role वाले, या ₹18,000 महीने से ज़्यादा पाने वाले supervisor इसमें नहीं आते (s.2(zr); कोई ऊँची limit notify नहीं हुई, Labour Ministry FAQs 25.10.2026 तक)। एक साल की नौकरी चाहिए, या पिछले 12 महीनों में 240 दिन का काम (s.66)। Average pay Code की wages की परिभाषा पर बनती है, इसलिए basic + DA सबसे कम रकम है। 21 November 2025 से लागू।',
+  'sourceNote.retrenchment-day':
+    'Code हर साल के लिए 15 दिन की average pay कहता है, पर यह नहीं कि महीने से एक दिन कैसे निकालें। हम 30 से भाग देते हैं, जो आम तरीक़ों में कम वाला है; कुछ employers 26 से भाग देते हैं, जिससे ज़्यादा मिलता है।',
   'sourceNote.final-month-salary': 'अधूरे महीने की pay कैसे दी जाए, यह किसी क़ानून में तय नहीं है। हम calendar days गिनते हैं। आपका employer इसकी जगह 30 दिन या working days ले सकता है।',
   'door.notice.when.resignation-letter': 'अभी resign नहीं किया:',
   'notice-tracker.link.handover': 'Handover note लिखें',

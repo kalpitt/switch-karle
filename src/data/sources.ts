@@ -56,6 +56,7 @@ const ITA_2025_ICAI = 'https://resource.cdn.icai.org/87647dtc-aps2139-inceome-ta
 const IT_RULES_2026 =
   'https://www.incometaxindia.gov.in/documents/81799/11848482/En-Notified-IT-Rules-2026-20-03-2026.pdf'
 const SS_CODE = 'https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf'
+const IR_CODE = 'https://www.labour.gov.in/static/uploads/2025/07/682a44b5426bff2c1f4943ee1b2fd566.pdf'
 const WAGES_CODE = 'https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf'
 
 export const SOURCES: readonly SourceEntry[] = [
@@ -397,6 +398,28 @@ export const SOURCES: readonly SourceEntry[] = [
     where: 'src/engine/fnf.ts',
   },
   {
+    // Layoff pay (2026-12-03), estimate mode when the person says they were laid off.
+    id: 'retrenchment',
+    doc: 'Industrial Relations Code, 2020',
+    section: 's.70',
+    citation: 'Industrial Relations Code, 2020 (Act 35 of 2020) s.70(a), s.70(b), s.2(d), s.2(zq), s.2(zr), s.66',
+    url: IR_CODE,
+    note: true,
+    status: 'verified',
+    checked: '2026-12-03',
+    where: 'src/engine/retrenchment.ts',
+  },
+  {
+    id: 'retrenchment-day',
+    doc: '',
+    section: '',
+    citation: 'Industrial Relations Code, 2020 s.70(b)',
+    note: true,
+    status: 'convention',
+    checked: '2026-12-03',
+    where: 'src/engine/retrenchment.ts',
+  },
+  {
     // Estimate mode only (2026-11-28): the last month's pay without a sheet.
     // No document applies, so no citation; the note says so.
     id: 'final-month-salary',
@@ -593,6 +616,8 @@ export const TOOL_SOURCES = {
     'leave-daily-rate',
     'wages-on-exit',
     'gratuity-payment-time',
+    'retrenchment',
+    'retrenchment-day',
   ],
   'form16-shock': [...TAX, 'form16-combined', 'advance-tax-interest', 'form-122'],
   'epf-transfer': ['epf-five-years', 'epf-tds', 'epf-interest-after-exit'],
@@ -615,6 +640,9 @@ export const FNF_MODE_SOURCES = {
   checker: [...GRATUITY, 'leave-encashment-exempt', 'notice-buyout-divisor', 'unpaid-leave-divisor'],
   estimate: [...GRATUITY, 'final-month-salary', 'leave-daily-rate', 'unpaid-leave-divisor', 'wages-on-exit', 'gratuity-payment-time'],
 } as const satisfies Record<string, readonly string[]>
+
+/** Added to the estimate's receipt only when the person says they were laid off. */
+export const FNF_LAYOFF_SOURCES = ['retrenchment', 'retrenchment-day'] as const
 
 /**
  * Rules a tool adds to its receipt at render time, so they are not in its
