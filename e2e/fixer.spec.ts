@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
-// The profile fixer (decided 2026-11-26). The Worker is not part of the static
-// build, so these tests answer /api/fix themselves and check what the page sends:
-// never a name, a phone number or an email.
-import { expect, test, type Page, type Request } from '@playwright/test'
+// The profile fixer (decided 2026-11-26; own-AI mode 2026-12-03). The page builds
+// a prompt for the person's own AI and sends nothing: these tests check the prompt
+// never holds a name, a phone number or an email, and that no request goes out.
+import { expect, test, type Page } from '@playwright/test'
 import JSZip from 'jszip'
 
 const RESUME = `Ravi Kumar Verma
@@ -14,32 +14,6 @@ Technology Analyst, a large IT services company (2020 - 2025)
 - Wrote SQL queries to merge 3 data sources into one daily report.
 
 Skills: SQL, Power BI, Excel, Python`
-
-const FIX = {
-  roles: [
-    { title: 'Data Analyst', fit: 'strong', why: 'SQL and Power BI reporting for a bank.' },
-    { title: 'BI Developer', fit: 'good', why: 'Built 12 dashboards.' },
-  ],
-  role: 'Data Analyst',
-  naukriHeadline: 'Data Analyst | SQL, Power BI | 12 dashboards for a banking client',
-  linkedinHeadline: 'Data Analyst | SQL, Power BI, Python',
-  skills: ['SQL', 'Power BI', 'Excel'],
-  worthShowing: ['Tableau'],
-  bullets: [
-    {
-      before: 'Built 12 Power BI dashboards used by the risk team.',
-      after: 'Built 12 Power BI dashboards that the risk team uses every day.',
-      hint: '',
-    },
-    {
-      before: 'Responsible for end-to-end delivery of weekly reports for a banking client.',
-      after: null,
-      hint: 'How many reports a week? Add it if you know.',
-    },
-  ],
-  gap: 'Data Analyst posts ask for Python projects; your resume names Python once.',
-  missing: ['How many people used the dashboards?'],
-}
 
 async function open(page: Page) {
   await page.goto('/fix-my-profile/')
@@ -55,43 +29,44 @@ function trackErrors(page: Page) {
   return errors
 }
 
-test('a pasted resume goes out without name, phone, email or link, and the fixes come back', async ({ page }) => {
+test('a pasted resume becomes a prompt without name, phone, email or link, and nothing is sent', async ({ page }) => {
   const errors = trackErrors(page)
-  const sent: Record<string, string>[] = []
-  await page.route('**/api/fix', async (route) => {
-    sent.push(route.request().postDataJSON() as Record<string, string>)
-    await route.fulfill({ json: { fix: FIX } })
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() !== 'GET') sent.push(`${r.method()} ${r.url()}`)
   })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await open(page)
 
   await page.getByLabel('Your resume').fill(RESUME)
   await expect(page.locator('[data-removed]')).toContainText('your name')
   await expect(page.locator('[data-removed]')).toContainText('phone')
+  await page.getByLabel(/Role you want next/).fill('BI Developer')
   await page.locator('[data-fix-go]').click()
 
-  await expect(page.getByRole('heading', { name: 'Your fixes for Data Analyst' })).toBeVisible()
-  await expect(page.getByText(FIX.naukriHeadline)).toBeVisible()
-  await expect(page.getByText(/Kept as is/)).toBeVisible()
-
-  expect(sent).toHaveLength(1)
-  const body = JSON.stringify(sent[0])
+  await expect(page.getByRole('heading', { name: 'Your prompt is ready' })).toBeVisible()
+  await page.getByRole('button', { name: 'Copy prompt' }).click()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toContain('Built 12 Power BI dashboards used by the risk team.')
+  expect(copied).toContain('<role>BI Developer</role>')
   for (const secret of ['Ravi Kumar Verma', 'ravi.verma@example.com', '98765', 'linkedin.com']) {
-    expect(body).not.toContain(secret)
+    expect(copied).not.toContain(secret)
   }
-  expect(body).toContain('Built 12 Power BI dashboards used by the risk team.')
+  await expect(page.locator('[data-open-ai="chatgpt"]')).toHaveAttribute('href', 'https://chatgpt.com/')
+  await expect(page.locator('[data-open-ai="gemini"]')).toHaveAttribute('href', 'https://gemini.google.com/app')
 
-  // Another role redoes the fixes for it.
-  const next = page.waitForRequest('**/api/fix')
-  await page.getByRole('button', { name: /^BI Developer/ }).click()
-  expect(((await next) as Request).postDataJSON()).toMatchObject({ role: 'BI Developer' })
+  // A job post goes into the prompt too.
+  await page.getByRole('button', { name: /Add one job post/ }).click()
+  await page.getByLabel('Paste the job post').fill('Talent Acquisition Specialist. We need 3+ years hiring.')
+  await expect(page.locator('[data-fix-prompt]')).toContainText('Talent Acquisition Specialist')
 
-  // Nothing is saved on the device: a resume does not belong in a work browser.
+  // Nothing leaves the page, and nothing is saved on the device.
+  expect(sent).toEqual([])
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('switchkarle.')))).toEqual([])
   expect(errors).toEqual([])
 })
 
-test('the add-ons: notice answer, referral message, share link with no resume in it', async ({ page }) => {
-  await page.route('**/api/fix', (route) => route.fulfill({ json: { fix: FIX } }))
+test('the add-ons: notice answer and a share link with no resume in it', async ({ page }) => {
   await open(page)
   await page.getByLabel('Your resume').fill(RESUME)
   await page.locator('[data-fix-go]').click()
@@ -101,9 +76,6 @@ test('the add-ons: notice answer, referral message, share link with no resume in
   await page.getByRole('button', { name: '90 days' }).click()
   await expect(page.getByText(/My notice period is 90 days/)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Write a referral message' }).click()
-  await expect(page.getByText(/Data Analyst roles at your company/)).toBeVisible()
-
   const href = (await page.locator('[data-fix-share]').getAttribute('href'))!
   expect(href.startsWith('https://wa.me/?text=')).toBe(true)
   const text = decodeURIComponent(href.slice('https://wa.me/?text='.length))
@@ -111,30 +83,12 @@ test('the add-ons: notice answer, referral message, share link with no resume in
   expect(text).not.toContain('SQL')
 })
 
-test('when the free AI is busy, it offers a prompt for your own AI, without your contact details', async ({ page }) => {
-  await page.route('**/api/fix', (route) => route.fulfill({ status: 503, json: { error: 'busy' } }))
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await open(page)
-  await page.getByLabel('Your resume').fill(RESUME)
-  await page.locator('[data-fix-go]').click()
-  await expect(page.locator('[data-fix-error="busy"]')).toBeVisible()
-  await page.getByRole('button', { name: 'Copy for my AI' }).click()
-  const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied).toContain('Built 12 Power BI dashboards')
-  expect(copied).not.toContain('ravi.verma@example.com')
-})
-
 test('the button waits for a whole resume', async ({ page }) => {
-  let calls = 0
-  await page.route('**/api/fix', (route) => {
-    calls++
-    return route.fulfill({ json: { fix: FIX } })
-  })
   await open(page)
   await page.getByLabel('Your resume').fill('Data analyst, five years.')
   await expect(page.getByText(/looks incomplete/)).toBeVisible()
   await page.locator('[data-fix-go]').click({ force: true })
-  expect(calls).toBe(0)
+  await expect(page.locator('[data-fix-result]')).toHaveCount(0)
 })
 
 /** A one-page PDF with real text in it, small enough to write by hand. */
@@ -207,13 +161,4 @@ test('an old .doc file gets a plain answer', async ({ page }) => {
   await open(page)
   await page.locator('[data-resume-file]').setInputFiles({ name: 'resume.doc', mimeType: 'application/msword', buffer: Buffer.from('x') })
   await expect(page.getByText(/only read PDF or Word \(\.docx\) files/)).toBeVisible()
-})
-
-test('with no AI server on the route, the page says so and offers your own AI', async ({ page }) => {
-  // GitHub Pages answers a POST with 405 and HTML when the Worker is not there.
-  await page.route('**/api/fix', (route) => route.fulfill({ status: 405, contentType: 'text/html', body: '<html>405</html>' }))
-  await open(page)
-  await page.getByLabel('Your resume').fill(RESUME)
-  await page.locator('[data-fix-go]').click()
-  await expect(page.locator('[data-fix-error="notFound"]')).toBeVisible()
 })

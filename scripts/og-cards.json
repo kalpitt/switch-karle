@@ -289,9 +289,9 @@
     "name": "fix-my-profile",
     "slug": "fix-my-profile",
     "title": "Fix your profile for more recruiter calls",
-    "sub": "Paste or upload your resume. Get Naukri and LinkedIn headlines, skills and sharper resume lines to copy. Free, no login.",
+    "sub": "Paste your resume. Get a prompt that makes your own ChatGPT or Gemini rewrite your Naukri and LinkedIn profile. Nothing is sent.",
     "pill": "Free. No login. Made for India.",
-    "v": "bb8dff55"
+    "v": "8a9e9504"
   },
   {
     "name": "redactor",
