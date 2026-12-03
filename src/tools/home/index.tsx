@@ -45,14 +45,14 @@ function Home() {
         {t('app.footer.badge')}
       </p>
 
-      <h2 className="mt-8 font-display text-[21px] font-bold leading-snug tracking-[-0.01em] text-ink">{t('home.question')}</h2>
-      <ul className="mt-3 space-y-2.5">
+      <h2 className="mt-6 font-display text-[21px] font-bold leading-snug tracking-[-0.01em] text-ink">{t('home.question')}</h2>
+      <ul className="mt-3 space-y-2">
         {DOORS.map((door) => (
           <li key={door.id}>
             <a
               href={withLang(lang, doorPath(door.id))}
               data-door-card={door.id}
-              className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-line-strong bg-card px-4 py-3 transition-colors hover:border-field sm:px-5"
+              className="group flex min-h-[64px] items-center gap-3 rounded-2xl border border-line-strong bg-card px-4 py-2.5 transition-colors hover:border-field sm:px-5"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[16px] font-bold leading-snug text-ink group-hover:underline group-hover:underline-offset-2">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { BUILD_DAY } from '../../lib/useToday'
 import { addDays, epfoDateOverlap, lastWorkingDay } from '../../engine/dates'
 import { IslandRoot } from '../../components/IslandRoot'
 import {
@@ -65,7 +66,7 @@ function Body() {
     role: '',
     yourName: '',
     empId: '',
-    resignDate: todayISO(),
+    resignDate: BUILD_DAY,
     noticeDays: 90,
     newJoinDate: '',
     tone: 'professional',

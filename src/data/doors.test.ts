@@ -32,13 +32,22 @@ describe('the five doors (visitors call them steps)', () => {
     }
   })
 
-  it('keep the chosen lead tool (decision D3, 2026-11-16; offer changed by decision C, 2026-11-28)', () => {
+  it('keep the chosen lead tool (decision D3, 2026-11-16; offer changed by decision C, 2026-11-28; notice by the 2026-11-19 follow-ups, built 2026-11-28; joining by round 6, 2026-12-02)', () => {
     expect(DOORS.map((door) => [door.id, door.lead])).toEqual([
       ['leaving', PLAN_PAGE],
       ['applying', 'real-hike'],
       ['offer', 'real-hike'],
-      ['notice', 'resignation-letter'],
-      ['joining', 'epf-transfer'],
+      ['notice', 'notice-tracker'],
+      ['joining', 'joining-checklist'],
+    ])
+  })
+
+  it('keep the resignation letter on the notice step, first under the lead', () => {
+    expect(DOORS.find((door) => door.id === 'notice')!.also).toEqual([
+      'resignation-letter',
+      'fnf-checker',
+      'manager-script',
+      'offer-goes-cold',
     ])
   })
 
@@ -102,7 +111,7 @@ describe('doorListSections (/tools/ rows)', () => {
       .rows.map((r) => (r.kind === 'plan' ? 'plan' : r.kind === 'tool' ? r.tool.slug : `wts:${r.situations.map((s) => s.slug).join('+')}`))
 
   it('folds each door’s What to say scripts into one row, named for the door', () => {
-    expect(rows('applying').filter((r) => r.startsWith('wts:'))).toEqual(['wts:expected-ctc+recruiter-followup'])
+    expect(rows('applying').filter((r) => r.startsWith('wts:'))).toEqual(['wts:expected-ctc+notice-period-reply+recruiter-followup'])
     expect(rows('offer').filter((r) => r.startsWith('wts:'))).toEqual(['wts:decline-accepted'])
     expect(rows('notice').filter((r) => r.startsWith('wts:'))).toEqual([
       'wts:manager-script+counter-offer-reply+early-release+buyout-ask',

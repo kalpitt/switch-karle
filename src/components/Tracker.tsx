@@ -33,6 +33,7 @@ import { TOOLS } from '../data/tools'
 import { formatLPA } from '../engine/format'
 import { useLang, useT } from '../i18n'
 import { todayIso } from '../lib/today'
+import { useToday } from '../lib/useToday'
 import { formatDate } from '../lib/formatDate'
 import { Card, NumberField, Select, TextArea, TextField } from './ui'
 import { EraseData } from './EraseData'
@@ -207,7 +208,8 @@ export function Tracker() {
     setRestoreFeedback(t('sweep.added', { n: candidates.length }))
   }
 
-  const coverage = useMemo(() => coverageState(sweeps, { today: todayIso() }), [sweeps])
+  const today = useToday()
+  const coverage = useMemo(() => coverageState(sweeps, { today }), [sweeps, today])
 
   const coverageText = useMemo(() => {
     if (coverage.status === 'never') {
@@ -466,7 +468,8 @@ export function Tracker() {
  */
 function EmptyState() {
   const t = useT()
-  const examples = useMemo(() => exampleApplications(todayIso(), (key) => t(key)), [t])
+  const today = useToday()
+  const examples = useMemo(() => exampleApplications(today, (key) => t(key)), [t, today])
   const grouped = useMemo(() => {
     const g: Record<Stage, Application[]> = {
       researching: [],
@@ -642,7 +645,8 @@ function ApplicationFormPanel({
     formRef.current?.querySelector<HTMLInputElement>('input')?.focus()
   }, [])
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }))
-  const canSave = form.company.trim() !== '' && form.role.trim() !== ''
+  // A role is optional: someone at the start has a company in mind and no job title yet.
+  const canSave = form.company.trim() !== ''
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -670,7 +674,7 @@ function ApplicationFormPanel({
       <form ref={formRef} onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <TextField label={t('tracker.field.company.label')} value={form.company} onChange={(v) => set({ company: v })} required />
-          <TextField label={t('tracker.field.role.label')} value={form.role} onChange={(v) => set({ role: v })} required />
+          <TextField label={t('tracker.field.role.label')} value={form.role} onChange={(v) => set({ role: v })} />
           <Select
             label={t('tracker.field.stage.label')}
             value={form.stage}
@@ -716,7 +720,7 @@ function ApplicationFormPanel({
         <TextArea label={t('tracker.field.notes.label')} value={form.notes} onChange={(v) => set({ notes: v })} />
         <div className="flex gap-2">
           {/* Never disabled: a disabled button leaves the tab order and explains nothing.
-              Pressing it with a blank Company or Role lets the browser point at the field. */}
+              Pressing it with a blank Company lets the browser point at the field. */}
           <button
             type="submit"
             className="min-h-[44px] rounded-xl bg-ink hover:bg-ink-hover px-4 py-2.5 text-[14px] font-bold text-white transition-transform active:scale-[0.98]"
@@ -804,7 +808,8 @@ function ApplicationCard({
   const [archiving, setArchiving] = useState(false)
   const STAGE_LABEL = useStageLabel()
   const idx = STAGE_ORDER.indexOf(app.stage)
-  const isOverdue = !!app.nextActionDate && app.nextActionDate < todayIso()
+  const today = useToday()
+  const isOverdue = !!app.nextActionDate && app.nextActionDate < today
   const hasChips =
     !!app.appliedOn || !!app.ctcDiscussedAnnual || !!app.noticePeriodDays || !!app.source || !!app.insights?.length
   const actions = STAGE_ACTIONS[app.stage] ?? []
@@ -815,7 +820,7 @@ function ApplicationCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-[14px] font-bold leading-tight">{app.company}</p>
-          <p className="text-[14px] leading-relaxed text-ink-soft">{app.role}</p>
+          {app.role && <p className="text-[14px] leading-relaxed text-ink-soft">{app.role}</p>}
         </div>
         <span className="shrink-0 rounded-full bg-paper px-2 py-0.5 text-[12px] font-semibold text-ink-soft lg:hidden">
           {STAGE_LABEL[app.stage]}
@@ -983,7 +988,7 @@ function ArchivedApplicationCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-bold leading-tight text-ink-soft">{app.company}</p>
-          <p className="text-[13px] text-ink-faint">{app.role}</p>
+          {app.role && <p className="text-[13px] text-ink-faint">{app.role}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {reason && (

@@ -12,7 +12,7 @@ import {
 } from '../../engine/switchCalendar'
 import { gratuity, GRATUITY_CAP } from '../../engine/gratuity'
 import { formatINR } from '../../engine/format'
-import { isIsoDate, lastWorkingDay } from '../../engine/dates'
+import { addMonths, isIsoDate, lastWorkingDay } from '../../engine/dates'
 import { loadCurrentJob, rememberCurrentJob, type CurrentJob } from '../../data/currentJob'
 import { erasePlan, loadPlan, savePlan, tickAction, untickAction, type ActionId, type Plan } from '../../data/plan'
 import { TOOL_SOURCES } from '../../data/sources'
@@ -193,7 +193,6 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
   const problems = answerProblems(answers.joinDate, answers.noticePeriodDays, today)
   const weekMatters = weekChangesADate(forkCliffs, input.asOf, input.noticePeriodDays)
   const speak = gratuityToSpeakOf(forkCliffs, job.workWeekDays, weekMatters)
-  const reachable = dateStepReachable(coveredByAct, forkCliffs.length === 2, job.workWeekDays, weekMatters)
   // What resigning too early would cost, from the cliffs already computed, so
   // "you keep {what}" is never false when the hike was skipped.
   const aheadWhat = whatIsAhead(result.cliffs, input.asOf, input.noticePeriodDays)
@@ -201,16 +200,27 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
     result.earliestCleanDate != null && aheadWhat != null ? { date: result.earliestCleanDate, what: aheadWhat } : null
 
   const fmt = (iso: string) => formatLongDate(iso, lang)
+  // Five full years from joining, the engine's own flip date when the
+  // 4-years-plus reading does not apply: named beside the earlier date so the
+  // visitor can compare the two (round 3, S1).
+  const fiveYearDate = isIsoDate(answers.joinDate) ? fmt(addMonths(answers.joinDate, 60)) : ''
 
   // ---- writes. Every one of these is a button the user pressed. ----
 
-  function submitQuestions() {
+  /**
+   * "See my options", and a tap on a work week once the answers have no
+   * errors (round 3, 1.1): the week just tapped is passed in, because the
+   * state it was saved to is not read back until the next render.
+   */
+  function submitQuestions(chosenWeek?: 5 | 6) {
     if (today === '') return
     if (problems.length > 0) {
       setShowErrors(true)
       pendingFocus.current = 'invalid'
       return
     }
+    const week = chosenWeek ?? job.workWeekDays
+    const reachable = dateStepReachable(coveredByAct, forkCliffs.length === 2, week, weekMatters)
     if (!reachable) {
       setWeekBlocked(true)
       pendingFocus.current = 'invalid'
@@ -224,7 +234,7 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
         noticePeriodDays: answers.noticePeriodDays,
         // A week, coverage or pay answer given while still on the example
         // lived on screen only; it becomes real with the first real answers.
-        ...(job.workWeekDays !== undefined ? { workWeekDays: job.workWeekDays } : {}),
+        ...(week !== undefined ? { workWeekDays: week } : {}),
         ...(job.coveredByAct !== undefined ? { coveredByAct: job.coveredByAct } : {}),
         ...(job.monthlyBasicDA !== undefined ? { monthlyBasicDA: job.monthlyBasicDA } : {}),
       })
@@ -247,11 +257,16 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
 
   // An untouched example keeps these answers on screen only: writing them
   // would seed the shared record with facts about nobody's employer.
+  // A tap on a week, with nothing else missing, goes straight to the options,
+  // as "See my options" would: a second press was the step people missed.
   function chooseWeek(days: 5 | 6) {
     setWeekBlocked(false)
-    if (!touched) return setJob((j) => ({ ...j, workWeekDays: days }))
-    rememberCurrentJob({ workWeekDays: days })
-    setJob(loadCurrentJob())
+    if (!touched) setJob((j) => ({ ...j, workWeekDays: days }))
+    else {
+      rememberCurrentJob({ workWeekDays: days })
+      setJob(loadCurrentJob())
+    }
+    if (today !== '' && problems.length === 0) submitQuestions(days)
   }
 
   function chooseCoverage(covered: boolean) {
@@ -496,7 +511,7 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
                 it is loading (a tap there would be lost, UX-09c); after that a
                 press with something missing says what, under the field. */}
             <div className="lg:col-start-1 lg:row-start-2">
-              <Button onClick={submitQuestions} disabled={today === ''} aria-busy={today === ''} className="w-full lg:w-auto">
+              <Button onClick={() => submitQuestions()} disabled={today === ''} aria-busy={today === ''} className="w-full lg:w-auto">
                 {today === '' ? t('plan.q.loading') : t('plan.q.next')}
               </Button>
             </div>
@@ -515,6 +530,7 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
               cliffs={result.cliffs}
               speak={speak}
               weekMatters={weekMatters}
+              fiveYearDate={fiveYearDate}
               workWeekDays={job.workWeekDays}
               coveredByAct={coveredByAct}
               hikeLabel={hikeMonthLabel(answers.hikeCreditMonth, result.cliffs, lang)}
@@ -555,6 +571,7 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
                 hikeLabel={hikeMonthLabel(answers.hikeCreditMonth, result.cliffs, lang)}
                 noticePeriodDays={input.noticePeriodDays}
                 today={today}
+                fiveYearDate={fiveYearDate}
               />
             )
             // With an answer on screen, the supporting dates fold away so only
@@ -679,6 +696,8 @@ function LiveDates(props: {
   cliffs: readonly Cliff[]
   speak: Cliff | null
   weekMatters: boolean
+  /** Join date + 60 months, formatted; '' until the join date is valid. */
+  fiveYearDate: string
   workWeekDays?: 5 | 6
   coveredByAct: boolean
   hikeLabel: string | null
@@ -756,7 +775,9 @@ function LiveDates(props: {
                   <span>{gratuitySentence(t, fmt, props.speak)}</span>
                 </p>
                 {/* Why it can be safe before five full years, right under the date it explains. */}
-                <p className="text-[13px] leading-snug text-ink-soft">{t('plan.gratuity.workingDays')}</p>
+                <p className="text-[13px] leading-snug text-ink-soft">
+                  {t('plan.gratuity.workingDays', { fiveYearDate: props.fiveYearDate })}
+                </p>
               </div>
             )}
             {hike != null && props.hikeLabel != null && (
@@ -827,6 +848,8 @@ function DatesSummary(props: {
   hikeLabel: string | null
   noticePeriodDays: number
   today: string
+  /** Join date + 60 months, formatted. */
+  fiveYearDate: string
 }) {
   const { t, fmt, speak } = props
   const hike = props.cliffs.find((c) => c.id === 'hike')
@@ -853,7 +876,7 @@ function DatesSummary(props: {
               both only push the date later, never earlier. */}
           {/* Said in the already-passed case too: that date rests on the same
               4-years-plus reading, not on five full years (TR2-01). */}
-          <p className="text-[13px] text-ink-soft">{t('plan.gratuity.workingDays')}</p>
+          <p className="text-[13px] text-ink-soft">{t('plan.gratuity.workingDays', { fiveYearDate: props.fiveYearDate })}</p>
         </>
       )}
       {hike != null && props.hikeLabel != null && (

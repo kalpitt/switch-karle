@@ -58,6 +58,15 @@ export function isIsoDate(value: unknown): value is string {
   }
 }
 
+/**
+ * Where a date sits in its month: its day of the month and how many calendar
+ * days that month has. 12 December 2026 is day 12 of 31.
+ */
+export function dayOfMonth(iso: string): { day: number; daysInMonth: number } {
+  const p = parts(iso)
+  return { day: p.d, daysInMonth: daysInMonth(p.y, p.m) }
+}
+
 /** Signed whole days from `from` to `to`, not including the start day. */
 export function daysBetween(from: string, to: string): number {
   return Math.round((toUtcMs(parts(to)) - toUtcMs(parts(from))) / MS_PER_DAY)

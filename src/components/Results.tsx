@@ -1,6 +1,7 @@
 import type { RedFlag, SalaryBreakdown } from '../engine/types'
 import { quietGlyphs } from './quietGlyphs'
 import { formatCompact, formatINR, formatLPA } from '../engine/format'
+import { monthlyWithVariable } from '../engine/hike'
 import { translateOrFallback, useLang, useT } from '../i18n'
 import { DEFAULT_OFFER } from '../data/defaults'
 import { useId } from 'react'
@@ -27,6 +28,16 @@ export function Results({ b, flags }: { b: SalaryBreakdown; flags: RedFlag[] }) 
         unit={t('unit.perMonth')}
         sub={t('results.headlineSub', { amount: formatINR(ctcMonthlyIllusion) })}
       >
+        {/* The headline is fixed pay only; what a full variable adds, after
+            its tax and averaged over the year (round 3, 1.9). */}
+        {b.input.variableAnnual > 0 && (
+          <p data-with-variable className="text-[14px] leading-relaxed text-ink-soft">
+            {t('decoder.withVariable', {
+              variable: formatINR(b.input.variableAnnual),
+              amount: formatINR(monthlyWithVariable(b.input, 1)),
+            })}
+          </p>
+        )}
         <CtcBar b={b} pct={pct} />
 
         <div className="grid grid-cols-2 gap-2 pt-1">
