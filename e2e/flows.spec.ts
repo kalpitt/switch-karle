@@ -364,6 +364,18 @@ test('notice checklist: money due dates and last-day papers', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'आख़िरी दिन ये काग़ज़ ज़रूर लें' })).toBeVisible()
 })
 
+// 2026-12-03: the headline number says how it was worked out, in both languages.
+test('headline numbers carry a how-it-was-worked-out line', async ({ page }) => {
+  await open(page, '/gratuity/')
+  await expect(page.getByText(/^How it is worked out: 15 days of your last basic \+ DA/)).toBeVisible()
+  await open(page, '/leave-encashment/')
+  await expect(page.getByText(/^How it is worked out: \d+ days of leave × your basic/)).toBeVisible()
+  await open(page, '/counter-offer/')
+  await expect(page.getByText(/^In-hand each month: ₹[\d,]+ from the outside offer/)).toBeVisible()
+  await open(page, '/hi/gratuity/')
+  await expect(page.getByText(/^हिसाब ऐसे बना:/)).toBeVisible()
+})
+
 test('erase removes everything the site saved', async ({ page }) => {
   await answerThreeQuestions(page)
   expect((await savedKeys(page)).length).toBeGreaterThan(0)

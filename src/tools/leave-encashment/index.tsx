@@ -103,6 +103,11 @@ function Body() {
           sample={isExample}
           label={t('hero.leave-encashment')}
           value={formatINR(result.gross)}
+          sub={t('leave-encashment.why', {
+            days: draft.balanceDays,
+            basic: formatINR(draft.monthlyBasic),
+            basis: draft.dailyBasis,
+          })}
           verdict={verdict}
           tone={result.taxable > 0 ? 'amber' : 'leaf'}
         >

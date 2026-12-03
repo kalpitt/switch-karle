@@ -160,6 +160,11 @@ function Body() {
           sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
           label={t('hero.gratuity')}
           value={result?.eligible ? formatINR(result.amount) : undefined}
+          sub={
+            result?.eligible && result.amount < GRATUITY_CAP
+              ? t('gratuity.why', { basic: formatINR(draft.lastDrawnBasicDA), years: result.payableYears })
+              : undefined
+          }
           verdict={verdict}
           tone={result?.eligible ? 'leaf' : 'amber'}
         >
