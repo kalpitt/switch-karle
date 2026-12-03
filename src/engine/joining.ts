@@ -5,6 +5,17 @@
  * fact the PF guide or the background-check page already gives; the UI maps the
  * ids to those strings. No clock read: "today" is a tag, not a comparison.
  */
+/**
+ * EPFO's time limits for a claim complete in all respects: settled within 30
+ * days of receipt, and any deficiency told to the member within 20 days.
+ * VERIFIED: 2026-12-03 | Source: https://www.epfo.gov.in/employees-provident-funds-scheme/
+ * EPF Scheme, 1952, para 72, last sub-paragraph (72(7) in the gazetted Scheme; EPFO's
+ * web copy, updated 1 Dec 2026, omits sub-paragraph numbers). The same sub-paragraph's
+ * penalty sentence says 20 days; the site states the 30-day settlement line as written.
+ */
+export const EPF_CLAIM_SETTLE_DAYS = 30
+export const EPF_CLAIM_DEFICIENCY_DAYS = 20
+
 export type PfExitAnswer = 'yes' | 'no' | 'unsure'
 
 export interface JoiningInput {
