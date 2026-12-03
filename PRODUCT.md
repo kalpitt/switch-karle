@@ -138,7 +138,7 @@ capacity does not make any of these a better idea:
   own key.** No chatbot, and the browser never talks to a model provider.
   Prompt Studio stays the shape for open-ended help: we write the prompt, the
   user runs it in their own AI. The callback fixer works the same
-  way since 2026-12-03: it removes contact details on the device, builds the
+  way since 2026-12-03: it tries to remove contact details on the device, builds the
   prompt with the user's resume in it, and the user pastes it into their own
   ChatGPT or Gemini. (It briefly called our own server; free models scored
   5/10 against 8/10 for a strong one, so it never launched that way.)
