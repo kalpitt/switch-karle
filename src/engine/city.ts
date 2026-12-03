@@ -46,6 +46,19 @@ export function normaliseCity(state: StateCode, city: CityChoice | undefined): C
   return HRA_METRO_CITY_STATE[city] === state ? city : 'other'
 }
 
+/**
+ * City to show after the state changes. A city that still fits is kept; else a
+ * state with exactly one of the eight cities gets that city (most people in
+ * Karnataka who switch jobs work in Bengaluru), and the person can pick
+ * "Elsewhere". Maharashtra (Mumbai, Pune) and states with none stay "other".
+ */
+export function cityOnStateChange(state: StateCode, city: CityChoice | undefined): CityChoice {
+  const kept = normaliseCity(state, city)
+  if (kept !== 'other') return kept
+  const metros = cityChoicesFor(state).filter((c) => c !== 'other')
+  return metros.length === 1 ? metros[0]! : 'other'
+}
+
 /** True only for one of the eight cities, and only inside its own state. */
 export function isHraMetro(state: StateCode, city: CityChoice | undefined): boolean {
   return normaliseCity(state, city) !== 'other'

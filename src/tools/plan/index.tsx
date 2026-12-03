@@ -31,6 +31,7 @@ import {
   resignDatesMovedFrom,
   soonerDefault,
   weekChangesADate,
+  whatADateLoses,
   whatIsAhead,
   type AheadWhat,
 } from './fork'
@@ -574,12 +575,13 @@ export function Plan({ belowDoor }: { belowDoor?: ReactNode }) {
                 fiveYearDate={fiveYearDate}
               />
             )
-            // With an answer on screen, the supporting dates fold away so only
-            // one date competes for attention; without one they stay open.
+            // With an answer on screen, the reasons sit in a fold that starts
+            // open: reviewers would not trust a date whose reasons were hidden
+            // (re-score, 2026-12-03). Without an answer they show unfolded.
             return cleanAnswer == null ? (
               summary
             ) : (
-              <details className="group rounded-xl border border-line">
+              <details open className="group rounded-xl border border-line">
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 px-3 text-[13px] font-semibold text-ink-soft [&::-webkit-details-marker]:hidden">
                   <ChevronRight size={14} className="transition-transform group-open:rotate-90" />
                   {t('plan.dates.why')}
@@ -911,6 +913,7 @@ function TradeList(props: {
           trade={trade}
           today={props.today}
           noticePeriodDays={props.noticePeriodDays}
+          cliffs={props.cliffs}
           losesNothing={trade.id === clean}
           what={props.what}
           chosen={props.chosenDate != null && props.chosenDate === trade.resignDate}
@@ -919,6 +922,13 @@ function TradeList(props: {
       ))}
     </div>
   )
+}
+
+/** What the date typed on "Leave sooner" loses, said for that date alone. */
+function earnedLine(t: T, date: string, clean: string, loses: AheadWhat | null): string {
+  return loses == null
+    ? t('plan.trade.earned.keeps', { date })
+    : t('plan.trade.earned.loses', { date, what: t(`plan.what.${loses}`), clean })
 }
 
 function pickerStart(id: Trade['id'], resignDate: string | null, earliestDate: string | null, today: string): string {
@@ -934,6 +944,7 @@ function TradeOption(props: {
   trade: Trade
   today: string
   noticePeriodDays: number
+  cliffs: readonly Cliff[]
   losesNothing: boolean
   chosen: boolean
   onPick: (date: string) => void
@@ -966,7 +977,9 @@ function TradeOption(props: {
     trade.id === 'keep-what-is-earned'
       ? props.what == null
         ? t('plan.trade.earned.none')
-        : t('plan.trade.earned.detail', { date: fmt(trade.resignDate ?? props.today), what: t(`plan.what.${props.what}`) })
+        : isIsoDate(value)
+          ? earnedLine(t, fmt(value), fmt(trade.resignDate ?? props.today), whatADateLoses(props.cliffs, value, props.today, props.noticePeriodDays))
+          : t('plan.trade.earned.detail', { date: fmt(trade.resignDate ?? props.today), what: t(`plan.what.${props.what}`) })
       : trade.id === 'own-date' || trade.resignDate == null
         ? t('plan.trade.own.detail')
         : t('plan.trade.fixed.detail', {

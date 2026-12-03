@@ -122,7 +122,7 @@ test('plan: the dates screen states the answer, and only the option that loses n
   await expect(page.getByRole('heading', { name: 'Earliest safe day to resign: 1 June 2027' })).toBeFocused()
   await expect(page.getByText('Resign on or after this day and you keep your hike.')).toBeVisible()
   await expect(page.locator('[data-trade="keep-what-is-earned"]')).toContainText(
-    'If you resign before 1 June 2027, you lose your hike. From 1 June 2027 you lose nothing.',
+    'Resign on 9 January 2027 and you lose your hike. From 1 June 2027 you lose nothing.',
   )
   // One dark button (R8): the option tagged "Loses nothing".
   const dark = page.locator('[data-trade] button.bg-ink')
@@ -382,6 +382,15 @@ test('headline numbers carry a how-it-was-worked-out line', async ({ page }) => 
   await expect(page.getByText(/^हिसाब ऐसे बना:/)).toBeVisible()
 })
 
+// 2026-12-03: Karnataka means Bengaluru unless the person picks elsewhere.
+test('offer check: picking Karnataka picks Bengaluru as the city', async ({ page }) => {
+  await open(page, '/decoder/')
+  await page.getByLabel('Work state').selectOption('TN')
+  await page.getByLabel('Work state').selectOption('KA')
+  await expect(page.getByLabel(/^Work city/)).toHaveValue('bengaluru')
+  await expect(page.getByText(/^Old regime only\. Tax-free rent allowance/)).toBeVisible()
+})
+
 test('erase removes everything the site saved', async ({ page }) => {
   await answerThreeQuestions(page)
   expect((await savedKeys(page)).length).toBeGreaterThan(0)
@@ -540,12 +549,19 @@ test('F&F from the laid-off page: estimate mode, Neha’s total with salary and 
   const gratuity = hero.locator('[data-estimate-line="gratuity"]')
   await expect(salary).toContainText('Salary up to 12 December 2026')
   await expect(salary).toContainText('12 of 31 days × ₹85,000')
-  await expect(gratuity).toContainText('7 years × ₹35,000 × 15/26')
+  await expect(gratuity).toContainText('15 days of basic (₹35,000 × 15/26) for each of 7 years')
   await expect(hero.getByText('₹32,903')).toBeInViewport()
   await expect(hero.getByText('₹1,41,346')).toBeInViewport()
   await expect(hero.getByText('Total, gratuity included')).toBeInViewport()
   await expect(page.getByRole('heading', { name: 'What to ask HR for in writing' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Dispute mail draft' })).toHaveCount(0)
+  // When the money is due by law, and a request mail she can copy (2026-12-03).
+  await expect(page.locator('[data-money-due]')).toHaveText(
+    'By law, unpaid salary is due by 15 December 2026 and gratuity by 11 January 2027.',
+  )
+  await expect(page.locator('[data-hr-mail]')).toContainText('My last working day is 12 December 2026.')
+  await expect(page.locator('[data-hr-mail]')).toContainText('with gratuity as its own line')
+  await expect(page.locator('[data-hr-mail]')).toContainText('about ₹1,74,249 is due before tax and PF')
 
   // Leave days add a line; the choice and the figures survive a reload.
   await page.getByLabel('Leave days left (optional)').fill('18')
@@ -678,10 +694,13 @@ test('BGV prep: what the check looks at, and a short numbered list before you jo
   const todo = page.locator('[data-bgv-todo] li')
   await expect(todo).toHaveCount(1)
   await expect(todo.first()).toContainText('Keep your papers ready as colour scans')
-  // Answer first: with nothing flagged, the verdict says so plainly.
-  await expect(page.getByText('Nothing here will be flagged.')).toBeVisible()
+  // No verdict before any answer (2026-12-03), then the verdict says so plainly.
+  await expect(page.locator('[data-bgv-unanswered]')).toContainText('Answer the questions below')
+  await expect(page.getByText(/Nothing here will be flagged/)).toHaveCount(0)
+  await page.getByLabel(/Gap between jobs/).fill('1')
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toBeVisible()
   await page.getByText('Previous relieving letter still pending').click()
-  await expect(page.getByText('Nothing here will be flagged.')).toHaveCount(0)
+  await expect(page.getByText(/^Nothing here will be flagged\./)).toHaveCount(0)
   await expect(page.getByText(/Nothing you entered is a hard stop/)).toBeVisible()
   await expect(todo).toHaveCount(2)
   await expect(todo.first()).toContainText('Send the first reminder email')

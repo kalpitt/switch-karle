@@ -591,6 +591,8 @@ export const TOOL_SOURCES = {
     'unpaid-leave-divisor',
     'final-month-salary',
     'leave-daily-rate',
+    'wages-on-exit',
+    'gratuity-payment-time',
   ],
   'form16-shock': [...TAX, 'form16-combined', 'advance-tax-interest', 'form-122'],
   'epf-transfer': ['epf-five-years', 'epf-tds', 'epf-interest-after-exit'],
@@ -611,7 +613,7 @@ export const TOOL_SOURCES = {
  */
 export const FNF_MODE_SOURCES = {
   checker: [...GRATUITY, 'leave-encashment-exempt', 'notice-buyout-divisor', 'unpaid-leave-divisor'],
-  estimate: [...GRATUITY, 'final-month-salary', 'leave-daily-rate', 'unpaid-leave-divisor'],
+  estimate: [...GRATUITY, 'final-month-salary', 'leave-daily-rate', 'unpaid-leave-divisor', 'wages-on-exit', 'gratuity-payment-time'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
