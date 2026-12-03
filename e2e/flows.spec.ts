@@ -262,11 +262,12 @@ test('home: a saved resign date shows the strip below the cards and links to the
 
 test('decoder: changing the CTC changes the in-hand figure, and the bar matches its percent', async ({ page }) => {
   await open(page, '/decoder/')
+  await page.getByLabel('Total CTC').fill('24')
   const figure = page.getByText(/actually pays$/).locator('xpath=following-sibling::p[1]')
   const before = await figure.innerText()
   expect(before).toMatch(/₹/)
 
-  await page.getByLabel('Total CTC').fill('4000000')
+  await page.getByLabel('Total CTC').fill('40')
   await expect(figure).not.toHaveText(before)
 
   const { barPct, textPct } = await page.evaluate(() => {
@@ -281,21 +282,19 @@ test('decoder: changing the CTC changes the in-hand figure, and the bar matches 
   expect(Math.abs(barPct - textPct)).toBeLessThan(1.5)
 })
 
-test('decoder on a phone: a thin bar keeps the in-hand figure once the result card scrolls away', async ({ page }) => {
+// PRODUCT rule 1 (2026-12-03): the form comes first on a phone and the answer
+// under it, so the bar shows the figure while the answer is out of view.
+test('decoder on a phone: a thin bar keeps the in-hand figure while the result card is out of view', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/decoder/')
   const bar = page.locator('[data-sticky-inhand]')
+  // No CTC yet: no figure to keep on screen.
   await expect(bar).toHaveCount(0)
-  await page.getByLabel('Total CTC').scrollIntoViewIfNeeded()
-  await page.mouse.wheel(0, 3000)
+  await page.getByLabel('Total CTC').fill('24')
   await expect(bar).toBeVisible()
   await expect(bar).toHaveText(/^In your bank ₹[\d,]+\/month$/)
-  // The wheel scroll may still be running once the (now shorter) card has gone,
-  // and would carry the page back down: scroll up until it stays up.
-  await expect(async () => {
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await expect(bar).toHaveCount(0, { timeout: 500 })
-  }).toPass()
+  await page.locator('[data-result-hero]').scrollIntoViewIfNeeded()
+  await expect(bar).toHaveCount(0)
 
   // Desktop never shows it: the result column stays in view there.
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -306,20 +305,37 @@ test('decoder on a phone: a thin bar keeps the in-hand figure once the result ca
 test('decoder on a phone in Hindi: the bar speaks Hindi', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '/hi/decoder/')
-  await page.mouse.wheel(0, 3000)
+  await page.locator('[data-tool] input[type="number"]').first().fill('24')
   await expect(page.locator('[data-sticky-inhand]')).toHaveText(/^आपके bank में ₹[\d,]+\/month$/)
 })
 
-test('decoder: "Use my numbers" puts the cursor in a field the visitor can see', async ({ page }) => {
-  await open(page, '/decoder/')
-  await page.getByRole('button', { name: /^Use my numbers/ }).first().click()
-  const focused = await page.evaluate(() => {
-    const el = document.activeElement as HTMLElement | null
-    if (!el) return null
-    return { tag: el.tagName, visible: el.getClientRects().length > 0 && !el.closest('details:not([open])') }
+// PRODUCT rule 1 (2026-12-03): the five persona tools open on their question.
+// No figure, no sample, no Example bar until the visitor types.
+for (const [path, wait] of [
+  ['/decoder/', 'Type the CTC on your offer.'],
+  ['/real-hike/', 'Type your current CTC and the new offer’s CTC.'],
+  ['/notice-tracker/', 'Enter the day you resigned'],
+  ['/fnf-checker/', 'Fill in four boxes'],
+  ['/epf-transfer/', 'Enter when you joined and when you left'],
+] as const) {
+  test(`${path} opens on its question, with no sample answer`, async ({ page }) => {
+    await open(page, path)
+    const hero = page.locator('[data-result-hero]')
+    await expect(hero).toHaveAttribute('data-waiting')
+    await expect(hero).toContainText(wait)
+    await expect(hero).not.toContainText('₹')
+    await expect(page.locator('[data-example-bar]')).toHaveCount(0)
   })
-  expect(focused?.tag).toMatch(/^(INPUT|SELECT|TEXTAREA)$/)
-  expect(focused?.visible).toBe(true)
+}
+
+test('decoder: the CTC box starts empty with a faded hint, and the answer follows the first figure', async ({ page }) => {
+  await open(page, '/decoder/')
+  const ctc = page.getByLabel('Total CTC')
+  await expect(ctc).toHaveValue('')
+  await expect(ctc).toHaveAttribute('placeholder', 'e.g. 24')
+  await ctc.fill('24')
+  await expect(page.locator('[data-result-hero]')).not.toHaveAttribute('data-waiting')
+  await expect(page.locator('[data-result-hero]')).toContainText('₹')
 })
 
 test('a missing Hindi page is in Hindi, and its other-language button goes to the English home', async ({ page }) => {
@@ -350,8 +366,17 @@ test('every English page offers the Hindi switch (Hindi pass, 2026-12-03)', asyn
 })
 
 // 2026-12-03: when HR's sheet leaves gratuity off, one total says everything owed.
+async function fillFnf(page: Page) {
+  await page.getByLabel('Join date').fill('2021-08-01')
+  await page.getByLabel('Last working day').fill('2026-08-31')
+  await page.getByLabel('Monthly basic').fill('80000')
+  await page.getByLabel(/^Monthly gross/).fill('150000')
+  await page.getByLabel(/^Monthly gross/).blur()
+}
+
 test('F&F check: one total with the gratuity the sheet left off', async ({ page }) => {
   await open(page, '/fnf-checker/')
+  await fillFnf(page)
   await expect(page.getByText(/^Add the gratuity missing from the sheet and you are owed ₹[\d,]+ in all\.$/)).toBeVisible()
 })
 
@@ -359,6 +384,8 @@ test('F&F check: one total with the gratuity the sheet left off', async ({ page 
 // and which papers to take on the last day, in both languages.
 test('notice checklist: money due dates and last-day papers', async ({ page }) => {
   await open(page, '/notice-tracker/')
+  await page.getByLabel('Resignation date').fill('2026-10-01')
+  await page.getByLabel('Notice period').fill('90')
   await expect(page.getByRole('heading', { name: 'When your money is due' })).toBeVisible()
   await expect(page.getByText(/^Last salary: by /)).toBeVisible()
   await expect(page.getByText(/^Gratuity, if you have completed 5 years: by /)).toBeVisible()
@@ -366,6 +393,8 @@ test('notice checklist: money due dates and last-day papers', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Papers to collect on your last day' })).toBeVisible()
   await expect(page.getByText('Experience letter')).toBeVisible()
   await open(page, '/hi/notice-tracker/')
+  await page.locator('[data-tool] input[type="date"]').first().fill('2026-10-01')
+  await page.locator('[data-tool] input[type="number"]').first().fill('90')
   await expect(page.getByRole('heading', { name: 'आपका पैसा कब तक आना चाहिए' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'आख़िरी दिन ये काग़ज़ ज़रूर लें' })).toBeVisible()
 })
@@ -603,8 +632,8 @@ test('F&F opened directly stays the sheet checker, and a tapped choice is kept',
   await expect(page.getByLabel('Monthly gross (claimed)')).toBeVisible()
   await page.getByRole('button', { name: 'I don’t have it yet' }).click()
   await expect(page.getByLabel('Monthly gross', { exact: true })).toBeVisible()
-  // Switching mode is not typing: the figures are still the sample, so the Example bar stays.
-  await expect(page.locator('[data-example-bar]')).toBeVisible()
+  // Switching mode is not typing: nothing is filled in, so there is still no answer.
+  await expect(page.locator('[data-result-hero][data-waiting]')).toBeVisible()
   await page.getByRole('button', { name: 'I have HR’s settlement sheet' }).click()
   await page.getByLabel('Unpaid leave days').fill('1')
   await page.getByRole('button', { name: 'I don’t have it yet' }).click()
@@ -662,14 +691,15 @@ test('notice checklist: plain task names, a reason each, links that say what the
 
 test('PF transfer guide: the hero says what to do first, and it is not repeated below', async ({ page }) => {
   await open(page, '/epf-transfer/')
-  // The example has date of exit not marked: that is the hero's answer.
+  await page.getByLabel('Joined this employer').fill('2023-04-01')
+  // A last day still to come, so the hero does not name it (the next test covers that).
+  await page.getByLabel('Last working day / date of exit').fill('2027-08-31')
+  // Date of exit not marked (the starting answer): that is the hero's answer.
   const hero = page.locator('[data-result-hero]')
   await expect(hero).toContainText('What to do first')
   await expect(hero).toContainText('Ask your old employer to mark your date of exit')
   await expect(page.locator('[data-do-first]')).toHaveCount(0)
   await expect(page.getByText(/^Ask your old employer to mark your date of exit/)).toHaveCount(1)
-  // The example is never worded as the visitor's own (rule 1).
-  await expect(hero).not.toContainText('Your last day was')
   // Marked: the claim itself is the first thing.
   await page.getByText('My old employer has marked my date of exit').click()
   await expect(hero).toContainText('Your date of exit is marked. File Form 13')
@@ -814,7 +844,9 @@ test('expected CTC reply: copies with the brackets still in, under a method and 
 
 test('decoder: what a full variable adds, after tax, averaged over the year', async ({ page }) => {
   await open(page, '/decoder/')
-  // The example: 24L with 2.4L variable; monthlyWithVariable(offer, 1).
+  await page.getByLabel('Total CTC').fill('24')
+  await page.getByLabel('Variable in CTC').fill('2.4')
+  // 24L with 2.4L variable; monthlyWithVariable(offer, 1).
   await expect(page.locator('[data-with-variable]')).toHaveText(
     'If the ₹2,40,000 variable pays in full, you get about ₹1,60,383 a month after tax, averaged over the year.',
   )

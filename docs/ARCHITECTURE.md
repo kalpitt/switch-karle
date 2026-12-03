@@ -63,7 +63,14 @@ does not span rows, so it stays under the answer on a phone even from a step
 page (no worked example there). Arriving on any page from
 a step page, an inline script in `Base.astro` sets `data-from-step` on `<html>`
 (same-origin referrer only), and `index.css` puts the tool's form before its
-worked example on a phone (decision A). `/resign-date/`
+worked example on a phone (decision A). Since 2026-12-03 (PRODUCT rule 1)
+the Decoder, in-hand hike, notice checklist, F&F checker and PF guide open on
+their question instead: the visitor's own facts start empty (the Decoder's
+`BLANK_OFFER`; the Decoder never saves an empty CTC), `ResultHero` shows only
+a `waiting` line until they are filled, and `useAsking` in `ui.tsx` sets
+`data-asking` on the tool's grid, which keeps the form above the answer on a
+phone for the whole visit. The other tools still show a worked example.
+`/resign-date/`
 (`tools/plan/page.tsx`) renders `Plan` with `current=PLAN_PAGE`; since
 2026-11-19 it is the plan's only page, and every link back to the plan (the
 last "Next" link, search, the step page, the calendar file's event link via
@@ -404,7 +411,8 @@ this origin's `/start/laid-off/` (or `/hi/start/laid-off/`), otherwise in the
 checker; it reads the referrer itself, so `Base.astro`'s inline script and its
 CSP hash are unchanged. A draft saved before 2026-11-28 loads as before: the
 default fills `leaveDays`, and an absent or unknown `mode` stays unset.
-Switching mode is not an edit for the Example bar.
+Since 2026-12-03 it opens on empty dates and figures and shows no answer until
+all four are filled in; switching mode does not change that.
 
 **One home per fact, and it is load-bearing.** A join date in both records is
 how someone types it once and sees two different gratuity dates.

@@ -71,6 +71,8 @@ for (const [path, summary, show] of [
 ] as const) {
   test(`the Decoder receipt is one line with the full list behind a tap: ${path}`, async ({ page }) => {
     await page.goto(path)
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    await page.locator('[data-tool] input[type="number"]').first().fill('24')
     const receipt = page.locator('[data-receipt]')
     await expect(receipt.locator('p').first()).toContainText(summary)
     await expect(receipt.locator('p a')).toHaveAttribute('href', path.replace('decoder', 'sources'))

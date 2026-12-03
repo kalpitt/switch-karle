@@ -32,6 +32,8 @@ export function DecoderForm({
           label={t('decoder.field.ctc.label')} hint={t('decoder.field.ctc.labelHint')}
           suffix="LPA"
           step={0.5}
+          placeholder={t('ui.eg', { v: 24 })}
+          blank={value.ctcAnnual <= 0}
           value={value.ctcAnnual / L}
           onChange={(v) => set({ ctcAnnual: v * L })}
         />

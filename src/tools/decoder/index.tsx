@@ -7,7 +7,8 @@ import { ShareButton } from '../../components/ShareCard'
 import { AutoFill } from '../../components/AutoFill'
 import { NextStep } from '../../components/NextStep'
 import { IslandRoot } from '../../components/IslandRoot'
-import { DECODER_STORAGE_KEY, DEFAULT_OFFER, consumeHandoff, loadOffer, saveOffer } from '../../data/defaults'
+import { BLANK_OFFER, DECODER_STORAGE_KEY, consumeHandoff, hasSavedOffer, loadOffer, saveOffer } from '../../data/defaults'
+import { useAsking } from '../../components/ui'
 import { releaseBootEcho } from '../../lib/storage'
 import type { OfferInput } from '../../engine/types'
 import { formatINR } from '../../engine/format'
@@ -27,20 +28,35 @@ function SeededNote() {
  * keeps the one number that matters on screen (decided 2026-11-07). It watches
  * the result card already on the page, so the result column stays as it is.
  */
-function StickyInHand({ within, amount }: { within: RefObject<HTMLDivElement | null>; amount: string }) {
+function StickyInHand({
+  within,
+  amount,
+  below,
+  off,
+}: {
+  within: RefObject<HTMLDivElement | null>
+  amount: string
+  /** The form sits above the answer (PRODUCT rule 1): show the bar while the answer is still below too. */
+  below: boolean
+  /** No answer yet: nothing to keep on screen. */
+  off: boolean
+}) {
   const t = useT()
   const [show, setShow] = useState(false)
   useEffect(() => {
     const hero = within.current?.querySelector('[data-result-hero]')
-    if (!hero || typeof IntersectionObserver === 'undefined') return
-    // Only once it has gone up past the top: below the fold it is still to come.
+    if (off || !hero || typeof IntersectionObserver === 'undefined') return
+    // Once it has gone up past the top; or, with the form first, while it is still to come.
     const io = new IntersectionObserver(([entry]) => {
-      if (entry) setShow(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+      if (entry) setShow(!entry.isIntersecting && (below || entry.boundingClientRect.top < 0))
     })
     io.observe(hero)
-    return () => io.disconnect()
-  }, [within])
-  if (!show) return null
+    return () => {
+      io.disconnect()
+      setShow(false)
+    }
+  }, [within, below, off])
+  if (!show || off) return null
   return (
     <div
       data-sticky-inhand
@@ -52,7 +68,7 @@ function StickyInHand({ within, amount }: { within: RefObject<HTMLDivElement | n
 }
 
 export default function DecoderTool({ lang = 'en' }: { lang?: Lang }) {
-  const [offer, setOffer] = useState(DEFAULT_OFFER)
+  const [offer, setOffer] = useState(BLANK_OFFER)
   const [hydrated, setHydrated] = useState(false)
   // A CTC carried in from a tracker card is a suggestion, not a decision. Hold
   // the write until the user edits something, so opening a doorway out of
@@ -60,7 +76,14 @@ export default function DecoderTool({ lang = 'en' }: { lang?: Lang }) {
   const [seeded, setSeeded] = useState(false)
 
   useEffect(() => {
-    const saved = loadOffer()
+    const hadSaved = hasSavedOffer()
+    const saved = hadSaved ? loadOffer() : BLANK_OFFER
+    // Nothing saved: no mount echo is written (an empty CTC is never saved), so
+    // the skip storage keeps for it must not swallow the first real edit.
+    if (!hadSaved) {
+      loadOffer()
+      releaseBootEcho(DECODER_STORAGE_KEY)
+    }
     const handoff = consumeHandoff('decoder')
     if (handoff?.ctcAnnual || handoff?.noticePeriodDays) {
       setOffer({
@@ -81,7 +104,8 @@ export default function DecoderTool({ lang = 'en' }: { lang?: Lang }) {
   }, [])
 
   useEffect(() => {
-    if (!hydrated || seeded) return
+    // An empty CTC is not an offer: saving it would hand other tools a zero.
+    if (!hydrated || seeded || offer.ctcAnnual <= 0) return
     saveOffer(offer)
   }, [offer, hydrated, seeded])
 
@@ -93,22 +117,24 @@ export default function DecoderTool({ lang = 'en' }: { lang?: Lang }) {
   const breakdown = useMemo(() => decodeOffer(offer), [offer])
   const flags = useMemo(() => scanRedFlags(breakdown), [breakdown])
   const grid = useRef<HTMLDivElement>(null)
+  const waiting = offer.ctcAnnual <= 0
+  const asking = useAsking(waiting, hydrated)
 
   return (
     <IslandRoot lang={lang} current="decoder">
-      <div ref={grid} data-tool="decoder" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
+      <div ref={grid} data-tool="decoder" data-asking={asking ? '' : undefined} className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
         {/* The answer comes first in the page, as phones show it; on wide screens
             it is moved to the right-hand column with CSS order (A11Y N5). */}
-        <Results b={breakdown} flags={flags} />
+        <Results b={breakdown} flags={flags} waiting={waiting} />
         <div className="space-y-4 lg:row-span-2 lg:sticky lg:top-20">
           {seeded && <SeededNote />}
           <AutoFill offer={offer} onChange={edit} />
           <DecoderForm value={offer} onChange={edit} />
-          <ShareButton b={breakdown} flags={flags} />
+          {!waiting && <ShareButton b={breakdown} flags={flags} />}
         </div>
         <NextStep className="lg:order-last lg:col-start-2" from="decoder" />
       </div>
-      <StickyInHand within={grid} amount={formatINR(breakdown.inHandMonthly)} />
+      <StickyInHand within={grid} amount={formatINR(breakdown.inHandMonthly)} below={asking} off={waiting} />
     </IslandRoot>
   )
 }

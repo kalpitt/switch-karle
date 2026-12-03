@@ -110,6 +110,13 @@ export const hi: Record<string, string> = {
   'ui.money.hint': '12L, 12,00,000 या 1200000',
   'ui.money.placeholder': 'जैसे 12L या 12,00,000',
   'ui.money.placeholderMonthly': 'हर महीने, जैसे 80,000',
+  'ui.eg': 'जैसे {v}',
+  'wait.notice-tracker': 'आपने जिस दिन resign किया (या करेंगे) और notice के कितने दिन हैं, यह भरें। आपका last working day और काम की list यहाँ दिखेगी।',
+  'wait.decoder.label': 'हर महीने आपके bank में',
+  'wait.decoder': 'Offer पर लिखा CTC भरें। हर महीने bank में कितना आएगा, यहाँ दिखेगा।',
+  'wait.real-hike': 'अभी का CTC और नए offer का CTC भरें। हर महीने bank में कितना ज़्यादा आएगा, यहाँ दिखेगा।',
+  'wait.fnf-checker': 'चार boxes भरें: कब join किया, last working day, महीने की basic और महीने की gross salary। जवाब यहाँ दिखेगा।',
+  'wait.epf-transfer': 'पिछली नौकरी कब join की और कब छोड़ी, यह भरें। PF के लिए पहले क्या करना है, यहाँ दिखेगा।',
 
   // ---- Decoder form ----
   'decoder.title': 'आपका offer',
