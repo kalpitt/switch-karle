@@ -90,3 +90,16 @@ export function realHike(input: HikeInput): HikeResult {
     haircutApplied: payout < 1 && hasVariable,
   }
 }
+
+/**
+ * How much more an expected CTC is than the current one, in whole percent,
+ * from the two numbers the person typed. Paper CTC only: the in-hand rise is
+ * `realHike`'s job. Null until both numbers are above zero. Since 2026-12-03
+ * the expected CTC reply shows this instead of a suggested percentage: the
+ * page never proposes a figure, it only says what the person's own ask is.
+ */
+export function askHikePct(currentCtc: number, expectedCtc: number): number | null {
+  if (!Number.isFinite(currentCtc) || !Number.isFinite(expectedCtc)) return null
+  if (currentCtc <= 0 || expectedCtc <= 0) return null
+  return Math.round(((expectedCtc - currentCtc) / currentCtc) * 100)
+}

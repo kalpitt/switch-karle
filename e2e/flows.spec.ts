@@ -832,14 +832,22 @@ test('joining checklist: the step page leads to it, and on a phone the answer st
   expect(heroTop).toBeLessThan(formTop)
 })
 
-test('expected CTC reply: copies with the brackets still in, under a method and no market bands', async ({ page }) => {
+test('expected CTC reply: copies with the brackets still in, under a method and how to read the market', async ({ page }) => {
   await open(page, '/what-to-say/#expected-ctc')
   await expect(page.getByText('Not sure which number to give?')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open the in-hand hike calculator' })).toHaveAttribute('href', '/real-hike/')
-  await expect(page.getByText('We do not show market salary bands. There is no honest source for them.')).toBeVisible()
+  await expect(page.getByText('Check the market yourself')).toBeVisible()
   await expect(page.locator('main button').filter({ hasText: /^Copy/ })).toHaveCount(1)
   await expect(page.getByText('Anything in [brackets] is still blank. Fill it in after you copy.')).toBeVisible()
   await expect(page.getByText('If they insist on one number')).toBeVisible()
+  await expect(page.getByText('If they say it is too high')).toBeVisible()
+  // The page never suggests a percentage; it only says what the person's own ask is.
+  await expect(page.locator('[data-ask-pct]')).toHaveCount(0)
+  await page.getByLabel('Current CTC (per year)').fill('8')
+  await page.getByLabel('Expected CTC (per year)').fill('10.5')
+  await expect(page.locator('[data-ask-pct]')).toHaveText(
+    'That is 31% more than your current CTC, on paper. What lands in your bank each month usually goes up by less, so check it in the calculator.',
+  )
 })
 
 test('decoder: what a full variable adds, after tax, averaged over the year', async ({ page }) => {

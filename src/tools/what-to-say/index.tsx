@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { lastWorkingDay } from '../../engine/dates'
+import { askHikePct } from '../../engine/hike'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { SeeAlso } from '../../components/SeeAlso'
@@ -257,7 +258,10 @@ function StaticScript({ slug }: { slug: ScriptSlug }) {
  * with the brackets still in, like the manager script: the HR-script templates
  * are fill-after-copy by owner decision, and the person asking is often the one
  * who does not know the number yet. A method sits above the form instead of a
- * figure: no market bands (PRODUCT.md), no suggested percentage.
+ * figure. Since 2026-12-03 (PRODUCT.md, "Invented salary numbers") the page
+ * also says how to read the salary sites yourself, shows what your own ask is
+ * in percent once both numbers are typed, and what to do if it is called too
+ * high. It still never proposes a band or a percentage of its own.
  */
 function ExpectedCtcScript() {
   const t = useT()
@@ -267,6 +271,7 @@ function ExpectedCtcScript() {
   const [role, setRole] = useState('')
 
   const blanks = !(currentCtc > 0 && expectedCtc > 0 && role.trim() !== '')
+  const askPct = askHikePct(currentCtc, expectedCtc)
 
   const body = useMemo(
     () =>
@@ -292,7 +297,15 @@ function ExpectedCtcScript() {
           </li>
           <li>{t('hr.expected-ctc.method.3')}</li>
         </ol>
-        <p className="text-[13px] leading-relaxed text-ink-soft">{t('hr.expected-ctc.noBands')}</p>
+      </Card>
+      <Card data-ctc-market className="space-y-2">
+        <h3 className="text-base font-bold">{t('hr.expected-ctc.market.title')}</h3>
+        <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-ink-soft">
+          <li>{t('hr.expected-ctc.market.1')}</li>
+          <li>{t('hr.expected-ctc.market.2')}</li>
+          <li>{t('hr.expected-ctc.market.3')}</li>
+        </ul>
+        <p className="text-[13px] leading-relaxed text-ink-soft">{t('hr.expected-ctc.market.note')}</p>
       </Card>
       <Card className="space-y-3">
         <h3 className="text-base font-bold">{t('hr.expected-ctc.formTitle')}</h3>
@@ -314,6 +327,11 @@ function ExpectedCtcScript() {
           value={expectedCtc}
           onChange={setExpectedCtc}
         />
+        {askPct !== null && (
+          <p data-ask-pct className="text-[14px] leading-relaxed">
+            {askPct > 0 ? t('hr.expected-ctc.ask.pct', { pct: String(askPct) }) : t('hr.expected-ctc.ask.notMore')}
+          </p>
+        )}
       </Card>
       <Card>
         <pre className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed">{body}</pre>
@@ -325,6 +343,10 @@ function ExpectedCtcScript() {
       <Card data-ctc-insist className="space-y-1">
         <h3 className="text-base font-bold">{t('hr.expected-ctc.insist.title')}</h3>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('hr.expected-ctc.insist.body')}</p>
+      </Card>
+      <Card data-ctc-too-high className="space-y-1">
+        <h3 className="text-base font-bold">{t('hr.expected-ctc.tooHigh.title')}</h3>
+        <p className="text-[14px] leading-relaxed text-ink-soft">{t('hr.expected-ctc.tooHigh.body')}</p>
       </Card>
     </>
   )
