@@ -166,12 +166,17 @@ from you, and does not flinch from the bad news.
 Fifteen rules, one of them retired in place. Each one is checkable against the
 code.
 
-**1. Answer before you ask.** Every screen shows a real result before it requires
-a single field. Sixteen tools already boot on example numbers behind an `Example`
-chip. That is the house pattern and it is right. The board breaks it: its first
-live interaction is an empty form with two required fields.
-Since 2026-11-16: an example is never worded as the visitor's own result, and
-the front door asks which step they are at before any tool shows one.
+**1. Ask one question, then answer at once.** A tool opens on its first
+question, empty, not on a sample result. The answer appears as soon as that
+question is answered, without a submit button, and every later field only
+refines it. Fields not yet answered may show a faded hint ("e.g. 90"), but
+never a filled-in value, and no result is shown for numbers the visitor did not
+type.
+Why: from 2026-11-16 to 2026-12-03, every round of fresh reviewers read the
+sample result on the first screen as their own, or had to type over sample
+values; 6 of 7 personas and all 4 reviewers on 2026-12-03 raised it. Until
+2026-12-03 this rule said tools boot on example numbers behind an `Example`
+chip.
 
 **2. Ask only what they know by heart.** Never gate an answer on a field that
 needs a document opened. Join date, monthly basic, notice days — all memorised or
