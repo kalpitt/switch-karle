@@ -1389,6 +1389,7 @@ export const hiSuite: Record<string, string> = {
   'joining-checklist.name': 'आपका नाम',
   'bgv-prep.verdict.clear': 'यहाँ कुछ भी flag नहीं होगा। आपका gap 3 महीने से कम है, एक समय पर एक ही employer ने आपका PF जमा किया, और कोई relieving letter बाक़ी नहीं है। अपने papers तैयार रखें।',
   'joining-checklist.step.mail': 'अपने old HR को email करें। Email नीचे तैयार है।',
+  'fnf-checker.sub.withGratuity': 'Sheet से छूटी gratuity जोड़ें, तो आपको कुल {amount} मिलना चाहिए।',
 
   // ---- Notice checklist: money due and papers (2026-12-03) ----
   'source.wages-on-exit': 'Job छोड़ने पर बकाया salary: दो working days के अंदर',

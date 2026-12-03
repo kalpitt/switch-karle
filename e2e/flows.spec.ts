@@ -349,6 +349,12 @@ test('every English page offers the Hindi switch (Hindi pass, 2026-12-03)', asyn
   }
 })
 
+// 2026-12-03: when HR's sheet leaves gratuity off, one total says everything owed.
+test('F&F check: one total with the gratuity the sheet left off', async ({ page }) => {
+  await open(page, '/fnf-checker/')
+  await expect(page.getByText(/^Add the gratuity missing from the sheet and you are owed ₹[\d,]+ in all\.$/)).toBeVisible()
+})
+
 // 2026-12-03: the checklist says when the money is due by law, what to do if it is late,
 // and which papers to take on the last day, in both languages.
 test('notice checklist: money due dates and last-day papers', async ({ page }) => {
