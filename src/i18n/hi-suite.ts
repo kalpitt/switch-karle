@@ -457,6 +457,7 @@ export const hiSuite: Record<string, string> = {
   'gratuity.week5.hint': '5-day establishment में 4 साल पूरे होने के बाद, पाँचवें साल में 190 working days होते ही qualify कर जाते हैं; 6-day वाले में 240 working days चाहिए। Weekly off नहीं गिनते। यह सबसे पहली मुमकिन date है — public holidays और unpaid या unearned leave से यह आगे खिसक सकती है।',
   'gratuity.verdict.yes': 'Gratuity लगभग {amount}, {payable} payable years पर। आपके {years} completed years हैं, इसलिए आप eligible हैं।',
   'gratuity.verdict.capped': 'Gratuity {amount}, यानी cap जितनी। आपके {years} completed years हैं, इसलिए आप eligible हैं।',
+  'gratuity.why': 'हिसाब ऐसे बना: {years} साल में हर साल के लिए आपकी आख़िरी basic + DA ({basic}/month) के 15 दिन। क़ानून एक महीने को 26 working days मानता है।',
   'gratuity.formula': 'हिसाब: 15/26 × last drawn basic + DA × payable years।',
   'gratuity.verdict.no': 'अभी नहीं: अब तक {years} completed years।',
   'gratuity.flip': 'यह बदलने वाली अगली date: {date}।',
@@ -481,6 +482,7 @@ export const hiSuite: Record<string, string> = {
   'leave-encashment.basis.30': '÷ 30 (calendar-month convention)',
   'leave-encashment.verdict.resign': 'आपकी बची leave के लिए {amount}, Income-tax Act, 2025 की s.19(1) के तहत ₹25,00,000 तक tax-free।',
   'leave-encashment.verdict.retire': 'आपकी बची leave के लिए {amount}, Income-tax Act, 2025 की s.19(1) के तहत ₹25,00,000 तक tax-free।',
+  'leave-encashment.why': 'हिसाब ऐसे बना: {days} दिन की छुट्टी × आपकी basic {basic}/month ÷ {basis} दिन।',
   'leave-encashment.caseNote': 'Bombay High Court ने CIT v. D.P. Malhotra में कहा था कि "retirement, whether on superannuation or otherwise" resignation को भी cover करता है।',
   'leave-encashment.limbsNote': 'दो limbs जो यह tool compute नहीं करता, हर साल की service के 30 दिन leave और 10 महीनों की average salary, इस amount को सिर्फ़ कम कर सकते हैं, कभी बढ़ा नहीं सकते।',
   'leave-encashment.gross': 'Gross',
@@ -657,6 +659,7 @@ export const hiSuite: Record<string, string> = {
   'counter-offer.verdict.out':
     'Outside offer से लगभग {bank}/month ज़्यादा in-hand मिलता है। कागज़ पर यह {paper} ज़्यादा है।',
   'counter-offer.verdict.in': 'यह counter इस simplified structure पर outside CTC को match या beat करता है। Non-rupee reasons फिर भी matter करते हैं।',
+  'counter-offer.why': 'हर महीने हाथ में: बाहर के offer से {out}, counter से {counter}। दोनों में salary का ढाँचा एक जैसा माना गया है।',
   'counter-offer.honest': 'Counter-offer लेने वाले लोग अक्सर एक साल के अंदर वैसे भी चले जाते हैं, क्योंकि भरोसा पहले ही टूट चुका होता है। ऐसा कितनी बार होता है, इसका कोई भरोसेमंद आंकड़ा हमें नहीं मिला, इसलिए हम कोई आंकड़ा नहीं देते। Counter को stay-or-go decision मानें, bidding war नहीं।',
   'counter-offer.nonRupee': 'एक non-rupee reason on किया गया है। अगर रुकते हैं, तो promotion या team change को date के साथ writing में लें।',
 

@@ -88,6 +88,7 @@ function Body() {
           label={t('hero.counter-offer')}
           value={paperGap > 0 ? formatINR(bankGap) : undefined}
           unit={t('unit.perMonth')}
+          sub={t('counter-offer.why', { out: formatINR(outside.inHandMonthly), counter: formatINR(counter.inHandMonthly) })}
           verdict={verdict}
           tone={paperGap > 0 ? 'amber' : 'leaf'}
         />

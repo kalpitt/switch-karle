@@ -623,6 +623,7 @@ export const en: Record<string, string> = {
   'gratuity.week5.hint': 'A 5-day establishment qualifies at 4 years + 190 working days into year five; a 6-day one needs 240 working days. Weekly offs do not count. This is the earliest date — public holidays and unpaid or unearned leave push it later.',
   'gratuity.verdict.yes': 'About {amount} in gratuity, paid on {payable} years. You have {years} completed years, so you qualify.',
   'gratuity.verdict.capped': '{amount} in gratuity, the cap. You have {years} completed years, so you qualify.',
+  'gratuity.why': 'How it is worked out: 15 days of your last basic + DA ({basic}/month) for each of {years} years. The law counts a month as 26 working days.',
   'gratuity.formula': 'Worked out as 15/26 × last drawn basic + DA × payable years.',
   'gratuity.verdict.no': 'Not yet: {years} completed years so far.',
   'gratuity.flip': 'Next date that changes this: {date}.',
@@ -648,6 +649,7 @@ export const en: Record<string, string> = {
   'leave-encashment.basis.30': '÷ 30 (calendar-month convention)',
   'leave-encashment.verdict.resign': '{amount} for your unused leave, tax-free up to ₹25,00,000 under s.19(1) of the Income-tax Act, 2025.',
   'leave-encashment.verdict.retire': '{amount} for your unused leave, tax-free up to ₹25,00,000 under s.19(1) of the Income-tax Act, 2025.',
+  'leave-encashment.why': 'How it is worked out: {days} days of leave × your basic of {basic}/month ÷ {basis} days.',
   'leave-encashment.caseNote': 'The Bombay High Court held in CIT v. D.P. Malhotra that "retirement, whether on superannuation or otherwise" covers resignation too.',
   'leave-encashment.limbsNote':
     'Two limbs this tool cannot compute, 30 days of leave per year of service and 10 months\' average salary, can only lower this amount, never raise it.',
@@ -867,6 +869,7 @@ export const en: Record<string, string> = {
   'counter-offer.team': 'The team is why I would stay',
   'counter-offer.verdict.out': 'About {bank}/month more in-hand from the outside offer. On paper it is {paper} higher.',
   'counter-offer.verdict.in': 'The counter matches or beats the outside CTC on this simplified structure. The non-rupee reasons still matter.',
+  'counter-offer.why': 'In-hand each month: {out} from the outside offer, {counter} from the counter. Both use the same salary structure.',
   'counter-offer.honest': 'People who take a counter-offer often leave within a year anyway, because the trust is already cracked. We know of no reliable figure for how often, so we do not give one. Treat a counter as a stay-or-go decision, not a bidding war.',
   'counter-offer.nonRupee': 'You turned on a non-rupee reason. If you stay, get the promotion or team change in writing with a date.',
 
