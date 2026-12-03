@@ -748,6 +748,23 @@ export const en: Record<string, string> = {
   'fnf-checker.estimate.mail':
     'Subject: Full and final settlement statement\n\nDear HR team,\n\nMy last working day is {lwd}. Please send me my full and final settlement statement, showing how each line is worked out{gratuity}, and the date the money will reach my bank.\n\nBy my own estimate, about {amount} is due before tax and PF.\n\nThank you,',
   'fnf-checker.estimate.mailGratuity': ', with gratuity as its own line',
+  'fnf-checker.estimate.laidOff': 'My company ended my job (layoff)',
+  'fnf-checker.estimate.laidOffHint': 'Not for resigning, a fixed-term contract running out, or being dismissed for misconduct.',
+  'fnf-checker.estimate.noticeGiven': 'They gave me at least one month’s written notice',
+  'fnf-checker.estimate.notWorker': 'I mainly manage people or do admin work, or I supervise others and earn over ₹18,000 a month',
+  'fnf-checker.estimate.notWorkerHint': 'The law’s layoff pay covers engineers, analysts, sales, support and other staff. It leaves these roles out.',
+  'fnf-checker.estimate.line.retrenchment': 'Layoff pay (retrenchment compensation)',
+  'fnf-checker.estimate.retrenchmentHow': '15 days of basic ({basic} ÷ 30 × 15) for each of {years} years. More than 6 months counts as a full year.',
+  'fnf-checker.estimate.line.notice-pay': 'Notice pay (no month’s notice given)',
+  'fnf-checker.estimate.noticePayHow': 'One month of basic ({basic}). Your contract may promise more, such as a month of gross.',
+  'fnf-checker.estimate.layoffFloor': 'Layoff pay and notice pay are worked out on basic pay, the least the law allows (Industrial Relations Code, 2020 s.70). The law can count more of your pay, so the real amount can be higher, not lower.',
+  'fnf-checker.estimate.layoffUnderYear': 'No layoff pay on these dates: the law needs one year of service. If you worked 240 days in the last 12 months, that counts as a year, so ask HR.',
+  'fnf-checker.estimate.layoffNotWorker': 'The law’s layoff pay does not cover mainly managerial or admin roles, or supervisors earning over ₹18,000 a month. Ask HR for the company’s severance policy in writing.',
+  'fnf-checker.estimate.notIncludedLaidOff': 'This is before tax and PF are taken off. Not included: any severance above what the law requires, bonus and reimbursements. Ask HR about each one.',
+  'fnf-checker.estimate.mailLayoff': ', with retrenchment compensation under s.70 of the Industrial Relations Code, 2020 as its own line',
+  'fnf-checker.estimate.mailLayoffGratuity': ', with gratuity and retrenchment compensation under s.70 of the Industrial Relations Code, 2020 as their own lines',
+  'source.retrenchment': 'Layoff pay and notice pay',
+  'source.retrenchment-day': 'One day of layoff pay is monthly basic ÷ 30',
   'fnf-checker.estimate.mailCopy': 'Copy email',
 
   'form16-shock.title': 'Two-job tax check',
@@ -1779,6 +1796,10 @@ export const en: Record<string, string> = {
     'No GST on notice pay an employee pays (the circular\'s para 7.5, and the Madras High Court). Recovered from salary or F&F, only the net salary is taxed. Reimbursed by a new employer, it is taxable salary (s.18(1)(b)(i)).',
   'sourceNote.unpaid-leave-divisor':
     "No statute fixes the ÷ 30. The Code on Wages caps a deduction for absence in proportion to the days absent, and all deductions at 50% of wages.",
+  'sourceNote.retrenchment':
+    'Covers a "worker": not someone employed mainly in a managerial or administrative role, or a supervisor paid over ₹18,000 a month (s.2(zr); no higher limit notified, Labour Ministry FAQs as on 25.10.2026). Needs one year of service, or 240 days worked in the last 12 months (s.66). Average pay is on wages as the Code defines them, so basic + DA is the least it can be. In force from 21 November 2025.',
+  'sourceNote.retrenchment-day':
+    'The Code says 15 days of average pay a year but not how a month becomes a day. We divide by 30, the lower of the usual readings; some employers divide by 26, which pays more.',
   'sourceNote.final-month-salary':
     'No law fixes how a part month is paid. We count calendar days. Your employer may use 30 days or working days instead.',
   'sourceNote.last-working-day':

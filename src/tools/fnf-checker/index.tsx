@@ -22,7 +22,7 @@ import {
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { NextStep } from '../../components/NextStep'
 import { PlanDatesNote } from '../../components/PlanDatesNote'
-import { FNF_MODE_SOURCES } from '../../data/sources'
+import { FNF_LAYOFF_SOURCES, FNF_MODE_SOURCES } from '../../data/sources'
 import { doorPath, LAID_OFF } from '../../data/doors'
 import { fillFromCurrentJob, loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
 import { loadPlanDates, seedFromPlan, stillFromPlan, type PlanDateMap, type PlanDates } from '../../data/planDates'
@@ -53,6 +53,12 @@ interface Draft {
   gratuityEligible: boolean
   /** Earned leave left, estimate mode only. 0 adds no leave line. */
   leaveDays: number
+  /** Estimate mode: the employer ended the job (IR Code s.70). */
+  laidOff: boolean
+  /** Laid off: they gave at least one month's written notice. */
+  noticeGiven: boolean
+  /** Laid off: mainly managerial or admin, or a supervisor on more than ₹18,000 (s.2(zr)). */
+  notWorker: boolean
   /** Only used to address the dispute mail. Never leaves the device. */
   hrName: string
   yourName: string
@@ -67,6 +73,9 @@ const DEFAULT_DRAFT: Draft = {
   noticeRecovery: 0,
   gratuityEligible: true,
   leaveDays: 0,
+  laidOff: false,
+  noticeGiven: false,
+  notWorker: false,
   hrName: '',
   yourName: '',
 }
@@ -136,7 +145,9 @@ function Body() {
     setWorkWeekDays(job.workWeekDays)
     setCoveredByAct(job.coveredByAct)
     setBasicDA(job.monthlyBasicDA)
-    if (arrivedFromLaidOff()) setArrivalMode('estimate')
+    // From the laid-off page: estimate mode, and the layoff question starts answered.
+    const arrivedLaidOff = arrivedFromLaidOff()
+    if (arrivedLaidOff) setArrivalMode('estimate')
     const saved = readJson<Partial<Draft> | null>(STORAGE_KEY, null)
     const fill = (d: Draft) =>
       fillFromCurrentJob(
@@ -157,7 +168,7 @@ function Body() {
       // No draft here yet: the plan's dates replace the sample ones. The
       // settlement figures stay a worked example until the person types the
       // ones their F&F sheet claims, so the Example tag stays too.
-      const planned = seedFromPlan(DEFAULT_DRAFT, loadPlanDates(), PLAN_MAP, false)
+      const planned = seedFromPlan(arrivedLaidOff ? { ...DEFAULT_DRAFT, laidOff: true } : DEFAULT_DRAFT, loadPlanDates(), PLAN_MAP, false)
       const boot = fill(planned.draft)
       setDraft(boot)
       setSeeded(planned.seeded)
@@ -236,6 +247,7 @@ function Body() {
         recoveries: [],
         workWeekDays,
         coveredByAct,
+        laidOff: draft.laidOff ? { noticeGiven: draft.noticeGiven, worker: !draft.notWorker } : undefined,
       })
     } catch {
       return null
@@ -257,6 +269,7 @@ function Body() {
         recoveries: [],
         workWeekDays: 6,
         coveredByAct,
+        laidOff: draft.laidOff ? { noticeGiven: draft.noticeGiven, worker: !draft.notWorker } : undefined,
       })
       return six.total !== estimate.total
     } catch {
@@ -281,7 +294,8 @@ function Body() {
   /** Both dates are the plan's, so only figures can still be samples. */
   const planDated = fromPlan.joinDate !== undefined && fromPlan.lastWorkingDay !== undefined
   // A plan-derived last working day rests on our day-one reading: say so on the receipt.
-  const modeSources = FNF_MODE_SOURCES[mode]
+  const modeSources: readonly string[] =
+    estimating && draft.laidOff ? [...FNF_MODE_SOURCES.estimate, ...FNF_LAYOFF_SOURCES] : FNF_MODE_SOURCES[mode]
   const receiptIds = fromPlan.lastWorkingDay ? [...modeSources, 'last-working-day'] : modeSources
 
   const copyText =
@@ -325,12 +339,23 @@ function Body() {
         return t('fnf-checker.estimate.gratuityHow', { years: estimate.payableYears, basic: formatINR(gratuityBase) })
       return coveredByAct === false ? t('gratuity.note.act-may-not-apply') : t('fnf-checker.estimate.gratuityNone')
     }
+    if (id === 'retrenchment' && estimate?.retrenchment)
+      return t('fnf-checker.estimate.retrenchmentHow', { years: estimate.retrenchment.years, basic: formatINR(gratuityBase) })
+    if (id === 'notice-pay') return t('fnf-checker.estimate.noticePayHow', { basic: formatINR(gratuityBase) })
     if (id === 'leave-encashment')
       return t('fnf-checker.estimate.leaveHow', { days: draft.leaveDays, basic: formatINR(draft.monthlyBasic) })
     if (id === 'unpaid-leave')
       return t('fnf-checker.estimate.unpaidHow', { days: draft.unpaidLeaveDays, gross: formatINR(draft.monthlyGross) })
     return null
   }
+  /** Why layoff pay is missing, or that its figure is a floor. */
+  const layoffNote = !estimating || !draft.laidOff || estimate == null
+    ? null
+    : draft.notWorker
+      ? 'fnf-checker.estimate.layoffNotWorker'
+      : estimate.retrenchment && !estimate.retrenchment.eligible
+        ? 'fnf-checker.estimate.layoffUnderYear'
+        : 'fnf-checker.estimate.layoffFloor'
   const estimateVerdict =
     estimate == null
       ? null
@@ -341,7 +366,11 @@ function Body() {
     estimate && isIsoDate(draft.lastWorkingDay)
       ? t('fnf-checker.estimate.mail', {
           lwd: formatLongDate(draft.lastWorkingDay, lang),
-          gratuity: estimateGratuity > 0 ? t('fnf-checker.estimate.mailGratuity') : '',
+          gratuity: estimate.lines.some((l) => l.id === 'retrenchment')
+            ? t(estimateGratuity > 0 ? 'fnf-checker.estimate.mailLayoffGratuity' : 'fnf-checker.estimate.mailLayoff')
+            : estimateGratuity > 0
+              ? t('fnf-checker.estimate.mailGratuity')
+              : '',
           amount: formatINR(estimate.total),
         })
       : ''
@@ -355,7 +384,8 @@ function Body() {
             return `${estimateLabel(line.id)}: ${formatINR(line.amount)}${how ? ` (${how})` : ''}`
           }),
           `${totalLabel}: ${formatINR(estimate.total)}`,
-          t('fnf-checker.estimate.notIncluded'),
+          ...(layoffNote ? [t(layoffNote)] : []),
+          t(draft.laidOff ? 'fnf-checker.estimate.notIncludedLaidOff' : 'fnf-checker.estimate.notIncluded'),
           t('ui.disclaimer'),
         ].join('\n')
       : ''
@@ -422,7 +452,14 @@ function Body() {
                   { label: totalLabel, value: formatINR(estimate.total), strong: true },
                 ]}
               />
-              <p className="text-[13px] leading-snug text-ink-soft">{t('fnf-checker.estimate.notIncluded')}</p>
+              {layoffNote && (
+                <p data-layoff-note className="text-[13px] leading-snug text-ink-soft">
+                  {t(layoffNote)}
+                </p>
+              )}
+              <p className="text-[13px] leading-snug text-ink-soft">
+                {t(draft.laidOff ? 'fnf-checker.estimate.notIncludedLaidOff' : 'fnf-checker.estimate.notIncluded')}
+              </p>
               <PlanDatesNote dates={fromPlan} />
               <Receipt ids={receiptIds} />
             </ResultHero>
@@ -615,6 +652,17 @@ function Body() {
             <MoneyField label={t('fnf-checker.noticeAmt')} hint={t('fnf-checker.noticeHint')} value={draft.noticeRecovery} onChange={(v) => set({ noticeRecovery: v })} />
             <Toggle label={t('fnf-checker.gratuity')} hint={t('fnf-checker.gratuityHint')} checked={draft.gratuityEligible} onChange={(v) => set({ gratuityEligible: v })} />
           </>
+        )}
+        {estimating && (
+          <div data-layoff-questions className="space-y-3">
+            <Toggle label={t('fnf-checker.estimate.laidOff')} hint={t('fnf-checker.estimate.laidOffHint')} checked={draft.laidOff} onChange={(v) => set({ laidOff: v })} />
+            {draft.laidOff && (
+              <>
+                <Toggle label={t('fnf-checker.estimate.noticeGiven')} checked={draft.noticeGiven} onChange={(v) => set({ noticeGiven: v })} />
+                <Toggle label={t('fnf-checker.estimate.notWorker')} hint={t('fnf-checker.estimate.notWorkerHint')} checked={draft.notWorker} onChange={(v) => set({ notWorker: v })} />
+              </>
+            )}
+          </div>
         )}
         {/* Estimate mode always works gratuity out, so it always needs the week. */}
         {(estimating || draft.gratuityEligible) && (

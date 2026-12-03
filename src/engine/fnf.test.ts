@@ -243,6 +243,39 @@ describe('estimateFnF', () => {
     expect(ESTIMATE_NOT_INCLUDED).toEqual(r.notIncluded)
   })
 
+  it('laid off with no notice: adds layoff pay and a month of notice pay (IR Code s.70)', () => {
+    // Layoff pay: 7 years (as gratuity above) x 15 x 35,000 / 30 = 1,22,500.
+    // Notice pay: one month's basic, 35,000.
+    // Total: 1,74,249 + 1,22,500 + 35,000 = 3,31,749.
+    const r = estimateFnF({ ...NEHA, laidOff: { noticeGiven: false, worker: true } })
+    expect(r.lines).toEqual([
+      { id: 'salary-final-month', amount: 32_903 },
+      { id: 'gratuity', amount: 141_346 },
+      { id: 'retrenchment', amount: 122_500 },
+      { id: 'notice-pay', amount: 35_000 },
+    ])
+    expect(r.total).toBe(331_749)
+    expect(r.retrenchment).toEqual({ eligible: true, years: 7, compensation: 122_500, noticePay: 35_000 })
+  })
+
+  it('laid off: notice given drops notice pay; basic + DA is the base when known', () => {
+    // 40,000 / 30 x 15 x 7 = 1,40,000.
+    const r = estimateFnF({ ...NEHA, monthlyBasicDA: 40_000, laidOff: { noticeGiven: true, worker: true } })
+    expect(r.lines.filter((l) => l.id === 'retrenchment' || l.id === 'notice-pay')).toEqual([{ id: 'retrenchment', amount: 140_000 }])
+  })
+
+  it('laid off but not a "worker" (managerial, admin, or a supervisor over ₹18,000): no s.70 lines', () => {
+    const r = estimateFnF({ ...NEHA, laidOff: { noticeGiven: false, worker: false } })
+    expect(r.lines.map((l) => l.id)).toEqual(['salary-final-month', 'gratuity'])
+    expect(r.retrenchment).toBeNull()
+  })
+
+  it('laid off under a year: no s.70 lines, and the result says not eligible', () => {
+    const r = estimateFnF({ ...NEHA, joinDate: '2026-03-01', laidOff: { noticeGiven: false, worker: true } })
+    expect(r.lines.map((l) => l.id)).toEqual(['salary-final-month', 'gratuity'])
+    expect(r.retrenchment?.eligible).toBe(false)
+  })
+
   it('adds leave at basic / 30 a day and takes off unpaid leave and recoveries', () => {
     // Leave: 18 x 35,000 / 30 = 21,000 exactly.
     // Unpaid leave: 2 x 85,000 / 30 = 5,666.67 -> 5,667, taken off.
