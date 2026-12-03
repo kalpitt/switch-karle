@@ -1,6 +1,8 @@
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Card, CopyButton, Disclaimer, VerdictBanner } from '../../components/ui'
+import { useMemo, useState } from 'react'
+import { Card, CopyButton, Disclaimer, TextField, VerdictBanner } from '../../components/ui'
+import { formatLongDate } from '../../lib/formatDate'
 import { withLang } from '../../lib/langPath'
 import { useLang, useT, type Lang } from '../../i18n'
 
@@ -15,12 +17,50 @@ export default function OfferGoesColdTool({ lang = 'en' }: { lang?: Lang }) {
 function Body() {
   const { lang } = useLang()
   const t = useT()
-  const promptText = t('offer-goes-cold.prompt.text')
-  
+  const [name, setName] = useState('')
+  const [company, setCompany] = useState('')
+  const [role, setRole] = useState('')
+  const [lwd, setLwd] = useState('')
+  // A ready email, not a prompt (PRODUCT.md, 2026-12-03): blanks stay as
+  // visible brackets and the user fills them after copying.
+  const email = useMemo(
+    () =>
+      t('offer-goes-cold.email.body', {
+        name: name.trim() || t('offer-goes-cold.email.ph.name'),
+        company: company.trim() || t('offer-goes-cold.email.ph.company'),
+        role: role.trim() || t('offer-goes-cold.email.ph.role'),
+        lwd: lwd ? formatLongDate(lwd, lang) : t('offer-goes-cold.email.ph.lwd'),
+      }),
+    [t, name, company, role, lwd, lang],
+  )
+  const blanks = !(name.trim() && company.trim() && role.trim() && lwd)
+
   return (
     <div data-tool="offer-goes-cold" className="mx-auto max-w-3xl">
       <div className="space-y-4">
         <VerdictBanner>{t('offer-goes-cold.verdict')}</VerdictBanner>
+
+        <Card className="space-y-2">
+          <h2 className="text-[15px] font-semibold">{t('offer-goes-cold.now.title')}</h2>
+          <ol data-do-now className="list-decimal space-y-1 pl-5 text-[14px] leading-relaxed">
+            <li>{t('offer-goes-cold.now.1')}</li>
+            <li>{t('offer-goes-cold.now.2')}</li>
+            <li>{t('offer-goes-cold.now.3')}</li>
+          </ol>
+        </Card>
+
+        <Card>
+          <div data-cold-email className="space-y-3">
+            <h2 className="text-[15px] font-semibold">{t('offer-goes-cold.email.title')}</h2>
+            <TextField label={t('offer-goes-cold.email.name')} value={name} onChange={setName} />
+            <TextField label={t('offer-goes-cold.email.company')} value={company} onChange={setCompany} />
+            <TextField label={t('offer-goes-cold.email.role')} value={role} onChange={setRole} />
+            <TextField label={t('offer-goes-cold.email.lwd')} type="date" value={lwd} onChange={setLwd} />
+            <pre className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed">{email}</pre>
+            <CopyButton text={email} label={t('offer-goes-cold.email.copy')} copiedLabel={t('ui.copied')} />
+            {blanks && <p className="text-[13px] text-ink-soft">{t('offer-goes-cold.email.blanks')}</p>}
+          </div>
+        </Card>
         
         <Card className="space-y-2">
           <h2 className="text-[15px] font-semibold">{t('offer-goes-cold.s1.title')}</h2>
@@ -86,15 +126,6 @@ function Body() {
             </a>
             {t('offer-goes-cold.s6.body.4')}
           </p>
-        </Card>
-
-        <Card className="space-y-2">
-          <h2 className="text-[15px] font-semibold">{t('offer-goes-cold.prompt.title')}</h2>
-          <p className="text-[14px] leading-relaxed text-ink-soft mb-2">{t('offer-goes-cold.prompt.desc')}</p>
-          <div className="bg-sheet-dim p-3 rounded text-[13px] whitespace-pre-wrap font-mono text-ink-soft border border-sheet-edge">
-            {promptText}
-          </div>
-          <CopyButton text={promptText} label={t('promptStudio.copyPrompt')} copiedLabel={t('ui.copied')} />
         </Card>
 
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
