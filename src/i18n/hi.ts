@@ -29,7 +29,7 @@ export const hi: Record<string, string> = {
   'app.footer.badge': 'आपके browser में चलता है। आप जो type करते हैं, वह कहीं नहीं भेजा जाता।',
   'app.footer.rules': 'FY 2026-27 के नियम · अनुमान हैं, tax या कानूनी सलाह नहीं · free और open source',
   'app.footer.privacy': 'आपका data इस device से बाहर कभी नहीं जाता',
-  'app.footer.verified': 'Sources {from} से {to} के बीच check किए गए',
+  'app.footer.verified': 'इस site के सभी sources {from} से {to} के बीच check किए गए',
   'app.footer.feedback': 'कोई number ग़लत लगा या bug मिला? मुझे बताएं:',
   'app.footer.feedbackEmail': 'Email करें',
   'app.langToggle.label': 'भाषा',

@@ -180,7 +180,7 @@ export const en: Record<string, string> = {
   'app.footer.badge': 'Runs in your browser. Nothing you type is sent anywhere.',
   'app.footer.rules': 'FY 2026-27 rules · estimates, not tax or legal advice · free & open source',
   'app.footer.privacy': 'your data never leaves this device',
-  'app.footer.verified': 'Sources checked {from} – {to}',
+  'app.footer.verified': 'All sources on this site checked {from} – {to}',
   'app.footer.feedback': 'Found a wrong number or a bug? Tell me:',
   'app.footer.feedbackEmail': 'Email me',
   'app.langToggle.label': 'Language',
