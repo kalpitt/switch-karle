@@ -751,6 +751,7 @@ export const hiSuite: Record<string, string> = {
   'bgv-prep.company.startup': 'Startup',
   'bgv-prep.verdict.ok': 'आपके भरे हुए जवाबों में कुछ भी hard stop नहीं है। अपने papers तैयार रखें और gap हो तो एक लाइन में समझा दें।',
   'bgv-prep.verdict.risk': 'यहाँ कुछ आपकी PF history में या HR को call करने पर सामने आएगा। पूछने से पहले अपने papers तैयार रखें।',
+  'bgv-prep.noneApply': 'इनमें से कुछ भी मुझ पर लागू नहीं होता',
   'bgv-prep.verdict.unanswered': 'नीचे के सवालों के जवाब दें, तब यह बताएगा कि कुछ flag होगा या नहीं। 3 महीने से कम का gap, एक समय पर एक ही PF और कोई बाक़ी relieving letter नहीं, तो आम तौर पर सब ठीक रहता है।',
   'bgv-prep.item.core-docs': 'ये तैयार रखें, colour scans के रूप में:',
   'bgv-prep.item.employment-gap': 'अपने gap का एक लाइन का कारण लिखें (पढ़ाई, सेहत, job की खोज, देखभाल)। Background check firms gap flag करती हैं, पर साफ़ समझाने वाले को शायद ही कभी fail करती हैं।',

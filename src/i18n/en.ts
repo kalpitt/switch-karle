@@ -978,6 +978,7 @@ export const en: Record<string, string> = {
   'bgv-prep.verdict.clear': 'Nothing here will be flagged. Your gap is under 3 months, one employer paid your PF at a time, and no relieving letter is pending. Keep your papers ready.',
   'bgv-prep.verdict.ok': 'Nothing you entered is a hard stop. Keep your papers ready and explain any gap in one line.',
   'bgv-prep.verdict.risk': 'Something here will show up in your PF history or when the check calls HR. Get your papers ready before they ask.',
+  'bgv-prep.noneApply': 'None of these apply to me',
   'bgv-prep.verdict.unanswered': 'Answer the questions below and this tells you whether anything will be flagged. A gap under 3 months, one PF at a time and no pending relieving letter usually pass.',
   'bgv-prep.item.core-docs': 'Keep these ready, as colour scans:',
   'bgv-prep.doc.pan': 'PAN card',

@@ -11,9 +11,9 @@ import { noticeLooksLikeMonths, noticeMonthsToDays } from '../lib/noticeMonths'
 import { AlertIcon, ArrowDown, CheckIcon, ChevronRight, InfoIcon } from './icons'
 import { buttonClass, type ButtonVariant } from './buttonClass'
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Card({ children, className = '', onInputCapture }: { children: ReactNode; className?: string; onInputCapture?: () => void }) {
   return (
-    <section className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`} onInputCapture={onInputCapture}>
       {children}
     </section>
   )
