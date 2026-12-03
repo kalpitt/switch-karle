@@ -286,6 +286,14 @@
     "v": "e0c0a6c5"
   },
   {
+    "name": "fix-my-profile",
+    "slug": "fix-my-profile",
+    "title": "Fix your profile for more recruiter calls",
+    "sub": "Paste your resume. Get a prompt that makes your own ChatGPT or Gemini rewrite your Naukri and LinkedIn profile. Nothing is sent.",
+    "pill": "Free. No login. Made for India.",
+    "v": "8a9e9504"
+  },
+  {
     "name": "redactor",
     "slug": "redactor",
     "title": "Hide details in a payslip",

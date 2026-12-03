@@ -44,7 +44,7 @@ export const DOORS: readonly Door[] = [
     id: 'applying',
     journeys: [1, 2],
     lead: 'real-hike',
-    also: ['expected-ctc', 'notice-period-reply', 'tracker', 'prompts'],
+    also: ['fix-my-profile', 'expected-ctc', 'notice-period-reply', 'tracker'],
   },
   {
     id: 'offer',
