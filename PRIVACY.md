@@ -87,10 +87,10 @@ will read some of it. Minimise, do not retain, and never surface it.
 ## The callback fixer sends nothing
 
 Since 2026-12-03 (Kalpit's decision, before launch). The fixer reads the
-resume in the browser, removes contact and personal details (name, phone
-numbers, emails, links, address, date of birth, PAN, Aadhaar, family and
-declaration lines), shows what it removed, and builds a prompt for the user to
-copy into their own AI. The page makes no request. Where the user pastes the
+resume in the browser, tries to remove contact and personal details (name,
+phone numbers, emails, links, address, date of birth, PAN, Aadhaar, family and
+declaration lines) and shows what it removed. Anything it misses stays in the
+prompt, which the user can read before copying it into their own AI. The page makes no request. Where the user pastes the
 prompt is their choice, under that service's own terms, and the page says that
 company names and work details stay in.
 
