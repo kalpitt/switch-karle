@@ -75,6 +75,9 @@ describe('gratuity in the F&F checker follows the work week', () => {
     const input = { ...FIVE_DAY_LEAVER, workWeekDays: 5 as const }
     const r = auditFnF(input)
     expect(r.gratuityNotOnSheet).toBe(144_231)
+    // One total (2026-12-03): the sheet's ₹1,00,000 salary plus the ₹1,44,231 it left off.
+    expect(r.netPayable).toBe(100_000)
+    expect(r.totalWithMissingGratuity).toBe(244_231)
     expect(disputeItems(input, r).map((d) => [d.id, d.kind])).toEqual([['gratuity', 'missing']])
   })
 

@@ -65,6 +65,8 @@ export interface FnFResult {
   flags: FnFFlag[]
   /** Gratuity the recomputation found that the sheet never listed. 0 when none. */
   gratuityNotOnSheet: number
+  /** One total: the recomputed net plus that missing gratuity, so the person sees everything owed in one number. */
+  totalWithMissingGratuity: number
 }
 
 /**
@@ -190,7 +192,7 @@ export function auditFnF(input: FnFInput): FnFResult {
     }
   }
 
-  return { lines, netPayable, flags, gratuityNotOnSheet }
+  return { lines, netPayable, flags, gratuityNotOnSheet, totalWithMissingGratuity: netPayable + gratuityNotOnSheet }
 }
 
 /**

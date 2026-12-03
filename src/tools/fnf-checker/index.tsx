@@ -429,6 +429,11 @@ function Body() {
             sampleNote={planDated ? t('plan-dates.sampleNote') : undefined}
             label={t(result.netPayable < 0 ? 'hero.fnf-checker.owe' : 'hero.fnf-checker.pay')}
             value={formatINR(Math.abs(result.netPayable))}
+            sub={
+              result.gratuityNotOnSheet > 0
+                ? t('fnf-checker.sub.withGratuity', { amount: formatINR(result.totalWithMissingGratuity) })
+                : undefined
+            }
             verdict={verdict}
             tone={result.netPayable < 0 ? 'alarm' : 'leaf'}
           >
