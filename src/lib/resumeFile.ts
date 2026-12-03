@@ -1,7 +1,7 @@
 /**
  * Reads a resume file in the browser and returns its text. Nothing is uploaded
- * here: the file never leaves the device; only the text the page later shows
- * and cleans is sent (PRIVACY.md, "The callback fixer").
+ * here: the file never leaves the device. The page shows and cleans the text,
+ * then builds a prompt the user copies (PRIVACY.md, "The callback fixer sends nothing").
  *
  * The readers are loaded only when someone picks a file, so the page stays
  * light for people who paste.

@@ -61,8 +61,7 @@ Form-16s seen coming before March.
 
 **The first visit says what this is and asks which step you are at.** One
 sentence on what Switch Karle is, a line naming what is inside (calculators and
-letters), the promise that nothing typed is sent anywhere (the one tool that
-sends text, the callback fixer, says so on its own screen), and one question.
+letters), the promise that nothing typed is sent anywhere, and one question.
 Five answers in plain words: thinking of leaving, applying or interviewing, I
 have an offer, resigning or on notice, joining a new job. Each answer opens one
 short page with the single best tool for that moment and a few others. Someone
@@ -133,18 +132,20 @@ capacity does not make any of these a better idea:
   confident face on it. Help with the resume, the profile, a cover note or
   interview preparation is in scope since 2026-12-03, on one condition: it
   works only from facts the user gave, invents nothing about them, and gives
-  no score. The callback fixer (2026-11-26) is the first of these.
+  no score. The callback fixer is the first of these.
 - **Naukri, Resdex or LinkedIn automation.** Gets the user shadowbanned or
   blacklisted. The harm lands on them, not on us.
 - **A general chatbot, or a browser that talks straight to a model
   provider, even with the user's own key.** Where a message can be written
   from a template and what the user typed, we hand them the finished message
-  to copy, not a prompt with blanks to run elsewhere. Where a feature needs a
-  model, it calls our own server in Kalpit's Cloudflare account: contact
-  details removed on the device first, nothing kept, the page saying so before
-  the button, and the feature passing the test in `PRIVACY.md` on its own. Prompt Studio stays for
-  open-ended help, such as researching a company, where the user's own AI is
-  genuinely better.
+  to copy, not a prompt with blanks to run elsewhere. Where the work needs a
+  strong model, as rewriting a resume does, we write the prompt and the user
+  runs it in their own AI: Prompt Studio, and the callback fixer since
+  2026-12-03 (free models we could host scored 5/10 against 8/10 for a strong
+  one). A feature that calls a model from our own server, in Kalpit's
+  Cloudflare account, removes contact details on the device first, keeps
+  nothing, says so before the button, and passes the test in `PRIVACY.md` on
+  its own.
 - **Multi-offer stalling engines and pretextual negotiation scripts.** We help
   people negotiate honestly. We do not teach them to lie.
 - **Salary or personal data in a URL.** Not in a query string, not in a hash,
@@ -272,10 +273,9 @@ was.
 
 ## The trust position
 
-The product sends nothing anywhere, with one named exception. No accounts, no
-analytics. The callback fixer (since 2026-11-26) sends resume text, with
-contact details removed first, to our own server for one AI call, and stores
-nothing; its own screen says so. Every other tool runs only in the browser. That is the strongest thing about it, and it is currently
+The product sends nothing anywhere. No accounts, no analytics. Every tool runs
+only in the browser; the callback fixer hands the user a prompt for their own
+AI. That is the strongest thing about it, and it is currently
 claimed in a footer, below a page two and a half screens tall, long after the
 user has typed a salary.
 

@@ -37,15 +37,17 @@ These have been decided. Re-opening them wastes time:
 
 ## Now
 
-- **The callback fixer.** Decided 2026-11-26. One page, one job: paste or
-  upload a resume, optionally name a role, and get the roles it fits best, a
-  Naukri and a LinkedIn headline, skills to add, the top three bullets
-  rewritten and the biggest gap. Only facts already in the resume; anything
-  missing is flagged, never invented. Contact details are removed on the device
-  before the text goes to our own server (Kalpit's Cloudflare account, Workers
-  AI free plan), which stores nothing. Optional after the result: match one job
-  post, a "when can you join?" answer for any notice period or for someone laid
-  off, a referral message, and a WhatsApp share of the link.
+- **The callback fixer.** Decided 2026-11-26; own-AI mode decided 2026-12-03.
+  One page, one job: paste or upload a resume, optionally name a role, and get
+  a ready prompt for the user's own ChatGPT or Gemini that returns the roles it
+  fits best, a Naukri and a LinkedIn headline, skills to add, the top three
+  bullets rewritten and the biggest gap, using only facts already in the
+  resume. Contact and personal details are removed on the device; nothing is
+  sent from the page. Free hosted models scored 5/10 on a blind judge against
+  8/10 for a strong model with the same prompt, so the user's own AI does the
+  writing. Also on the page: a job post added to the prompt, a "when can you
+  join?" answer for any notice period or for someone laid off, and a WhatsApp
+  share of the link.
   *Why:* people get stuck in the middle of the search, with no recruiter calls
   and momentum gone by week two, not at the exit where most tools sit.
   *Before launch:* on ten resumes Kalpit already fixed by hand, ours is at least
@@ -143,8 +145,8 @@ Permanently rejected on reputational, ethical, or privacy grounds:
 - Job listings, aggregation, search · Naukri Resdex or LinkedIn automation
 - ATS scores or any score for a resume or profile
 - Multi-offer stalling engines and pretextual negotiation scripts
-- Generic AI chatbot wrapper, or direct browser-to-LLM-API calls (an AI feature
-  calls our own server, never a provider from the browser)
+- Generic AI chatbot wrapper, or direct browser-to-LLM-API calls (the callback
+  fixer hands the user a prompt for their own AI)
 - Salary or personal data in a URL hash or query string
 - IndexedDB
 - **A one-tap Google Calendar template link.** It is genuinely better than a

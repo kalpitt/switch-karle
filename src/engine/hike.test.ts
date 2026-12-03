@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyWithVariable, realHike } from './hike'
+import { askHikePct, monthlyWithVariable, realHike } from './hike'
 import type { OfferInput } from './types'
 
 const base: OfferInput = {
@@ -97,5 +97,22 @@ describe('monthlyWithVariable (the Decoder\'s "if the variable pays in full" lin
     expect(monthlyWithVariable(withVariable, 1)).toBe(r.currentRunRateMonthly)
     const h = realHike({ current: withVariable, next: withVariable, variablePayout: 0.7 })
     expect(monthlyWithVariable(withVariable, 0.7)).toBe(h.currentRunRateMonthly)
+  })
+})
+
+describe('askHikePct', () => {
+  it('8L current, 10.5L asked is 31% more (31.25 rounded)', () => {
+    expect(askHikePct(800_000, 1_050_000)).toBe(31)
+  })
+  it('an ask below current is negative', () => {
+    expect(askHikePct(1_000_000, 900_000)).toBe(-10)
+  })
+  it('the same number is 0', () => {
+    expect(askHikePct(1_200_000, 1_200_000)).toBe(0)
+  })
+  it('is null until both numbers are typed', () => {
+    expect(askHikePct(0, 1_000_000)).toBeNull()
+    expect(askHikePct(800_000, 0)).toBeNull()
+    expect(askHikePct(Number.NaN, 1_000_000)).toBeNull()
   })
 })
