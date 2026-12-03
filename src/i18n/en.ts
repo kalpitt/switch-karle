@@ -392,6 +392,13 @@ export const en: Record<string, string> = {
   'ui.money.hint': '12L, 12,00,000 or 1200000',
   'ui.money.placeholder': 'e.g. 12L or 12,00,000',
   'ui.money.placeholderMonthly': 'Per month, e.g. 80,000',
+  'ui.eg': 'e.g. {v}',
+  'wait.notice-tracker': 'Enter the day you resigned (or plan to) and your notice period. Your last working day and your checklist show here.',
+  'wait.decoder.label': 'In your bank each month',
+  'wait.decoder': 'Type the CTC on your offer. What reaches your bank each month shows here.',
+  'wait.real-hike': 'Type your current CTC and the new offer’s CTC. How much more reaches your bank each month shows here.',
+  'wait.fnf-checker': 'Fill in four boxes: when you joined, your last working day, your monthly basic and your monthly gross. Your answer shows here.',
+  'wait.epf-transfer': 'Enter when you joined and when you left your last job. What to do first about your PF shows here.',
 
   'offer-comparison.title': 'Offer comparison',
   'offer-comparison.desc': 'Put two or three offers side by side and see which pays more in-hand.',

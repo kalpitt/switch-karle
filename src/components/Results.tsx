@@ -3,26 +3,29 @@ import { quietGlyphs } from './quietGlyphs'
 import { formatCompact, formatINR, formatLPA } from '../engine/format'
 import { monthlyWithVariable } from '../engine/hike'
 import { translateOrFallback, useLang, useT } from '../i18n'
-import { DEFAULT_OFFER } from '../data/defaults'
 import { useId } from 'react'
 import { Card, ResultHeading, Details, Disclaimer, Receipt, ResultHero, ShareRow } from './ui'
 import { offerSources, ptSourceId, TOOL_SOURCES } from '../data/sources'
 
-export function Results({ b, flags }: { b: SalaryBreakdown; flags: RedFlag[] }) {
+export function Results({ b, flags, waiting = false }: { b: SalaryBreakdown; flags: RedFlag[]; waiting?: boolean }) {
   const t = useT()
+  // PRODUCT rule 1 (2026-12-03): no CTC typed yet, so no answer and no sample one.
+  if (waiting) {
+    return (
+      <div className="space-y-4 lg:order-last">
+        <ResultHeading />
+        <ResultHero label={t('wait.decoder.label')} waiting={t('wait.decoder')} />
+      </div>
+    )
+  }
   const ctcMonthlyIllusion = b.input.ctcAnnual / 12
   const pct = Math.round(b.inHandRatio * 100)
   const realFlagCount = flags.filter((f) => f.severity !== 'info').length
-  /** Untouched fixture on first paint = worked example, not the user's data. */
-  const isExample = JSON.stringify(b.input) === JSON.stringify(DEFAULT_OFFER)
 
   return (
     <div className="space-y-4 lg:order-last">
       <ResultHeading />
       <ResultHero
-        sample={isExample}
-        sampleChip={t('results.exampleChip')}
-        sampleNote={t('results.exampleNote')}
         label={t('results.headline', { ctc: formatLPA(b.input.ctcAnnual) })}
         value={formatINR(b.inHandMonthly)}
         unit={t('unit.perMonth')}
@@ -61,7 +64,7 @@ export function Results({ b, flags }: { b: SalaryBreakdown; flags: RedFlag[] }) 
       <div className="space-y-3">
         <Receipt compact ids={[...offerSources(TOOL_SOURCES.decoder, b.input.gratuityInCtc), ptSourceId(b.input.state)]} />
         <ShareRow
-          copyText={`${isExample ? `(${t('results.exampleChip')}) ` : ''}${t('results.headline', { ctc: formatLPA(b.input.ctcAnnual) })} ${formatINR(b.inHandMonthly)}${t('unit.perMonth')}`}
+          copyText={`${t('results.headline', { ctc: formatLPA(b.input.ctcAnnual) })} ${formatINR(b.inHandMonthly)}${t('unit.perMonth')}`}
           copyLabel={t('ui.copyResult')}
           copiedLabel={t('ui.copied')}
           printLabel={t('ui.print')}

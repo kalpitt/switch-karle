@@ -27,6 +27,22 @@ export const DEFAULT_OFFER: OfferInput = {
   state: 'KA',
 }
 
+/**
+ * What the Decoder opens on when nothing is saved (PRODUCT rule 1, 2026-12-03):
+ * the visitor's CTC and variable pay empty, the stated assumptions (basic share,
+ * PF, state) at their defaults. Not a sample: no answer is shown for it.
+ */
+export const BLANK_OFFER: OfferInput = { ...DEFAULT_OFFER, ctcAnnual: 0, variableAnnual: 0 }
+
+/** True when the visitor has saved an offer in the Decoder. Reads only; arms nothing. */
+export function hasSavedOffer(): boolean {
+  try {
+    return localStorage.getItem(DECODER_STORAGE_KEY) != null
+  } catch {
+    return false
+  }
+}
+
 export function writeHandoff(payload: HandoffPayload): void {
   try {
     localStorage.setItem(HANDOFF_STORAGE_KEY, JSON.stringify(payload))
