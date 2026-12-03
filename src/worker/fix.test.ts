@@ -161,3 +161,15 @@ describe('when the answer cannot be used', () => {
     expect(body.why).not.toContain('MIS')
   })
 })
+
+describe('a model that refuses the extra settings', () => {
+  it('is asked again without them', async () => {
+    const run = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('5006: unknown property chat_template_kwargs'))
+      .mockResolvedValueOnce({ response: JSON.stringify(ANSWER) })
+    const res = await handleFix(post({ resume: RESUME }), env(run))
+    expect(res.status).toBe(200)
+    expect(run.mock.calls[1]![1]).not.toHaveProperty('chat_template_kwargs')
+  })
+})

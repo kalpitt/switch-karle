@@ -176,17 +176,23 @@ export async function handleFix(request: Request, env: Env): Promise<Response> {
   let why = ''
   for (let attempt = 0; attempt < 2; attempt++) {
     let res: unknown
+    const input = {
+      messages,
+      // The second try has room for thinking too, in case the switch below is ignored.
+      max_tokens: attempt === 0 ? 2500 : 8000,
+      temperature: attempt === 0 ? 0.3 : 0.1,
+    }
+    // Gemma 4 and newer Qwen think by default and spent the whole budget on it,
+    // leaving an empty answer (live test, 2026-11-28). JSON mode keeps it to the object.
+    // Not every model takes these; one that refuses them is asked again without.
+    const extras = { chat_template_kwargs: { enable_thinking: false }, response_format: { type: 'json_object' } }
     try {
-      res = await env.AI.run(model, {
-        messages,
-        // The second try has room for thinking too, in case the switch below is ignored.
-        max_tokens: attempt === 0 ? 2500 : 8000,
-        temperature: attempt === 0 ? 0.3 : 0.1,
-        // Gemma 4 and newer Qwen think by default and spent the whole budget on it,
-        // leaving an empty answer (live test, 2026-11-28). JSON mode keeps it to the object.
-        chat_template_kwargs: { enable_thinking: false },
-        response_format: { type: 'json_object' },
-      })
+      try {
+        res = await env.AI.run(model, { ...input, ...extras })
+      } catch (e) {
+        if (isQuotaError(e)) throw e
+        res = await env.AI.run(model, input)
+      }
     } catch (e) {
       if (isQuotaError(e)) return fail('busy')
       // Cloudflare's own error text (model, binding, limits), not the visitor's.
