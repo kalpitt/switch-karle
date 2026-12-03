@@ -675,6 +675,7 @@ export const en: Record<string, string> = {
   'fnf-checker.salary': 'Salary / month in F&F',
   'fnf-checker.notice': 'Notice recovery',
   'fnf-checker.verdict.pay': 'Recomputed net payable to you: {amount}.',
+  'fnf-checker.sub.withGratuity': 'Add the gratuity missing from the sheet and you are owed {amount} in all.',
   'fnf-checker.verdict.owe': 'Recomputed net is negative — you may owe them {amount}.',
   'fnf-checker.audit': 'Claimed vs recomputed',
   'fnf-checker.line.salary': 'Salary (full month)',
