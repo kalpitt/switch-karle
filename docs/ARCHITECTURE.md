@@ -259,7 +259,11 @@ the launch eval, a strong model 8/10 with the same rules. Slug
 - `src/engine/profileFix.ts` (pure, golden-tested): `cleanResume` strips the
   name (and later copies of it), phones, emails, links, labelled and
   unlabelled addresses, date of birth, PAN, Aadhaar, family and declaration
-  lines, and reports what it removed. `cleanJobPost` runs only the inline
+  lines, and reports what it removed. It looks for the name in the first six
+  lines, alone or before a title ("Arjun Mehta | Data Analyst"), using words
+  from the email address and `nameHints` (file name, biggest PDF text); without
+  a hint it takes only a first line that reads like a name and has no job-title
+  word. `cleanJobPost` runs only the inline
   rules on a pasted job post.
 - `src/prompts/profileFix.ts`: `profilePrompt` builds the whole paste: the
   rules (prompt v3 from the eval), the cleaned resume, the role and the job
@@ -268,7 +272,9 @@ the launch eval, a strong model 8/10 with the same rules. Slug
   the prompt itself behind "See exactly what you will paste", where each
   part goes, the notice-period answer and a share link.
 - `src/lib/resumeFile.ts` reads PDF (`pdfjs-dist`) and Word (`mammoth`) in the
-  browser, loaded only when a file is picked. `astro.config.mjs` puts both in
+  browser, loaded only when a file is picked. `joinRuns` rebuilds PDF lines
+  and spaces from where each text run sits, because pdf.js's own line marks
+  glue a right-hand name onto the address and break lines mid-sentence. `astro.config.mjs` puts both in
   `resume-pdf`/`resume-docx` chunks and the service worker skips them, so no
   visitor downloads them by opening the site.
 - The island keeps nothing in storage (no `storageKey`): a resume does not

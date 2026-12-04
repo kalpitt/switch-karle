@@ -38,9 +38,11 @@ function Body() {
   const [ready, setReady] = useState(false)
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null)
   const [reading, setReading] = useState(false)
+  // Words that may be the name, from the file: kept only while the text is the file's.
+  const [hints, setHints] = useState<string[]>([])
   const resultRef = useRef<HTMLDivElement>(null)
 
-  const cleaned = useMemo(() => cleanResume(resume), [resume])
+  const cleaned = useMemo(() => cleanResume(resume, { hints }), [resume, hints])
   const problem = resumeProblem(cleaned.text)
   const prompt = profilePrompt({
     resume: cleaned.text,
@@ -70,6 +72,7 @@ function Body() {
     setReading(false)
     if ('text' in out) {
       setResume(out.text)
+      setHints(out.hints)
       setFileNote({ ok: true, text: t('fix-my-profile.file.ok', { name: file.name }) })
     } else {
       setFileNote({ ok: false, text: t(`fix-my-profile.file.${out.problem}`) })

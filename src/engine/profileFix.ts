@@ -58,22 +58,79 @@ const INLINE_RULES: { kind: RemovedKind; re: RegExp }[] = [
 
 /** Words that open a resume but are not a person's name. */
 const NOT_A_NAME =
-  /\b(?:resume|résumé|curriculum|vitae|cv|profile|summary|objective|experience|education|skills|contact|professional|career|details)\b/i
+  /\b(?:resume|résumé|curriculum|vitae|cv|bio-?data|profile|summary|objective|experience|education|skills|contact|professional|career|details|personal|declaration|page)\b/i
 
 /**
- * The first non-empty line, when it reads like a name: two to four words,
- * letters and dots only, no digits, short. Most Indian resumes open with the
- * name, and the rewrite never needs it.
+ * Words in a job title or a place, so "Senior Software Engineer" or "Business
+ * Development Executive" at the top is not taken for a name.
  */
-function nameLineIndex(lines: string[]): number {
-  const i = lines.findIndex((l) => l.trim() !== '')
-  if (i === -1) return -1
-  const line = lines[i]!.trim()
-  if (line.length > 40 || NOT_A_NAME.test(line)) return -1
-  const words = line.split(/\s+/)
-  if (words.length < 2 || words.length > 4) return -1
+const TITLE_WORD =
+  /\b(?:engineer|developer|manager|analyst|executive|lead|leader|senior|junior|sr|jr|consultant|specialist|officer|associate|intern|trainee|designer|architect|head|director|administrator|admin|coordinator|accountant|assistant|sales|marketing|operations|software|data|product|project|quality|assurance|support|technical|business|development|human|resources|recruiter|teacher|professor|nurse|doctor|student|fresher|graduate|tester|qa|hr|it|team|customer|service|services|finance|financial|banking|management|scientist|programmer|agent|advisor|representative|supervisor|technician|chartered|pvt|ltd|limited|india|private)\b/i
+
+/** Hint words that say nothing about a name: from file names like "Ravi_Kumar_Resume_Final.pdf". */
+const NOT_A_HINT = /^(?:resume|cv|updated|update|final|new|latest|naukri|linkedin|profile|copy|doc|docx|pdf|my|of|and|the|for|with|biodata|bio|data|exp|years?|yrs?)$/i
+
+/** Lowercased words from a file name or from the biggest text in a PDF, that may be the person's name. */
+export function nameHints(...sources: string[]): string[] {
+  const out = new Set<string>()
+  for (const s of sources) {
+    for (const w of s.replace(/\.[a-z0-9]{2,5}$/i, '').split(/[^\p{L}]+/u)) {
+      if (w.length >= 3 && !NOT_A_HINT.test(w)) out.add(w.toLowerCase())
+    }
+  }
+  return [...out]
+}
+
+function nameLike(s: string, minWords: number): boolean {
+  const t = s.trim()
+  if (t.length === 0 || t.length > 40 || NOT_A_NAME.test(t) || TITLE_WORD.test(t)) return false
+  const words = t.split(/\s+/)
+  if (words.length < minWords || words.length > 4) return false
   // Names are written capitalised (or in capitals); "Notes on work" is not one.
-  return words.every((w) => /^\p{Lu}[\p{L}.'-]*$/u.test(w)) ? i : -1
+  // An initial ("K." or "K") counts as a word.
+  return words.every((w) => /^\p{Lu}[\p{L}.'-]*$/u.test(w))
+}
+
+const TOP_LINES = 6
+/** Where a name often shares its line: "Ravi Kumar | QA Engineer", "Ravi Kumar – Pune". */
+const SEGMENT_BREAK = /[^\S\n]+[|•·–—-][^\S\n]+|[^\S\n]{3,}|,[^\S\n]*/
+
+interface NameHit {
+  line: number
+  /** The name as written. */
+  name: string
+  /** True when the name is the whole line. */
+  whole: boolean
+}
+
+/**
+ * Finds the name among the first few lines. A line, or the first part of a
+ * line, that reads like a name counts when one of its words is in the hints
+ * (file name, biggest PDF text) or in an email address in the resume. Failing
+ * that, the very first line counts when it reads like a two-to-four-word name,
+ * because most Indian resumes open with it.
+ */
+function findName(lines: string[], hints: string[], emailLocals: string[]): NameHit | null {
+  const top: number[] = []
+  for (let i = 0; i < lines.length && top.length < TOP_LINES; i++) if (lines[i]!.trim() !== '') top.push(i)
+
+  const matches = (candidate: string) =>
+    candidate
+      .split(/\s+/)
+      .map((w) => w.replace(/[.'-]/g, '').toLowerCase())
+      .some((w) => w.length >= 3 && (hints.includes(w) || (w.length >= 4 && emailLocals.some((e) => e.includes(w)))))
+
+  if (hints.length > 0 || emailLocals.length > 0) {
+    for (const i of top) {
+      const line = lines[i]!.trim()
+      if (nameLike(line, 1) && matches(line)) return { line: i, name: line, whole: true }
+      const first = line.split(SEGMENT_BREAK)[0]!.trim()
+      if (first !== line && nameLike(first, 1) && matches(first)) return { line: i, name: first, whole: false }
+    }
+  }
+  const i = top[0]
+  if (i !== undefined && nameLike(lines[i]!, 2)) return { line: i, name: lines[i]!.trim(), whole: true }
+  return null
 }
 
 const CONTACT_BLOCK_LINES = 8
@@ -87,7 +144,12 @@ function looksLikeAddress(line: string): boolean {
   return PIN_CODE.test(bare) || (STREET_WORD.test(bare) && bare.includes(','))
 }
 
-export function cleanResume(raw: string): CleanResult {
+export interface CleanOptions {
+  /** Words that may be the person's name, from `nameHints`. */
+  hints?: string[]
+}
+
+export function cleanResume(raw: string, options: CleanOptions = {}): CleanResult {
   const counts = new Map<RemovedKind, number>()
   const bump = (kind: RemovedKind, n: number) => {
     if (n > 0) counts.set(kind, (counts.get(kind) ?? 0) + n)
@@ -95,15 +157,16 @@ export function cleanResume(raw: string): CleanResult {
 
   let text = raw.replace(/\r\n?/g, '\n')
   const lines = text.split('\n')
-  const nameAt = nameLineIndex(lines)
-  if (nameAt !== -1) {
-    const name = lines[nameAt]!.trim()
-    lines.splice(nameAt, 1)
+  const emailLocals = [...text.matchAll(INLINE_RULES[0]!.re)].map((m) => m[0].split('@')[0]!.toLowerCase())
+  const hit = findName(lines, options.hints ?? [], emailLocals)
+  if (hit) {
+    if (hit.whole) lines.splice(hit.line, 1)
+    else lines[hit.line] = lines[hit.line]!.replace(hit.name, ' ')
     bump('name', 1)
     text = lines.join('\n')
     // The same name again later: a signature "(Ravi Kumar Sharma)" or "I, Ravi Kumar
     // Sharma, hereby declare". Any spacing, any case.
-    const escaped = name.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+    const escaped = hit.name.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
     const again = new RegExp(`(?<![\\p{L}])${escaped}(?![\\p{L}])`, 'giu')
     text = text.replace(again, ' ')
   }
