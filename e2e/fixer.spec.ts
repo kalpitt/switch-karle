@@ -160,5 +160,47 @@ test('a Word resume is read in the browser', async ({ page }) => {
 test('an old .doc file gets a plain answer', async ({ page }) => {
   await open(page)
   await page.locator('[data-resume-file]').setInputFiles({ name: 'resume.doc', mimeType: 'application/msword', buffer: Buffer.from('x') })
-  await expect(page.getByText(/only read PDF or Word \(\.docx\) files/)).toBeVisible()
+  await expect(page.getByText(/only read PDF, Word \(\.docx\) or a photo/)).toBeVisible()
+})
+
+test('a photo of a resume is read on the device, and nothing is sent', async ({ page, browser }) => {
+  test.setTimeout(120_000)
+  // Draw a resume as a picture, the way a phone photo or a scan arrives.
+  const painter = await browser.newPage({ viewport: { width: 900, height: 500 } })
+  await painter.setContent(
+    `<body style="margin:40px;font:22px Arial;background:#fff;color:#000">${['Meena Joshi', ...FILE_LINES].map((l) => `<p>${l}</p>`).join('')}</body>`,
+  )
+  const png = await painter.screenshot()
+  await painter.close()
+
+  const errors = trackErrors(page)
+  const offSite: string[] = []
+  await open(page)
+  page.on('request', (r) => {
+    if (!r.url().startsWith(new URL(page.url()).origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) offSite.push(r.url())
+  })
+  await page.locator('[data-resume-file]').setInputFiles({ name: 'Meena_Joshi_resume.png', mimeType: 'image/png', buffer: png })
+  await expect(page.getByLabel('Your resume')).toHaveValue(/daily MIS reports in Excel/, { timeout: 90_000 })
+  await expect(page.getByText(/Scans can have mistakes/)).toBeVisible()
+  await expect(page.locator('[data-removed]')).toContainText('your name')
+  expect(offSite).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('a scanned PDF (pictures, no text) is read on the device', async ({ page, browser }) => {
+  test.setTimeout(120_000)
+  const painter = await browser.newPage({ viewport: { width: 900, height: 500 } })
+  await painter.setContent(`<body style="margin:40px;font:22px Arial;background:#fff">${FILE_LINES.map((l) => `<p>${l}</p>`).join('')}</body>`)
+  const png = (await painter.screenshot()).toString('base64')
+  // The same lines as a picture inside a PDF: what a phone scanner app makes.
+  await painter.setContent(`<img src="data:image/png;base64,${png}" style="width:100%">`)
+  const pdf = await painter.pdf()
+  await painter.close()
+
+  const errors = trackErrors(page)
+  await open(page)
+  await page.locator('[data-resume-file]').setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await expect(page.getByLabel('Your resume')).toHaveValue(/escalations for a telecom client/, { timeout: 90_000 })
+  await expect(page.getByText(/Scans can have mistakes/)).toBeVisible()
+  expect(errors).toEqual([])
 })

@@ -274,7 +274,14 @@ the launch eval, a strong model 8/10 with the same rules. Slug
 - `src/lib/resumeFile.ts` reads PDF (`pdfjs-dist`) and Word (`mammoth`) in the
   browser, loaded only when a file is picked. `joinRuns` rebuilds PDF lines
   and spaces from where each text run sits, because pdf.js's own line marks
-  glue a right-hand name onto the address and break lines mid-sentence. `astro.config.mjs` puts both in
+  glue a right-hand name onto the address and break lines mid-sentence.
+- `src/lib/ocr.ts` reads scanned PDFs (pages drawn by pdf.js, first three)
+  and photos (JPG, PNG, WebP) with Tesseract (`tesseract.js`, LSTM-only SIMD
+  core, English `best_int` model), all served from this site and loaded only
+  when a scan is picked. The model is copied to `dist/ocr/eng.traineddata.gz`
+  by `ocrModel` in `astro.config.mjs` because Tesseract asks for it by name;
+  the service worker skips the `resume-ocr`, worker and core chunks and never
+  matches `.gz`. `cacheMethod: 'none'`: nothing is kept in IndexedDB. `astro.config.mjs` puts both in
   `resume-pdf`/`resume-docx` chunks and the service worker skips them, so no
   visitor downloads them by opening the site.
 - The island keeps nothing in storage (no `storageKey`): a resume does not

@@ -37,7 +37,7 @@ function Body() {
   const [jobPost, setJobPost] = useState('')
   const [ready, setReady] = useState(false)
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null)
-  const [reading, setReading] = useState(false)
+  const [reading, setReading] = useState<string | null>(null)
   // Words that may be the name, from the file: kept only while the text is the file's.
   const [hints, setHints] = useState<string[]>([])
   const resultRef = useRef<HTMLDivElement>(null)
@@ -66,14 +66,16 @@ function Body() {
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
-    setReading(true)
+    setReading(t('fix-my-profile.file.reading'))
     setFileNote(null)
-    const out = await readResumeFile(file)
-    setReading(false)
+    const out = await readResumeFile(file, (page, pages) =>
+      setReading(pages === 0 ? t('fix-my-profile.file.scanStart') : t('fix-my-profile.file.scanPage', { page, pages })),
+    )
+    setReading(null)
     if ('text' in out) {
       setResume(out.text)
       setHints(out.hints)
-      setFileNote({ ok: true, text: t('fix-my-profile.file.ok', { name: file.name }) })
+      setFileNote({ ok: true, text: t(out.scanned ? 'fix-my-profile.file.okScan' : 'fix-my-profile.file.ok', { name: file.name }) })
     } else {
       setFileNote({ ok: false, text: t(`fix-my-profile.file.${out.problem}`) })
     }
@@ -97,10 +99,11 @@ function Body() {
         />
         <div className="flex flex-wrap items-center gap-2 text-[14px]">
           <label className="inline-flex min-h-[44px] cursor-pointer items-center font-semibold text-ink underline underline-offset-4">
-            {reading ? t('fix-my-profile.file.reading') : t('fix-my-profile.file.pick')}
+            {t('fix-my-profile.file.pick')}
             <input
               type="file"
-              accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+              accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp"
+              disabled={reading !== null}
               className="sr-only"
               data-resume-file
               onChange={(e) => {
@@ -109,6 +112,11 @@ function Body() {
               }}
             />
           </label>
+          {reading && (
+            <span role="status" className="text-ink-soft" data-file-reading>
+              {reading}
+            </span>
+          )}
           {fileNote && (
             <span role="status" className={fileNote.ok ? 'text-ink-soft' : 'font-semibold text-alarm'}>
               {fileNote.text}

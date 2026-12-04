@@ -4,6 +4,36 @@ import react from '@astrojs/react'
 import tailwindcss from '@tailwindcss/vite'
 import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro'
 import { SITE, BASE } from './site.config.mjs'
+import { copyFileSync, createReadStream, mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+/**
+ * The scan reader's English model. Tesseract asks for it by name
+ * ("<langPath>/eng.traineddata.gz"), so it cannot take a hashed file name: it
+ * is copied to dist/ocr/ after the build and served from node_modules in dev.
+ * A .gz file, so the service worker's globPatterns never precache it.
+ */
+function ocrModel() {
+  const src = fileURLToPath(new URL('./node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', import.meta.url))
+  return {
+    name: 'switch-karle:ocr-model',
+    hooks: {
+      /** @param {{ server: { middlewares: { use: (path: string, fn: (req: unknown, res: import('node:http').ServerResponse) => void) => void } } }} o */
+      'astro:server:setup': ({ server }) => {
+        server.middlewares.use(`${BASE.replace(/\/$/, '')}/ocr/eng.traineddata.gz`, (_req, res) => {
+          res.setHeader('Content-Type', 'application/gzip')
+          createReadStream(src).pipe(res)
+        })
+      },
+      /** @param {{ dir: URL }} o */
+      'astro:build:done': ({ dir }) => {
+        const out = new URL('ocr/', dir)
+        mkdirSync(out, { recursive: true })
+        copyFileSync(src, new URL('eng.traineddata.gz', out))
+      },
+    },
+  }
+}
 
 /**
  * The page's dictionary is a dynamic import that starts only once the island
@@ -39,6 +69,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     react(),
+    ocrModel(),
     AstroPWA({
       registerType: 'autoUpdate',
       injectRegister: false,
@@ -70,6 +101,12 @@ export default defineConfig({
           '**/resume-pdf*',
           '**/resume-docx*',
           '**/pdf.worker*',
+          // The scan reader (Tesseract): its code, worker and engine, fetched
+          // only when someone picks a scanned PDF or a photo. Its model is
+          // ocr/eng.traineddata.gz (ocrModel above), which globPatterns never matches.
+          '**/resume-ocr*',
+          '**/worker.min*',
+          '**/tesseract-core*',
         ],
         cleanupOutdatedCaches: true,
       },
@@ -109,6 +146,7 @@ export default defineConfig({
           // downloads them just by opening the site.
           manualChunks(id) {
             if (id.includes('node_modules/pdfjs-dist')) return 'resume-pdf'
+            if (/node_modules\/(tesseract\.js|wasm-feature-detect|is-url|bmp-js|zlibjs|regenerator-runtime|idb-keyval|opencollective-postinstall)/.test(id)) return 'resume-ocr'
             if (/node_modules\/(mammoth|jszip|@xmldom|lop|bluebird|dingbat-to-unicode|underscore|xmlbuilder|base64-js|pako|option|duck|path-is-absolute|argparse)/.test(id)) return 'resume-docx'
           },
         },
