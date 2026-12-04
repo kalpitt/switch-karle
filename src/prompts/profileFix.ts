@@ -3,9 +3,12 @@
  * English literals, not i18n keys: this is content for a model, not UI chrome.
  *
  * The page builds it with the person's cleaned resume, and they paste it into
- * their own ChatGPT or Gemini. Nothing goes to our server. The rules are prompt
- * v3 from the launch eval, where a strong model scored 8/10 with them (free
- * models we could host scored 5/10 at best).
+ * their own ChatGPT or Gemini. Nothing goes to our server. The honesty rules are
+ * prompt v3 from the launch eval, where a strong model scored 8/10 with them
+ * (free models we could host scored 5/10 at best). v4 (2026-12-04) adds the
+ * Naukri profile summary and LinkedIn About, numbered headings, and puts each
+ * paste-ready part in its own code block so ChatGPT and Gemini show a copy
+ * button on it; on the Hindi page the AI explains in Hinglish.
  */
 
 export interface FixRequest {
@@ -15,7 +18,11 @@ export interface FixRequest {
   role: string
   /** One job post to match, or ''. */
   jobPost: string
+  /** The page's language: in Hindi, the AI explains in Hinglish but writes the paste-ready text in English. */
+  lang?: 'en' | 'hi'
 }
+
+const HINDI_NOTE = 'Write the headings, explanations and questions in simple Hinglish (Hindi in Devanagari with common English words). Keep everything inside the code blocks in English, because Naukri and LinkedIn profiles are read in English.'
 
 export const PROFILE_RULES = `You help people in India get more recruiter calls by fixing how their resume reads on Naukri and LinkedIn. A recruiter scans hundreds of profiles in a list: the headline and the first lines decide the click.
 
@@ -31,31 +38,40 @@ Honesty rules (breaking one makes the answer useless):
 
 Make it strong:
 7. Naukri resume headline (under 200 characters): own title | years only if the resume writes them | the 2 or 3 strongest real results with their numbers | the 3 or 4 tools or skills recruiters for this role search for. Use " | " between parts.
-8. LinkedIn headline (under 200 characters): different from the Naukri one. Own title, what I do and for whom, and one real result. Readable as a sentence fragment.
-9. Pick the three resume lines where a rewrite helps most: vague duty lines ("Responsible for...", "Handled...", "Involved in...") and lines that hide a result. A line with a strong number is worth rewriting to lead with that result.
-10. Each rewrite: start with a strong verb, lead with the result if there is one, say what and for whom, under 25 words. Use only words the facts support. Never pad with "to ensure", "to drive", "in order to", "seamless", "effective", "various". If a number would help and the resume has none, write the line without it and ask for it underneath ("How many reports a week? Add it if you know.").
-11. Key skills: 8 to 15 skills the resume names, ordered by what recruiters for the role search for most. Worth learning or showing: up to 5 skills or proofs the role needs that the resume does NOT show. Never list there something the resume already has.
-12. Roles: the three titles this resume fits best in the Indian market, best first, using titles recruiters search for, each marked "strong fit" or "good fit" with one honest line under 15 words on why. If a target role is given, it goes first.
-13. Biggest gap: one plain sentence naming the specific thing recruiters for that role will look for that this resume does not show. If a job post is given, compare against it.
-14. Questions: up to four short questions about facts the resume leaves out that would help. Never ask about something the resume already states.
-15. Do not put the notice period in either headline. Plain, simple Indian English. No buzzwords like "results-driven", "dynamic", "synergy", "passionate", "hardworking".
+8. Naukri profile summary (3 to 4 short sentences, under 600 characters): what I do, for whom, my strongest real results with their numbers, the tools I use. Written in the first person, in short sentences. Only facts from the resume.
+9. LinkedIn headline (under 200 characters): different from the Naukri one. Own title, what I do and for whom, and one real result. Readable as a sentence fragment.
+10. LinkedIn About (under 900 characters, 2 short paragraphs): the first two lines must make a recruiter tap "see more": role, strongest result. Then what I work on and the tools. Only facts from the resume. No "passionate", no "I am a dedicated professional".
+11. Pick the three resume lines where a rewrite helps most: vague duty lines ("Responsible for...", "Handled...", "Involved in...") and lines that hide a result. A line with a strong number is worth rewriting to lead with that result.
+12. Each rewrite: start with a strong verb, lead with the result if there is one, say what and for whom, under 25 words. Use only words the facts support. Never pad with "to ensure", "to drive", "in order to", "seamless", "effective", "various". If a number would help and the resume has none, write the line without it and ask for it underneath ("How many reports a week? Add it if you know.").
+13. Key skills: 8 to 15 skills the resume names, ordered by what recruiters for the role search for most, comma-separated on one line. Worth learning or showing: up to 5 skills or proofs the role needs that the resume does NOT show. Never list there something the resume already has.
+14. Roles: the three titles this resume fits best in the Indian market, best first, using titles recruiters search for, each marked "strong fit" or "good fit" with one honest line under 15 words on why. If a target role is given, it goes first.
+15. Biggest gap: one plain sentence naming the specific thing recruiters for that role will look for that this resume does not show. If a job post is given, compare against it.
+16. Questions: up to four short questions about facts the resume leaves out that would help. Never ask about something the resume already states.
+17. Do not put the notice period in any headline or summary. Plain, simple Indian English. No buzzwords like "results-driven", "dynamic", "synergy", "passionate", "hardworking".
 
-Reply in plain text with exactly these headings, in this order:
-Roles I fit best
-Naukri resume headline
-LinkedIn headline
-Key skills to add
-Worth learning or showing
-My top 3 lines rewritten (Before and After for each)
-Biggest gap
-Questions to fill the gaps
+How to lay out the reply (I will copy each part into a different box, often on my phone):
+- Use exactly these numbered headings, in this order, each on its own line, written exactly like this:
+## 1. Roles I fit best
+## 2. Naukri resume headline
+## 3. Naukri key skills
+## 4. Naukri profile summary
+## 5. LinkedIn headline
+## 6. LinkedIn About
+## 7. Resume lines rewritten
+## 8. Worth learning or showing
+## 9. Biggest gap
+## 10. Questions to fill the gaps
+- Under headings 2 to 6, put only the text to paste, inside one plain code block (three backticks), so it has a copy button. Nothing else under those headings.
+- Under heading 7, for each line: "Before:" with the original line, then the new line alone in a plain code block, then the question if there is one.
+- No other headings, no table, no closing summary.
 
-Then offer to redo the answer for another role or for a job post I paste.`
+At the end, offer two things in one short line each: redo it for another role or a job post I paste; or write my whole resume with the same rules, leaving [Name], [Phone] and [Email] for me to fill in.`
 
 /** Everything the person pastes into their own AI, in one block. */
 export function profilePrompt(req: FixRequest): string {
   const parts = [PROFILE_RULES, `<resume>\n${req.resume}\n</resume>`]
   parts.push(req.role ? `<role>${req.role}</role>` : '<role>Not given. Suggest the best three and write for the first.</role>')
   if (req.jobPost) parts.push(`<job_post>\n${req.jobPost}\n</job_post>`)
+  if (req.lang === 'hi') parts.push(HINDI_NOTE)
   return parts.join('\n\n')
 }
