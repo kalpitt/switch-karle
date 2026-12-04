@@ -19,7 +19,7 @@ import { useT, type Lang } from '../../i18n'
 export default function FixMyProfileTool({ lang = 'en' }: { lang?: Lang }) {
   return (
     <IslandRoot lang={lang} current="fix-my-profile">
-      <Body />
+      <Body lang={lang} />
     </IslandRoot>
   )
 }
@@ -30,7 +30,7 @@ const GEMINI = 'https://gemini.google.com/app'
 type NoticeChoice = 'none' | 'short' | 'sixty' | 'ninety'
 const NOTICE_CHOICES: NoticeChoice[] = ['none', 'short', 'sixty', 'ninety']
 
-function Body() {
+function Body({ lang }: { lang: Lang }) {
   const t = useT()
   const [resume, setResume] = useState('')
   const [role, setRole] = useState('')
@@ -48,6 +48,7 @@ function Body() {
     resume: cleaned.text,
     role: role.trim(),
     jobPost: cleanJobPost(jobPost).slice(0, JOB_POST_MAX_CHARS),
+    lang,
   })
 
   const removedLine = cleaned.removed
