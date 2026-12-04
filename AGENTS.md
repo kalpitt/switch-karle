@@ -10,9 +10,10 @@ technical block.
 
 ## Where direction lives
 
-Two files, both owned by Kalpit. **Agents never merge a change to either one.**
-Since 2026-11-07 an agent may propose an edit as its own pull request, labelled
-as a direction change, and only Kalpit merges it.
+Two files, both owned by Kalpit. An agent changes either one only in its own
+pull request, labelled as a direction change, with nothing else in it. Since
+2026-11-26 the agent may merge it when its checks pass ("don't make me the
+bottleneck"), and tells Kalpit what changed.
 
 - **`PRODUCT.md`** — what this is, who it is for, where their journey starts and
   ends, what we do at each stage, and what we refuse to do. Read it first. It
@@ -60,11 +61,13 @@ do not silently pick one.
    certain changes at all.** Merging deploys to production. Since 2026-11-13
    an agent may merge its own pull request when `check` and `e2e` have passed
    on its latest commit and it has no conflict, then must watch the deploy and
-   its smoke test and revert if either fails. Only Kalpit merges a pull
-   request that touches `PRODUCT.md`, `ROADMAP.md` or `PRIVACY.md`, changes
-   what data is stored or sent, or changes a statutory number, citation or
-   legal claim. No direct push to `main`, no force-push, no branch deletion
-   without his say-so.
+   its smoke test and revert if either fails. The same holds for a
+   direction change to `PRODUCT.md` or `ROADMAP.md` (since 2026-11-26) and
+   for a statutory number, citation or legal claim traced to a primary
+   source (since 2026-11-28). Only Kalpit merges a pull request that changes
+   what data is stored or sent, or the rule and test in `PRIVACY.md`. No
+   direct push to `main`, no force-push, no branch deletion without his
+   say-so.
 2. **Never move user data without the user having turned on a named feature
    that needs it, and never sell or share it with anyone.** See `PRIVACY.md`
    for the full test. The absolutist version of this rule — nothing leaves the

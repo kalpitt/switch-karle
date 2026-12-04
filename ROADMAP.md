@@ -1,7 +1,7 @@
 # ROADMAP — Switch Karle
 
-Kalpit owns this file. Agents may propose edits only as a pull request that
-Kalpit merges himself (decided 2026-11-07).
+Kalpit owns this file. An agent changes it only in its own pull request, with
+nothing else in it, and since 2026-11-26 may merge that when its checks pass.
 
 ## Settled — do not re-open
 
@@ -22,9 +22,9 @@ These have been decided. Re-opening them wastes time:
 - **The journey starts at "I'm done here."** Decided to leave, applied nowhere.
   That person is the first user, not an edge case.
 - **The site owns the whole switch, not the listings.** You find openings on
-  Naukri or LinkedIn. No job boards, resume builders, ATS scoring, or interview
-  banks. (Since 2026-11-26 the callback fixer helps rewrite the user's own
-  profile lines; see Now.)
+  Naukri or LinkedIn. No job boards and no ATS scores. Help with the user's
+  own resume, profile and interview preparation is in scope since 2026-12-03,
+  from their own facts and with no score (see `PRODUCT.md`).
 - **Raw text stays saved on device with disclosure.** Disclosed in copy; we do
   not upload anything.
 - **The erase button is built.** Shipped 2026-09-05 in PR #38, in the footer of
@@ -69,12 +69,12 @@ These have been decided. Re-opening them wastes time:
   Kalpit has told nothing: they can say what it is and which they would tap.
   *Status 2026-11-16:* a mock-up of the home page passed with 8 of 8
   reviewers. Nothing is built yet.
-- **Kalpit's own review, first.** Decided 2026-11-13. He goes through the
-  site himself, start to finish, when he is free. What he finds gets built on
-  before anyone else is asked.
-- **The ten-person test. Only once Kalpit is happy, and run on the new front
-  door.** Decided 2026-11-13; rewritten 2026-11-16 when the plan stopped being
-  the home page. Ten people who have said in the last six months that they
+- **Real people, now.** Changed 2026-12-03: the ten-person test no longer
+  waits for Kalpit's own review. Both run side by side, because every score so
+  far comes from AI reviewers and only real people can say whether the site
+  helped. What Kalpit finds in his own pass still gets built on.
+- **The ten-person test, on the new front door.** Decided 2026-11-13;
+  rewritten 2026-11-16 when the plan stopped being the home page. Ten people who have said in the last six months that they
   want to leave. No warning about a follow-up. A week later, four questions
   about what already happened. Did the first action: 5 of 10. Picked a date:
   4 of 10. Kept the dates somewhere, calendar or screenshot or sent to
@@ -132,8 +132,8 @@ Shipped, kept here so they are not proposed again:
 
 ## Waiting on Kalpit
 
-- **His own review of the site**, then the ten-person test once he is happy.
-  See Now.
+- **The ten-person test**: picking the ten people and sending the link. His
+  own review of the site runs alongside it. See Now.
 - **Two Cloudflare settings.** Required checks on `main` and Cloudflare in
   front of the site are on since 2026-11-13. Still to fix: Web Analytics must
   be off, and the `/_astro/` cache rule needs a one-year browser TTL.
@@ -143,8 +143,7 @@ Shipped, kept here so they are not proposed again:
 Permanently rejected on reputational, ethical, or privacy grounds:
 
 - Job listings, aggregation, search · Naukri Resdex or LinkedIn automation
-- Resume builders, ATS scorers, cover letters, interview-question banks (the
-  callback fixer helps edit the user's own lines and gives no score)
+- ATS scores or any score for a resume or profile
 - Multi-offer stalling engines and pretextual negotiation scripts
 - Generic AI chatbot wrapper, or direct browser-to-LLM-API calls (the callback
   fixer hands the user a prompt for their own AI)
@@ -154,9 +153,6 @@ Permanently rejected on reputational, ethical, or privacy grounds:
   downloaded file, and it sends the user's dates to Google before they have
   chosen anything. That fails the test in `PRIVACY.md`. Written down so it is
   not proposed again as an obvious improvement.
-- **A save-as-picture control.** A screenshot already counts as keeping the
-  dates, and a second way to keep them dilutes what the trial's third question
-  measures.
 
 **Parked, not rejected.** All promotion, analytics, SEO submission, and
 marketing. Unparks only when Kalpit sets a date.

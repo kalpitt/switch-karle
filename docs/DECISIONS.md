@@ -10,6 +10,67 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-03 — Rules that held the site back are changed
+
+**Decided by Kalpit** (2026-12-03, on a card: "Yes, all the changes"), after
+an audit of every rule in the direction files (thread "Audit product rules
+that block progress"). He had asked what the "no salary bands" rule was; he
+had never heard of it. It was written by an agent in commit f89503a (PR #37,
+2026-09-05) and not named in that PR's description, and the 2026-11-28 entry
+below extended it to "no suggested percentage" on an agent's reading. Nearly
+every rule in `PRODUCT.md` and `ROADMAP.md` was drafted by an agent inside a
+large documentation pull request. His standing goal since 2026-12-02 is a
+site that helps people switch; rules come second. A separate reviewer agent
+checked each verdict.
+
+What changes, each with the evidence behind it:
+
+- **Salary guidance without invented numbers** (`PRODUCT.md`, What we do not
+  do). The persona looking for her expected CTC scored 5 of 10 on three runs,
+  the lowest of seven, with no guidance at all. Now: work back from the in-hand
+  pay wanted, ask for a range whose bottom you would accept, read AmbitionBox,
+  Glassdoor or Levels.fyi yourself. A market percentage or band only from a
+  named, dated, published source. A flat "ask for 20 to 40%" was considered
+  and rejected: it has no source, can hold an underpaid person down, and can
+  price someone out in a weak market.
+- **Who merges direction changes** (`AGENTS.md` rule 1, file headers). Kalpit
+  said on 2026-11-26, about the rule-file pull requests: "can you merge these
+  yourself? don't make me the bottleneck". That never reached the repo, so the
+  written rule kept blocking merges (#152, #167 on 2026-12-03). An agent now
+  merges a direction change to `PRODUCT.md` or `ROADMAP.md`, and a statutory
+  change traced to a primary source (as the 2026-11-28 entry already allowed),
+  when its checks pass. Kalpit still merges any change to what data is stored
+  or sent, and to the rule and test in `PRIVACY.md`.
+- **Real people now** (`ROADMAP.md`, Now). The ten-person test no longer waits
+  for Kalpit's own review; both run side by side.
+- **Ready messages, not prompts** (`PRODUCT.md`). Where a message can be
+  written from a template, the user gets the finished message. The persona
+  whose offer went quiet wanted the email and got an AI prompt with blanks.
+  A feature that needs a model calls our own server, and passes `PRIVACY.md`.
+- **Receipts one tap away** (`PRODUCT.md` rule 3). One plain line on how the
+  number was worked out; sections behind a tap. 5 of 7 personas called the
+  citations a wall of legal text.
+- **Resume, profile and interview help in scope** (`PRODUCT.md`, `ROADMAP.md`),
+  from the user's own facts and never with a score. Kalpit called the old
+  refusals outdated on 2026-11-16.
+- **Short checklists allowed** (`PRODUCT.md` rule 9): three to five "do this
+  now" steps where a situation is several things at once. Two personas asked.
+- **Fixer launch gate:** recommended as the made-up-resume eval instead of ten
+  resumes Kalpit fixed by hand; overtaken the same day by the entry below, when
+  the fixer became a prompt for the user's own AI. Left to that work.
+- **Plain words first in Hindi** (`PRODUCT.md` rule 8).
+- **Dropped:** the ban on a save-as-picture control, whose only reason was the
+  ended plan trial.
+
+Kept, because they protect people: every statutory number traced to a primary
+source, English and Hindi both, the privacy test, no salary in URLs, no Naukri
+or LinkedIn automation, no lying or stalling scripts, the erase control, and
+no promotion or analytics until Kalpit sets a launch date.
+
+Site changes follow in their own pull requests.
+
+---
+
 ## 2026-12-03 — The profile fixer builds a prompt for the user's own AI
 
 **Kalpit picked it** on a decision card ("Prompt for their own AI"), after the
@@ -21,6 +82,8 @@ and personal details out in the browser, builds the prompt (eval prompt v3) and
 offers Copy, Open ChatGPT and Open Gemini. Nothing is sent from the page, so
 the fixer no longer needs the 2026-11-26 exception in `PRIVACY.md`. The Worker
 code is removed; a paid model can come back later if people want one tap.
+
+---
 
 ## 2026-12-03 — Tools open on their first question, not on a sample result
 
@@ -139,6 +202,8 @@ her expected CTC could not copy the reply because the only blank was the
 number she did not know. Above the form, three lines of method and a link to
 the in-hand hike calculator take the place of a number; no market bands and no
 suggested percentage, per `PRODUCT.md`.
+**Amended 2026-12-03:** guidance on what to ask for is now in scope, without
+invented numbers; see the 2026-12-03 entry above.
 
 ---
 
@@ -424,6 +489,9 @@ anything touching `PRODUCT.md`, `ROADMAP.md` or `PRIVACY.md`, anything that
 changes what data is stored or sent, and any statutory number, citation or
 legal claim. *Why:* the written rule said "never" while the practice since
 7 Nov was the opposite, and he had been the bottleneck on green pull requests.
+**Amended 2026-12-03:** direction and statutory pull requests may now be
+merged by an agent too; only data and `PRIVACY.md` rule changes stay his. See
+the 2026-12-03 entry above.
 
 ## 2026-11-08 — Astro 7, and how Dependabot is handled
 
