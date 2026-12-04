@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanJobPost, cleanResume, resumeProblem } from './profileFix'
+import { cleanJobPost, cleanResume, nameHints, resumeProblem } from './profileFix'
 
 const RESUME = `Rahul Kumar Sharma
 Email: rahul.sharma@example.com | +91 98765 43210 | linkedin.com/in/rahulks
@@ -126,3 +126,45 @@ Plant Operations Lead, an auto parts maker (2019 - 2025)
   })
 })
 
+
+describe('cleanResume: names that are not on the first line alone', () => {
+  const WORK = `Technology Analyst, an IT services company (2020 - 2025)
+- Built 12 Power BI dashboards used by the risk team.`
+
+  it('does not take a job title at the top for a name', () => {
+    expect(cleanResume(`Senior Software Engineer\n${WORK}`).removed).toEqual([])
+    expect(cleanResume(`Business Development Executive\n${WORK}`).removed).toEqual([])
+  })
+
+  it('finds the name after a heading, using the email address', () => {
+    const { text, removed } = cleanResume(`RESUME\nPriya Nair\npriyanair88@example.com\n${WORK}\n\n(Priya Nair)`)
+    expect(text).not.toMatch(/priya|nair/i)
+    expect(removed[0]).toEqual({ kind: 'name', count: 1 })
+  })
+
+  it('finds a name that shares its line with a title', () => {
+    const { text } = cleanResume(`Arjun Mehta | Data Analyst\narjun.m@example.com\n${WORK}`)
+    expect(text).not.toMatch(/arjun|mehta/i)
+    expect(text).toContain('Data Analyst')
+  })
+
+  it('uses hints from the file name or the biggest PDF text', () => {
+    const top = `Mobile: 98765 43210\nSuresh Babu K\n${WORK}`
+    expect(cleanResume(top).text).toContain('Suresh Babu K')
+    const { text } = cleanResume(top, { hints: nameHints('Suresh_Babu_Resume_2024.pdf') })
+    expect(text).not.toMatch(/suresh|babu/i)
+    expect(text).toContain('Built 12 Power BI dashboards')
+  })
+
+  it('keeps a hint word that sits in the work', () => {
+    const { text } = cleanResume(`Kiran Rao\n${WORK}\n- Trained 4 people at Rao Industries.`, { hints: nameHints('Kiran Rao') })
+    expect(text).toContain('Trained 4 people')
+  })
+})
+
+describe('nameHints', () => {
+  it('keeps name words and drops resume words', () => {
+    expect(nameHints('Ravi_Kumar_Updated_Resume_2024 (1).pdf')).toEqual(['ravi', 'kumar'])
+    expect(nameHints('CV final.docx')).toEqual([])
+  })
+})
