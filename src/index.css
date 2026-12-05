@@ -313,7 +313,54 @@ html {
 }
 
 
+/*
+ * The profile fixer's resume file (2026-12-05): a direct child of <body> that
+ * shows only while the page prints it (ResumeCard.tsx adds .print-resume).
+ */
+.resume-print {
+  display: none;
+}
 @media print {
+  body.print-resume > *:not(.resume-print) {
+    display: none !important;
+  }
+  body.print-resume > .resume-print {
+    display: block;
+    color: #000;
+    font: 10.5pt/1.4 Inter, system-ui, sans-serif;
+  }
+  .resume-print h1 {
+    font-size: 20pt;
+    font-weight: 700;
+    margin: 0;
+  }
+  .resume-print .resume-contact {
+    margin: 2pt 0 10pt;
+    color: #333;
+  }
+  .resume-print h2 {
+    font-size: 11pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 0.75pt solid #999;
+    margin: 12pt 0 4pt;
+    padding-bottom: 2pt;
+  }
+  .resume-print p {
+    margin: 0 0 3pt;
+  }
+  .resume-print .resume-role {
+    font-weight: 700;
+    margin-top: 6pt;
+  }
+  .resume-print .resume-item {
+    padding-left: 12pt;
+    text-indent: -8pt;
+  }
+  .resume-print .resume-item::before {
+    content: '• ';
+  }
   .no-print {
     display: none !important;
   }

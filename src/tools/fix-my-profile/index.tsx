@@ -7,6 +7,7 @@ import { cleanJobPost, cleanResume, JOB_POST_MAX_CHARS, resumeProblem, ROLE_MAX_
 import { profilePrompt } from '../../prompts/profileFix'
 import { readResumeFile } from '../../lib/resumeFile'
 import { AnswerSteps } from './AnswerSteps'
+import { ResumeCard } from './ResumeCard'
 import { useT, type Lang } from '../../i18n'
 
 /**
@@ -186,6 +187,7 @@ function PromptCard({ prompt, jobPost, onJobPost }: { prompt: string; jobPost: s
       </Card>
 
       <AnswerSteps />
+      <ResumeCard />
 
       <Card className="space-y-2">
         <h3 className="text-[16px] font-bold">{t('fix-my-profile.result.whereTitle')}</h3>
