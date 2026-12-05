@@ -98,7 +98,7 @@ first visit is"); the stage names in this table are not shown to them.
 | # | Stage | What is happening | What we do |
 |---|---|---|---|
 | 0 | **"I'm done here"** | Decided to leave, applied nowhere | Price what leaving costs: gratuity earned and the date it flips, notice buyout, leave encashment, what the bond actually says |
-| 1 | **"Looking, quietly"** | Applications out, waiting, in secret | Fix the profile so recruiters call (the callback fixer), track it privately, research a company through your own AI, mask a payslip before sharing it |
+| 1 | **"Looking, quietly"** | Applications out, waiting, in secret | Fix the profile so recruiters call (the callback fixer), get referred by people you already know, track it privately, research a company through your own AI, mask a payslip before sharing it |
 | 2 | **"Talking to them"** | Interview loops, invented leave | Answer expected CTC without boxing yourself in, sanity-check a hike before it is offered |
 | 3 | **"The number on the table"** | Offer in hand | Decode CTC to in-hand, compare offers, price variable and ESOP honestly, scan for red flags and scams |
 | 4 | **"Telling them"** | Resigning | The letter, the conversation, the counter-offer, the early release ask |
@@ -120,8 +120,10 @@ each.
 
 ## What we do not do, and why
 
-We do not help you find a job. You find openings on Naukri, LinkedIn, or through
-a referral. We own everything else.
+We do not list jobs. You find openings on Naukri, LinkedIn, or through a
+referral. Since 2026-12-05 we help you get that referral from people you
+already know: who to ask, and a finished message that gives them what they
+need to submit it. We own everything else.
 
 Permanently out of scope, on reputational, ethical or privacy grounds. More
 capacity does not make any of these a better idea:
@@ -135,6 +137,8 @@ capacity does not make any of these a better idea:
   no score. The callback fixer is the first of these.
 - **Naukri, Resdex or LinkedIn automation.** Gets the user shadowbanned or
   blacklisted. The harm lands on them, not on us.
+  The referral helper is not automation: it shows how to search LinkedIn and
+  hands over a message to copy. The user searches and sends.
 - **A general chatbot, or a browser that talks straight to a model
   provider, even with the user's own key.** Where a message can be written
   from a template and what the user typed, we hand them the finished message
