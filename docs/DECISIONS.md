@@ -10,6 +10,18 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-05 — The fixer's round trip: readable answer, optional paste-back
+
+**Decided by Kalpit** (2026-12-05, on a card), after mockups of three options
+(thread "Improve the profile fixer flow"). He had suggested the AI answer in
+JSON for the person to paste back. Chosen instead: prompt v4's readable answer
+(numbered headings, a copy box per part) stays usable on its own in the AI
+app, and the person may paste the whole answer back for step-by-step cards.
+The page reads headings, not JSON: JSON reads like code to anyone who never
+comes back, and one curly quote from the AI breaks it. Next: a resume file
+made on the phone, with the name and contact details the AI never saw added
+back locally.
+
 ## 2026-12-03 — Rules that held the site back are changed
 
 **Decided by Kalpit** (2026-12-03, on a card: "Yes, all the changes"), after

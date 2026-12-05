@@ -16,6 +16,7 @@ describe('profilePrompt', () => {
     expect(profilePrompt(base)).not.toContain('Hinglish')
     const hi = profilePrompt({ ...base, lang: 'hi' })
     expect(hi).toContain('simple Hinglish')
-    expect(hi).toContain('Keep everything inside the code blocks in English')
+    expect(hi).toContain('Keep the numbered headings exactly as written above, in English')
+    expect(hi).toContain('everything inside the code blocks in English')
   })
 })
