@@ -204,3 +204,58 @@ test('a scanned PDF (pictures, no text) is read on the device', async ({ page, b
   await expect(page.getByText(/Scans can have mistakes/)).toBeVisible()
   expect(errors).toEqual([])
 })
+
+const ANSWER = `## 1. Roles I fit best
+1. Data Analyst: strong fit.
+
+## 2. Naukri resume headline
+\`\`\`
+Technology Analyst | 12 Power BI dashboards | SQL, Power BI, Excel
+\`\`\`
+
+## 3. Naukri key skills
+\`\`\`
+SQL, Power BI, Excel, Python
+\`\`\`
+
+## 7. Resume lines rewritten
+Before: Responsible for end-to-end delivery of weekly reports for a banking client.
+\`\`\`
+Delivered weekly reports for a banking client, end to end.
+\`\`\`
+How many reports a week? Add it if you know.`
+
+test('the AI answer pasted back becomes steps, and nothing is sent', async ({ page }) => {
+  const errors = trackErrors(page)
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() !== 'GET') sent.push(`${r.method()} ${r.url()}`)
+  })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await open(page)
+  await page.getByLabel('Your resume').fill(RESUME)
+  await page.locator('[data-fix-go]').click()
+
+  await page.getByLabel('The AI’s whole answer').fill('just some text')
+  await expect(page.getByText(/could not find the parts/)).toBeVisible()
+
+  await page.getByLabel('The AI’s whole answer').fill(ANSWER)
+  await expect(page.locator('[data-steps-progress]')).toHaveText('0 of 3 done')
+  await expect(page.locator('[data-step="naukriHeadline"] [data-step-text]')).toHaveText(
+    'Technology Analyst | 12 Power BI dashboards | SQL, Power BI, Excel',
+  )
+  await expect(page.locator('[data-step="naukriHeadline"]')).toContainText('of 250 characters')
+  await page.locator('[data-step="naukriHeadline"]').getByRole('button', { name: 'Copy' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Technology Analyst | 12 Power BI dashboards | SQL, Power BI, Excel')
+
+  await page.locator('[data-step-done]').click()
+  await expect(page.locator('[data-step="naukriSkills"]')).toBeVisible()
+  await page.locator('[data-step-done]').click()
+  await expect(page.locator('[data-step="rewrites"]')).toContainText('Delivered weekly reports for a banking client, end to end.')
+  await page.locator('[data-step-done]').click()
+  await expect(page.getByText('All done.')).toBeVisible()
+  await expect(page.locator('[data-steps-progress]')).toHaveText('3 of 3 done')
+
+  expect(sent).toEqual([])
+  expect(errors).toEqual([])
+})

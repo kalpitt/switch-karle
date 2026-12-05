@@ -284,6 +284,12 @@ the launch eval, a strong model 8/10 with the same rules. Slug
   matches `.gz`. `cacheMethod: 'none'`: nothing is kept in IndexedDB. `astro.config.mjs` puts both in
   `resume-pdf`/`resume-docx` chunks and the service worker skips them, so no
   visitor downloads them by opening the site.
+- `src/engine/profileAnswer.ts` (pure, tested on real answers): `readAnswer`
+  finds each part of the AI's answer by prompt v4's numbered headings, known
+  by their words, with or without code fences or markdown. `AnswerSteps.tsx`
+  turns a pasted answer into one step per profile field: text, Copy, where it
+  goes, a character count against `PART_LIMITS`, a Done tick held only in
+  memory.
 - The island keeps nothing in storage (no `storageKey`): a resume does not
   belong in a browser that may be an employer's.
 - `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or

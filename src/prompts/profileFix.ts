@@ -22,7 +22,7 @@ export interface FixRequest {
   lang?: 'en' | 'hi'
 }
 
-const HINDI_NOTE = 'Write the headings, explanations and questions in simple Hinglish (Hindi in Devanagari with common English words). Keep everything inside the code blocks in English, because Naukri and LinkedIn profiles are read in English.'
+const HINDI_NOTE = 'Write the explanations and questions in simple Hinglish (Hindi in Devanagari with common English words). Keep the numbered headings exactly as written above, in English, and keep everything inside the code blocks in English, because Naukri and LinkedIn profiles are read in English.'
 
 export const PROFILE_RULES = `You help people in India get more recruiter calls by fixing how their resume reads on Naukri and LinkedIn. A recruiter scans hundreds of profiles in a list: the headline and the first lines decide the click.
 
