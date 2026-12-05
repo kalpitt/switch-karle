@@ -87,6 +87,23 @@ These have been decided. Re-opening them wastes time:
 
 ## Next
 
+- **Get referred.** Added 2026-12-05. For each company on the tracker: how
+  to find the people you already know there with LinkedIn's own free filter, a
+  finished message to copy that carries what a referrer needs (the job link,
+  three lines on why you fit, the resume), and a "referral asked" mark on the
+  card with one nudge after five days. Template text, no AI call, no server,
+  no listings, no LinkedIn automation: the user searches and sends.
+  *Why:* the callback fixer's problem, no recruiter calls by week two, has a
+  second half. A referral gets a call that a cold application does not, and
+  most people never ask, or ask with nothing the referrer can submit.
+  `PRODUCT.md` already names a referral as a way in; nothing on the site helped
+  anyone get one.
+  *Not built on LinkedIn's connections download:* from 2026-12-20 it keeps
+  only names and profile links, dropping company and title (TechRadar,
+  2026-12-01).
+  *Pass mark, proposed for Kalpit to confirm before building:* of ten people
+  shown it, 4 send at least one referral ask within a week.
+
 - **A list of companies that hire people on a long notice period.** Its own
   page, separate from the fixer, each entry backed by a dated public source
   and re-checked every six months. Nothing negative about a named company.
