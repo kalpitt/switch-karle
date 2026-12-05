@@ -259,3 +259,36 @@ test('the AI answer pasted back becomes steps, and nothing is sent', async ({ pa
   expect(sent).toEqual([])
   expect(errors).toEqual([])
 })
+
+test('a resume from the AI gets the name added on the phone and prints alone', async ({ page }) => {
+  const errors = trackErrors(page)
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.method() !== 'GET') sent.push(`${r.method()} ${r.url()}`)
+  })
+  await open(page)
+  await page.getByLabel('Your resume').fill(RESUME)
+  await page.locator('[data-fix-go]').click()
+
+  await page.getByLabel('The resume your AI wrote').fill('# [Name]\n[Phone] | [Email] | [LinkedIn URL]\n\n## Experience\n- Built 12 Power BI dashboards used by the risk team.')
+  await page.getByLabel('Your name').fill('Meena Joshi')
+  await page.getByLabel('Phone').fill('98765 43210')
+  await page.getByLabel('Email').fill('meena@example.com')
+  await expect(page.locator('[data-resume-blanks]')).toHaveText(/\[LinkedIn URL\]/)
+
+  await page.evaluate(() => {
+    window.print = () => {
+      ;(window as unknown as { printed: string }).printed = `${document.title}|${document.body.className}`
+    }
+  })
+  await page.locator('[data-resume-save]').click()
+  expect(await page.evaluate(() => (window as unknown as { printed: string }).printed)).toMatch(/^Meena Joshi Resume\|.*print-resume/)
+
+  // In print, only the resume shows.
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('[data-print-resume] h1')).toHaveText('Meena Joshi')
+  await expect(page.locator('[data-print-resume]')).toContainText('98765 43210 | meena@example.com')
+  await expect(page.locator('[data-fix-resume]')).toBeHidden()
+  expect(sent).toEqual([])
+  expect(errors).toEqual([])
+})

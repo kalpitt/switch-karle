@@ -290,6 +290,12 @@ the launch eval, a strong model 8/10 with the same rules. Slug
   turns a pasted answer into one step per profile field: text, Copy, where it
   goes, a character count against `PART_LIMITS`, a Done tick held only in
   memory.
+- `src/engine/resumeFile.ts` (pure, tested): `buildResume` fills the
+  `[Name]`, `[Phone]`, `[Email]`, `[City]` blanks of the resume the AI wrote
+  with what the person typed, drops chat lines and markdown, and lists blanks
+  left. `ResumeCard.tsx` portals the result into `<body>` as `.resume-print`;
+  `index.css` shows only it while `body.print-resume` prints, and the phone
+  saves it as PDF.
 - The island keeps nothing in storage (no `storageKey`): a resume does not
   belong in a browser that may be an employer's.
 - `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or
