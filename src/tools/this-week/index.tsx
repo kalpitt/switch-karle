@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
-import { Button, Card, Disclaimer } from '../../components/ui'
+import { Button, Card } from '../../components/ui'
 import {
   REMINDER_WEEKS,
   THIS_WEEK,
@@ -128,7 +128,6 @@ function Body() {
         </Card>
       )}
 
-      <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
       <NextStep from="this-week" />
     </div>
   )

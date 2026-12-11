@@ -142,8 +142,8 @@ export function Shell({ current, children }: { current: string; children: ReactN
             </p>
             {/* Decided 2026-11-07: one privacy line, the badge above. `app.footer.privacy`
                 is no longer rendered; its key stays in the dictionaries. */}
-            {/* The tax-rules lines say nothing about a resume tool (readers, 2026-11-26). */}
-            {current !== 'fix-my-profile' && (
+            {/* The tax-rules lines say nothing about a resume tool (readers, 2026-11-26) or a weekly routine. */}
+            {current !== 'fix-my-profile' && current !== 'this-week' && (
               <>
                 <p className="mt-3 max-w-[60ch]">{t('app.footer.rules')}</p>
             {/* The dates come from the sources registry: the oldest and newest check of a

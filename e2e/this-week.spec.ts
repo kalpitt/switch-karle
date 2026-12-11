@@ -60,6 +60,21 @@ test('English: the five actions show, labelled, before Start, and nothing is sav
   expect(problems).toEqual([])
 })
 
+test('shows neither the tax-rules footer line nor the legal-guidance line, in English and Hindi', async ({ page }) => {
+  const lines = [
+    ['/this-week/', 'estimates, not tax or legal advice', 'General guidance, not legal advice'],
+    ['/hi/this-week/', 'tax या कानूनी सलाह नहीं', 'कानूनी सलाह नहीं। आपका अपना'],
+  ]
+  for (const [path, rules, guide] of lines) {
+    await openWeek(page, path)
+    const body = page.locator('body')
+    await expect(body).not.toContainText(rules)
+    await expect(body).not.toContainText(guide)
+    // The footer itself still renders; only the tax-rules lines are gone.
+    await expect(page.locator('footer').last().getByRole('link', { name: /^(About|परिचय)$/ })).toBeVisible()
+  }
+})
+
 test('Hindi: the same screen in Hindi, links to the Hindi twins', async ({ page }) => {
   await openWeek(page, '/hi/this-week/')
   await expect(page.locator('h1')).toHaveText('इस हफ़्ते: आपके पाँच क़दम')
