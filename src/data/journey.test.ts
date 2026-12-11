@@ -17,11 +17,11 @@ const slugs = TOOLS.map((tool) => tool.slug)
 const stageOf = (slug: string) => TOOLS.find((tool) => tool.slug === slug)!.journey
 
 describe('journey stages', () => {
-  it('keeps the approved mapping (2026-10-31; fix-my-profile added 2026-11-26)', () => {
+  it('keeps the approved mapping (2026-10-31; fix-my-profile added 2026-11-26; interview-prep 2026-12-11)', () => {
     expect(journeySections().map((section) => section.tools.map((tool) => tool.slug).sort())).toEqual([
       ['bond-scanner', 'bonus-clawback', 'clause-library', 'gratuity', 'leave-encashment', 'notice-buyout'],
       ['fix-my-profile', 'prompts', 'redactor', 'tracker'],
-      ['expected-ctc', 'notice-period-reply', 'real-hike', 'recruiter-followup', 'what-to-say'],
+      ['expected-ctc', 'interview-prep', 'notice-period-reply', 'real-hike', 'recruiter-followup', 'what-to-say'],
       ['decline-accepted', 'decoder', 'esop-reality', 'fake-offer', 'offer-comparison', 'relocation', 'variable-reality'],
       ['buyout-ask', 'counter-offer', 'counter-offer-reply', 'early-release', 'manager-script', 'resignation-letter'],
       ['fnf-checker', 'handover-doc', 'insurance-gap', 'notice-tracker', 'offer-goes-cold', 'relieving-chaser'],
@@ -37,7 +37,7 @@ describe('lists (/tools/, home count)', () => {
       .entries.map((entry) => (entry.kind === 'tool' ? entry.tool.slug : `${entry.group.slug}:${entry.situations.map((s) => s.slug).join('+')}`))
 
   it('shows What to say once in each stage it has a situation in, never its situations one by one', () => {
-    expect(rows(2)).toEqual(['real-hike', 'what-to-say:expected-ctc+notice-period-reply+recruiter-followup'])
+    expect(rows(2)).toEqual(['interview-prep', 'real-hike', 'what-to-say:expected-ctc+notice-period-reply+recruiter-followup'])
     expect(rows(3).filter((row) => row.startsWith('what-to-say'))).toEqual(['what-to-say:decline-accepted'])
     expect(rows(4)).toEqual([
       'resignation-letter',
@@ -129,7 +129,7 @@ describe('one next thing', () => {
     expect(Object.values(NEXT_STEP)).not.toContain('decline-accepted')
   })
 
-  it('walks the main chain from gratuity through all 36 main-path tools in stage order', () => {
+  it('walks the main chain from gratuity through all 37 main-path tools in stage order', () => {
     const walk: string[] = []
     let at: string | undefined = 'gratuity'
     while (at) {
@@ -137,7 +137,7 @@ describe('one next thing', () => {
       const next = nextFor(at)
       at = next?.kind === 'tool' ? next.slug : undefined
     }
-    expect(walk.length).toBe(36)
+    expect(walk.length).toBe(37)
     expect(walk.map(stageOf)).toEqual([...walk.map(stageOf)].sort((a, b) => a - b))
     // The two side paths and the What to say picker page are the only pages off the
     // main chain: the picker and offer-goes-cold rejoin it, decline-accepted goes home.

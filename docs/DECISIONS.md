@@ -10,6 +10,22 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-11 — Interview prep as prompts for your own AI, not a question bank
+
+**Decided by Kalpit** (2026-12-11), with "stay the guide, no job listings": he
+asked for real interview prep on the "Applying or interviewing" step and on
+the tracker's Interviewing card. Built as prompts the person runs in their own
+AI plus a short checklist, not a list of questions we write: `PRODUCT.md`
+allows interview help since 2026-12-03 only from facts the user gave,
+inventing nothing about them and giving no score, and rules out a browser that
+calls a model. The page, `/interview-prep/` (stage 2), fills four prompts with
+the company, role and round: research the company and team, build 4 to 5 STAR
+stories by having the AI interview the person, what this round usually covers
+with the AI saying where it guesses, and questions to ask back. Five checklist
+items each fit in 15 minutes (rule 10); the salary question links to the
+expected CTC script. A tracker card opens it as `?card=<id>`: company and role
+are read on the device, never put in the URL.
+
 ## 2026-12-05 — The fixer's round trip: readable answer, optional paste-back
 
 **Decided by Kalpit** (2026-12-05, on a card), after mockups of three options

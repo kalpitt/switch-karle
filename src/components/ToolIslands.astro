@@ -30,6 +30,7 @@ import RedactorTool from '../tools/redactor/index'
 import FixMyProfileTool from '../tools/fix-my-profile/index'
 import ClauseLibraryTool from '../tools/clause-library/index'
 import OfferGoesColdTool from '../tools/offer-goes-cold/index'
+import InterviewPrepTool from '../tools/interview-prep/index'
 import { WHAT_TO_SAY } from '../data/tools'
 import type { Lang } from '../i18n'
 
@@ -72,3 +73,4 @@ const { slug, lang } = Astro.props
 {slug === 'fix-my-profile' && <FixMyProfileTool client:load lang={lang} />}
 {slug === 'clause-library' && <ClauseLibraryTool client:load lang={lang} />}
 {slug === 'offer-goes-cold' && <OfferGoesColdTool client:load lang={lang} />}
+{slug === 'interview-prep' && <InterviewPrepTool client:load lang={lang} />}

@@ -114,8 +114,9 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'fix-my-profile': 'tracker',
   tracker: 'prompts',
   prompts: 'redactor',
-  redactor: 'expected-ctc',
+  redactor: 'interview-prep',
   // 2 Interviewing
+  'interview-prep': 'expected-ctc',
   // The What to say page with no situation picked shows no Next link (the
   // picker is the next thing); this entry keeps the chain whole for tests.
   [WHAT_TO_SAY]: 'expected-ctc',

@@ -7,6 +7,12 @@ export interface PromptContext {
   app?: Application
   breakdown?: SalaryBreakdown
   flags?: RedFlag[]
+  /** Interview prep only (`interviewPrep.ts`): the round the person picked, if any. */
+  round?: 'hr' | 'technical' | 'manager' | 'final'
+  /** Interview prep only: a pasted job description, held in memory, never saved. */
+  jobPost?: string
+  /** Interview prep only: on the Hindi page the AI explains in Hinglish. */
+  lang?: 'en' | 'hi'
 }
 
 export interface PromptTemplate {

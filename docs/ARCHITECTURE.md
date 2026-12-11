@@ -301,6 +301,33 @@ the launch eval, a strong model 8/10 with the same rules. Slug
 - `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or
   link, that no request leaves the page, plus the PDF and Word readers.
 
+### Interview prep: prompts for the user's own AI
+
+Added 2026-12-11 (`docs/DECISIONS.md`). Slug `interview-prep`, stage 2, route
+`/interview-prep/` and `/hi/interview-prep/`. Not a question bank and no model
+call: the page fills prompts and the person runs them in their own AI.
+
+- `src/prompts/interviewPrep.ts`: `INTERVIEW_TEMPLATES`, four `PromptTemplate`s
+  (research, STAR stories, what the round covers, questions to ask back).
+  `PromptContext` in `templates.ts` gained three optional fields only these use:
+  `round`, `jobPost` (cut to `JOB_POST_MAX_CHARS`, wrapped in `<job_post>` as
+  data) and `lang` (Hinglish on the Hindi page). They are not in Prompt
+  Studio's `TEMPLATES`.
+- `src/tools/interview-prep/index.tsx` renders them with Prompt Studio's
+  exported `TemplateCard`, under a form that opens empty (rule 1): company,
+  role, round, job description. Then a five-item "Before the call" list whose
+  CTC item links to the `expected-ctc` situation via `toolHref`.
+- Prefill from the tracker: `interviewPrepHref(cardId, lang?)` in
+  `src/lib/interviewPrepHref.ts` builds `/interview-prep/?card=<id>`
+  (`CARD_PARAM`). The id is the card's random UUID; anything not shaped like
+  an id is dropped. After hydration the page reads the board with
+  `tracker/store.ts` `load()` and fills company and role from the matching
+  card (`cardFor`). Company and role never enter the URL.
+- Nothing is written: no `storageKey`, no `save()`. The job description lives
+  only in the textarea.
+- `e2e/interview-prep.spec.ts` checks EN and HI render empty, the copied prompt
+  carries what was typed, the card prefill, and that nothing is sent or saved.
+
 ### Three tools persist raw sensitive text, indefinitely, in plaintext
 
 Recorded 2026-09-05. Decided 2026-09-05: keep the default, say so in copy.
