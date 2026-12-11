@@ -41,6 +41,7 @@ import { SweepPanel } from './SweepPanel'
 import { buttonClass } from './buttonClass'
 import { MoreIcon } from './icons'
 import { toolHref } from '../lib/toolHref'
+import { INTERVIEW_PREP, interviewPrepHref } from '../lib/interviewPrepHref'
 
 const L = 100_000
 
@@ -858,10 +859,16 @@ function ApplicationCard({
               const tool = TOOLS.find((entry) => entry.slug === slug)
               if (!tool) return null
               const isPrefilledThis = slug === 'decoder' && isPrefilledDecoder
+              // Interview prep reads this card's company and role on the device;
+              // the link carries only the card's random id.
+              const href = slug === INTERVIEW_PREP ? interviewPrepHref(app.id, lang) : toolHref(lang, slug)
+              const labelKey = `tracker.doorway.${app.stage}.${slug}`
+              const label = t(labelKey)
               return (
                 <a
                   key={slug}
-                  href={toolHref(lang, slug)}
+                  href={href}
+                  data-doorway={slug}
                   onClick={
                     isPrefilledThis
                       ? () =>
@@ -877,7 +884,7 @@ function ApplicationCard({
                     isPrefilledThis ? 'border-ink text-ink' : 'border-line text-ink-soft'
                   }`}
                 >
-                  {t(tool.titleKey)}
+                  {label === labelKey ? t(tool.titleKey) : label}
                 </a>
               )
             })}

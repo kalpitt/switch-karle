@@ -10,6 +10,17 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-11 — The "Applying or interviewing" step rebuilt around getting calls
+
+**Decided by Kalpit** (2026-12-11), with "stay the guide, no job listings": he
+asked to rebuild the step. It now leads with the profile fixer, then the
+referral finder, interview prep, the tracker and where to find openings. No
+CTC calculator up front: `real-hike` stays the offer step's lead, and its new
+CTC hint also speaks to someone still applying (the CTC they plan to ask for).
+Tracker cards follow: Researching opens the referral finder, Applied the
+profile fixer ("No reply yet?") beside the follow-up, Interviewing interview
+prep prefilled from the card. Needs rule-15 stranger screenshots before merge.
+
 ## 2026-12-11 — Stay the guide: no job listings, a page on where to find them
 
 **Decided by Kalpit** (2026-12-11). Switch Karle stays the guide and does not

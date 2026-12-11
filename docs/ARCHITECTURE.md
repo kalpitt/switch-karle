@@ -58,6 +58,9 @@ a home card, no stage, no `/tools/` section; the home page's and the notice
 step's "Laid off or asked to leave?" lines link to it. The notice step leads
 with the notice period checklist since 2026-11-28; the resignation letter is
 its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`).
+The applying step leads with the profile fixer since 2026-12-11, then the
+referral finder, interview prep, the tracker and where to find openings; it
+shows no CTC tool up front (`real-hike` leads the offer step only).
 The joining step leads with the joining checklist since 2026-12-02; its form
 does not span rows, so it stays under the answer on a phone even from a step
 page (no worked example there). Arriving on any page from
@@ -265,7 +268,7 @@ salary in URLs.
 Shipped 2026-11-26 as a server tool, switched to own-AI mode on 2026-12-03
 before launch (`docs/DECISIONS.md`): free models we could host scored 5/10 in
 the launch eval, a strong model 8/10 with the same rules. Slug
-`fix-my-profile`, stage 1, listed on the applying step after its lead.
+`fix-my-profile`, stage 1, the applying step's lead since 2026-12-11.
 
 - `src/engine/profileFix.ts` (pure, golden-tested): `cleanResume` strips the
   name (and later copies of it), phones, emails, links, labelled and
@@ -624,6 +627,13 @@ Until that ships, the site makes no shoulder-surfing claim anywhere in copy.
 
 The application tracker lives at `/tracker/`, one row on the "Applying"
 step page and on `/tools/`. Three pieces, in dependency order.
+
+Each card links to tools for its stage (`data/stageActions.ts`, "Tools for
+this:"). Since 2026-12-11: Researching → referral finder, expected CTC;
+Applied → profile fixer (labelled `tracker.doorway.applied.fix-my-profile`),
+follow-up; Interviewing → interview prep, expected CTC. The interview prep link
+is `interviewPrepHref(app.id, lang)`, so the page fills company and role from
+the card on this device and the URL carries only the card's id.
 
 **`src/tracker/store.ts`** owns everything that persists. `save()` returns a
 boolean rather than throwing, because a board that shows unsaved work as saved

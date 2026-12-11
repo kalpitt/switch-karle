@@ -313,7 +313,7 @@ test('decoder on a phone in Hindi: the bar speaks Hindi', async ({ page }) => {
 // No figure, no sample, no Example bar until the visitor types.
 for (const [path, wait] of [
   ['/decoder/', 'Type the CTC on your offer.'],
-  ['/real-hike/', 'Type your current CTC and the new offer’s CTC.'],
+  ['/real-hike/', 'Type your current CTC and the new one: from the offer, or the CTC you plan to ask for.'],
   ['/notice-tracker/', 'Enter the day you resigned'],
   ['/fnf-checker/', 'Fill in four boxes'],
   ['/epf-transfer/', 'Enter when you joined and when you left'],
@@ -506,6 +506,42 @@ test('tracker: a card saves with a company and no role', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Zeta Labs')
   await page.getByRole('button', { name: 'Add application', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: /^Added Zeta Labs to / })).toHaveCount(1)
+})
+
+// Applying rebuild (Kalpit, 2026-12-11): an Interviewing card opens interview
+// prep filled with its company and role, read on this device. The link carries
+// only the card's random id, never the company or role.
+test('tracker: an Interviewing card opens interview prep with its company and role, and none of it in the URL', async ({ page }) => {
+  await open(page, '/tracker/')
+  await page.getByRole('button', { name: '+ Add application' }).click()
+  await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Acme Analytics')
+  await page.getByRole('textbox', { name: 'Role (optional)', exact: true }).fill('Data Analyst')
+  await page.getByLabel('Stage', { exact: true }).selectOption('interviewing')
+  await page.getByRole('button', { name: 'Add application', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: /^Added Acme Analytics to / })).toHaveCount(1)
+
+  const prep = page.locator('a[data-doorway="interview-prep"]')
+  await expect(prep).toHaveText('Prepare for an interview')
+  await expect(page.locator('a[data-doorway="expected-ctc"]')).toHaveAttribute('href', '/what-to-say/#expected-ctc')
+  await expect(page.locator('a[data-doorway="real-hike"]')).toHaveCount(0)
+  await prep.click()
+  await expect(page).toHaveURL(/\/interview-prep\/\?card=[A-Za-z0-9-]+$/)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByLabel('Company')).toHaveValue('Acme Analytics')
+  await expect(page.getByLabel('Role')).toHaveValue('Data Analyst')
+  const url = decodeURIComponent(page.url()).toLowerCase()
+  for (const word of ['acme', 'analytics', 'data', 'analyst']) expect(url, word).not.toContain(word)
+})
+
+test('tracker: an Applied card offers the profile fixer and the follow-up', async ({ page }) => {
+  await open(page, '/tracker/')
+  await page.getByRole('button', { name: '+ Add application' }).click()
+  await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Zeta Labs')
+  await page.getByLabel('Stage', { exact: true }).selectOption('applied')
+  await page.getByRole('button', { name: 'Add application', exact: true }).click()
+  await expect(page.locator('a[data-doorway="fix-my-profile"]')).toHaveText('No reply yet? Fix your profile')
+  await expect(page.locator('a[data-doorway="fix-my-profile"]')).toHaveAttribute('href', '/fix-my-profile/')
+  await expect(page.locator('a[data-doorway="recruiter-followup"]')).toHaveAttribute('href', '/what-to-say/#recruiter-followup')
 })
 
 test('backup dialog holds focus and gives it back on Escape', async ({ page }) => {

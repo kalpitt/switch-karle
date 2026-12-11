@@ -114,7 +114,7 @@ export const hi: Record<string, string> = {
   'wait.notice-tracker': 'आपने जिस दिन resign किया (या करेंगे) और notice के कितने दिन हैं, यह भरें। आपका last working day और काम की list यहाँ दिखेगी।',
   'wait.decoder.label': 'हर महीने आपके bank में',
   'wait.decoder': 'Offer पर लिखा CTC भरें। हर महीने bank में कितना आएगा, यहाँ दिखेगा।',
-  'wait.real-hike': 'अभी का CTC और नए offer का CTC भरें। हर महीने bank में कितना ज़्यादा आएगा, यहाँ दिखेगा।',
+  'wait.real-hike': 'अभी का CTC और नया CTC भरें: offer वाला, या जो CTC आप माँगने वाले हैं। हर महीने bank में कितना ज़्यादा आएगा, यहाँ दिखेगा।',
   'wait.fnf-checker': 'चार boxes भरें: कब join किया, last working day, महीने की basic और महीने की gross salary। जवाब यहाँ दिखेगा।',
   'wait.epf-transfer': 'पिछली नौकरी कब join की और कब छोड़ी, यह भरें। PF के लिए पहले क्या करना है, यहाँ दिखेगा।',
   'wait.counter-offer': 'कंपनी रोकने के लिए जो CTC दे रही है और बाहर वाले offer का CTC भरें। हर महीने bank में कितना फ़र्क़ पड़ेगा, यहाँ दिखेगा।',
@@ -286,6 +286,7 @@ export const hi: Record<string, string> = {
   'tracker.example.action.decode': 'Reply करने से पहले यह offer decode करें',
   'tracker.doorway.label': 'इसके लिए tools:',
   'tracker.doorway.prefilled': 'In-hand salary calculator इसी CTC के साथ खुलेगा।',
+  'tracker.doorway.applied.fix-my-profile': 'अभी तक जवाब नहीं आया? अपना profile ठीक करें',
   'tracker.confirmDelete': 'यह application delete करें? यह वापस नहीं हो सकता।',
   'tracker.saveFailed.title': 'यह board save नहीं हुआ।',
   'tracker.saveFailed.body':
