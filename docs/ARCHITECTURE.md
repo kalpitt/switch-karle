@@ -149,6 +149,17 @@ link until a situation is picked; after that, Next follows that situation's
 `NEXT_STEP`. `decline-accepted` is the one situation whose Next goes back to
 the plan before stage 6 (the person just backed out of an offer).
 
+**Where to find openings (2026-12-11).** Switch Karle lists no jobs, by
+choice (`PRODUCT.md`, "What we do not do"). `/where-to-find-openings/`
+(`tools/where-to-find-openings`, stage 1, Next after the callback fixer) is a
+registry tool with a text-only island in the clause-library pattern: which job
+site suits whom, job alerts, keeping a Naukri profile current, a link to
+`fix-my-profile`. Board links are plain (no query string, no hash) with
+`rel="noopener noreferrer"`; nothing on the page talks to any job site. Its
+verdict line (`where-to-find-openings.verdict`) is also printed under the
+intro of `/tools/` (`data-no-listings`) with a link to the page.
+`e2e/structure.spec.ts` checks both.
+
 ## Head contract
 
 Every prerendered HTML route has a unique `<title>`, meta description, canonical,
