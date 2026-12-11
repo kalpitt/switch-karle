@@ -890,3 +890,64 @@ test('offer gone quiet: three things to do now and a ready email, not an AI prom
   await expect(email).toContainText('the Data Analyst role at Acme')
   await expect(page.locator('[data-cold-email]').getByText('Anything in [brackets]')).toHaveCount(0)
 })
+
+// 2026-12-11 (Kalpit: stay the guide, more on the laid-off page): how long
+// savings last, opening empty (PRODUCT rule 1), the bad news first, nothing saved.
+test('laid-off page: the runway check opens empty and answers in months and days, saving nothing', async ({ page }) => {
+  await open(page, '/start/laid-off/')
+  const runway = page.locator('[data-runway]')
+  const hero = runway.locator('[data-result-hero]')
+  await expect(hero).toHaveAttribute('data-waiting')
+  await expect(hero).not.toContainText('days')
+  for (const [name, value] of [['Savings you can use', '270000'], ['Fixed costs each month', '60000']]) {
+    const field = page.getByLabel(name, { exact: true })
+    await field.click()
+    await field.fill(value)
+  }
+  // 2,70,000 ÷ 60,000 = 4 whole months; 30,000 left is 15 days of a 30-day month.
+  await expect(hero).toContainText('With no pay coming in, your savings run out in')
+  await expect(hero).toContainText('4 months 15 days')
+  await expect(hero).toContainText('Your final settlement, notice pay or layoff pay adds to it')
+  // Under a month is told as it is.
+  const savings = page.getByLabel('Savings you can use', { exact: true })
+  await savings.click()
+  await savings.fill('50000')
+  await expect(hero).toContainText('25 days')
+  await expect(hero).toContainText('Less than a month.')
+  // A typed zero is an answer: no runway at all.
+  await savings.click()
+  await savings.fill('0')
+  await expect(hero).toContainText('No savings to draw on.')
+  expect(await savedKeys(page)).toEqual([])
+})
+
+test('laid-off page: immediate joiner line with its dated source, the profile fixer and the layoff answer', async ({ page }) => {
+  await open(page, '/start/laid-off/')
+  const join = page.locator('[data-immediate-joiner]')
+  await expect(join.getByRole('heading', { name: 'Available to join immediately' })).toBeVisible()
+  await expect(join.locator('[data-join-line]')).toHaveText('Available to join immediately. [Your role], [X] years in [your field].')
+  await expect(join.locator('[data-join-source]')).toContainText('27% of job ads in 2026 asked for an “Immediate Joiner”, up from 18% in 2024')
+  await expect(join.getByRole('link', { name: /foundit Insights Tracker, Feb 2026 Hiring Trends/ })).toHaveAttribute(
+    'href',
+    'https://www.foundit.in/career-advice/wp-content/uploads/2026/03/foundit-Insights-Tracker-Feb26-Trends.pdf',
+  )
+  await expect(page.locator('a[data-laid-off-link="fix-my-profile"]')).toHaveAttribute('href', '/fix-my-profile/')
+  await expect(page.locator('a[data-laid-off-link="layoff-reason"]')).toHaveAttribute('href', '/what-to-say/#layoff-reason')
+
+  await page.locator('a[data-laid-off-link="layoff-reason"]').click()
+  await expect(page).toHaveURL(/\/what-to-say\/#layoff-reason$/)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.locator('[data-tool="what-to-say"]')).toHaveAttribute('data-situation', 'layoff-reason')
+  await expect(page.locator('[data-layoff-script="role"]')).toContainText('My role was eliminated in a restructuring')
+  await page.getByLabel('What happened').selectOption('disagreed')
+  await expect(page.locator('[data-layoff-script="disagreed"]')).toContainText('I did not agree with every decision in it')
+  await expect(page.locator('a[data-next-step="expected-ctc"]')).toHaveAttribute('href', '/what-to-say/#expected-ctc')
+})
+
+test('laid-off page in Hindi: the same sections, Hindi links', async ({ page }) => {
+  await open(page, '/hi/start/laid-off/')
+  await expect(page.getByRole('heading', { name: 'आपकी savings कितने दिन चलेंगी' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'तुरंत join करने के लिए available' })).toBeVisible()
+  await expect(page.locator('a[data-laid-off-link="fix-my-profile"]')).toHaveAttribute('href', '/hi/fix-my-profile/')
+  await expect(page.locator('a[data-laid-off-link="layoff-reason"]')).toHaveAttribute('href', '/hi/what-to-say/#layoff-reason')
+})

@@ -6,6 +6,7 @@ export const HR_SCRIPT_SLUGS = [
   'decline-accepted',
   'counter-offer-reply',
   'recruiter-followup',
+  'layoff-reason',
 ] as const
 
 export type HrScriptSlug = (typeof HR_SCRIPT_SLUGS)[number]
@@ -79,6 +80,16 @@ export const HR_SCRIPTS: Record<HrScriptSlug, HrScript> = {
     descKey: 'hr.recruiter-followup.desc',
     seoTitle: 'Recruiter follow-up email',
     seoDescription: 'A short follow-up after an interview or a promised offer timeline.',
+    body: '',
+  },
+  // Spoken, in three versions (laid-off page, 2026-12-11): rendered by
+  // LayoffScript in tools/what-to-say from `hr.layoff-reason.body.<version>`.
+  'layoff-reason': {
+    slug: 'layoff-reason',
+    titleKey: 'hr.layoff-reason.title',
+    descKey: 'hr.layoff-reason.desc',
+    seoTitle: 'Why you left, after a layoff',
+    seoDescription: 'What to say when an interviewer asks why you left and you were laid off. Honest and short.',
     body: '',
   },
 }

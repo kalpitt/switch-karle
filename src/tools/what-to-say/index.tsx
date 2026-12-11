@@ -21,6 +21,10 @@ const RESIGNATION_KEY = 'switchkarle.resignation.v1' as const
 
 type Preset = 'supportive' | 'counter-risk' | 'hostile'
 
+/** What happened, for the layoff answer: the three versions of `hr.layoff-reason.body.<id>`. */
+const LAYOFF_VERSIONS = ['role', 'team', 'disagreed'] as const
+type LayoffVersion = (typeof LAYOFF_VERSIONS)[number]
+
 /** The situation the address names: `#buyout-ask`, or none. */
 function situationFromHash(): ScriptSlug | null {
   const at = decodeURIComponent(window.location.hash.replace(/^#/, ''))
@@ -28,7 +32,7 @@ function situationFromHash(): ScriptSlug | null {
 }
 
 /**
- * What to say (decision 4, 2026-10-31): the eight scripts on one page with a
+ * What to say (decision 4, 2026-10-31): the nine scripts on one page with a
  * situation picker. Since 2026-11-07 it is the only page: the situations have
  * no addresses of their own. The picked situation lives in the hash
  * (/what-to-say/#expected-ctc), which carries no personal data, so a link from
@@ -130,9 +134,13 @@ function Body({
             </h2>
             <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{t(def.descKey)}</p>
           </div>
-          <p className="text-[14px] text-ink-soft">{t(situation === 'manager-script' ? 'manager-script.lead' : 'hr.lead')}</p>
+          <p className="text-[14px] text-ink-soft">
+            {t(situation === 'manager-script' ? 'manager-script.lead' : situation === 'layoff-reason' ? 'hr.layoff-reason.lead' : 'hr.lead')}
+          </p>
           {situation === 'manager-script' ? (
             <SpokenScript />
+          ) : situation === 'layoff-reason' ? (
+            <LayoffScript />
           ) : situation === 'expected-ctc' ? (
             <ExpectedCtcScript />
           ) : (
@@ -401,6 +409,45 @@ function SpokenScript() {
           <CopyButton text={script} label={t('ui.copyScript')} copiedLabel={t('ui.copied')} />
           {lwdMissing && <p className="mt-2 text-[13px] text-ink-soft">{t('manager-script.copyBlocked')}</p>}
         </div>
+      </Card>
+    </>
+  )
+}
+
+/**
+ * Why you left, after a layoff (laid-off page, 2026-12-11): said out loud in an
+ * interview, so it takes what happened instead of a template's fields. Three
+ * honest versions, none of them a pretext; the notes say how to say it.
+ */
+function LayoffScript() {
+  const t = useT()
+  const [version, setVersion] = useState<LayoffVersion>('role')
+  const script = t(`hr.layoff-reason.body.${version}`)
+  return (
+    <>
+      <Card className="space-y-3">
+        <Select
+          label={t('hr.layoff-reason.version')}
+          value={version}
+          onChange={(v) => setVersion(v)}
+          options={LAYOFF_VERSIONS.map((id) => ({ value: id, label: t(`hr.layoff-reason.version.${id}`) }))}
+        />
+      </Card>
+      <Card>
+        <pre data-layoff-script={version} className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed">
+          {script}
+        </pre>
+        <div className="mt-4">
+          <CopyButton text={script} label={t('ui.copyScript')} copiedLabel={t('ui.copied')} />
+        </div>
+      </Card>
+      <Card data-layoff-notes className="space-y-1">
+        <h3 className="text-base font-bold">{t('hr.layoff-reason.notes.title')}</h3>
+        <ul className="list-disc space-y-1 pl-5 text-[14px] leading-relaxed text-ink-soft">
+          <li>{t('hr.layoff-reason.notes.1')}</li>
+          <li>{t('hr.layoff-reason.notes.2')}</li>
+          <li>{t('hr.layoff-reason.notes.3')}</li>
+        </ul>
       </Card>
     </>
   )

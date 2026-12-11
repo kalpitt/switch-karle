@@ -20,7 +20,7 @@ domain question is settled and must not be re-opened.
 ```
 src/
   engine/          pure TS — never imports react (purity.test.ts)
-  tools/<slug>/    one island per tool (form + result); the seven script
+  tools/<slug>/    one island per tool (form + result); the nine script
                    situations live inside tools/what-to-say (no own page),
                    tools/home is the home page (five step cards),
                    tools/plan is /resign-date/, tools/door is
@@ -55,7 +55,16 @@ page passes `current='start/<id>'` to `IslandRoot`, never the bare id, so the
 language switch and `slugFromPath` see the two-part path. `/start/laid-off/`
 (`LAID_OFF`, decision D 2026-11-28) is a sixth page from the same component: not
 a home card, no stage, no `/tools/` section; the home page's and the notice
-step's "Laid off or asked to leave?" lines link to it. The notice step leads
+step's "Laid off or asked to leave?" lines link to it. Under its tools it
+adds three sections (`tools/door/LaidOffMore.tsx`, 2026-12-11): a runway
+check (`runway()` in `src/engine/runway.ts`: savings ÷ monthly fixed costs,
+both in whole rupees, savings down and costs up, whole months rounded down and
+the rest as days of a 30-day month, also down; it opens empty and keeps the
+two figures in memory only, no storage key), "Available to join immediately"
+with one profile line to copy and a figure quoted from the foundit Insights
+Tracker (Feb 2026 Hiring Trends, a market source, shown inline with its name,
+date and link because `src/data/sources.ts` holds statutory rules only), and
+a link to the `layoff-reason` situation of What to say. The notice step leads
 with the notice period checklist since 2026-11-28; the resignation letter is
 its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`).
 The joining step leads with the joining checklist since 2026-12-02; its form
@@ -123,7 +132,7 @@ Tool names are the plain names of COPY-05 (decision 5, 2026-10-31); a tool's
 former names sit in its `keywords`, so search still finds "Decoder" or
 "Prompt Studio". Slugs did not change.
 
-**What to say: one page, eight situations.** The eight scripts (`SCRIPT_SLUGS`
+**What to say: one page, nine situations.** The nine scripts (`SCRIPT_SLUGS`
 in `data/hrScripts.ts`) are situations of one page, `what-to-say`
 (decision 4, 2026-10-31). In the registry each script keeps its `ToolDef`, its
 `journey` stage and its slug, and carries `partOf: 'what-to-say'`; the

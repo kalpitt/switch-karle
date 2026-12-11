@@ -100,7 +100,9 @@ export const PLAN_TARGET = 'plan' as const
  * Two side paths leave the main chain: decline-accepted (backing out of an
  * accepted offer) goes back to the plan (decided 2026-11-07), and
  * offer-goes-cold (an offer going quiet during notice) rejoins at the notice
- * tracker. fake-offer and relieving-chaser skip past them.
+ * tracker. fake-offer and relieving-chaser skip past them. layoff-reason (the
+ * laid-off page's interview answer) leads on to expected-ctc, and nothing
+ * leads to it.
  */
 export const NEXT_STEP: Readonly<Record<string, string>> = {
   // 0 Thinking of leaving
@@ -122,6 +124,9 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'expected-ctc': 'notice-period-reply',
   'notice-period-reply': 'recruiter-followup',
   'recruiter-followup': 'real-hike',
+  // A side path for someone laid off (2026-12-11): nothing walks into it; after
+  // "why did you leave?" the next interview question is the expected CTC.
+  'layoff-reason': 'expected-ctc',
   'real-hike': 'decoder',
   // 3 Offer in hand
   decoder: 'offer-comparison',
