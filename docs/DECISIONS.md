@@ -10,6 +10,16 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-11 — Stay the guide: no job listings, a page on where to find them
+
+**Decided by Kalpit** (2026-12-11). Switch Karle stays the guide and does not
+list, aggregate or search jobs. He asked for a page saying where to find
+openings, and for the site to say plainly that listings are out of scope by
+choice, as `PRODUCT.md` asks ("Say this on the page, not only here"). Built as
+`/where-to-find-openings/` (stage 1), with the same line under the intro of
+`/tools/`. Each board's line restates what the board says about itself on its
+own pages, read 2026-12-11; no affiliate or tracking links.
+
 ## 2026-12-05 — The fixer's round trip: readable answer, optional paste-back
 
 **Decided by Kalpit** (2026-12-05, on a card), after mockups of three options

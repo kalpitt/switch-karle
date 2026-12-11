@@ -30,6 +30,12 @@ function AllTools() {
         {t('toolsPage.title')}
       </h1>
       <p className="mt-2 max-w-[60ch] text-[16px] leading-relaxed text-ink-soft">{t('toolsPage.intro')}</p>
+      <p data-no-listings className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-ink-soft">
+        {t('where-to-find-openings.verdict')}{' '}
+        <a href={withLang(lang, 'where-to-find-openings')} className="font-semibold text-ink underline">
+          {t('toolsPage.openingsLink')}
+        </a>
+      </p>
       <p className="mt-1 text-[14px] leading-relaxed">
         <a href={withLang(lang)} data-pick-step className="inline-flex min-h-[44px] items-center font-semibold text-saffron-strong underline">
           {t('toolsPage.pick')}

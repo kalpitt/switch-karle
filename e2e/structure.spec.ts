@@ -284,3 +284,38 @@ test('the buyout calculator and the buyout email point at each other', async ({ 
   await open(page, '/what-to-say/#buyout-ask')
   await expect(page.locator('[data-see-also="notice-buyout"] a')).toHaveAttribute('href', '/notice-buyout/')
 })
+
+test('Where to find openings says we list no jobs, links out plainly, and /tools/ says it too', async ({ page }) => {
+  await open(page, '/where-to-find-openings/')
+  await expect(page.locator('h1')).toContainText('Where to find job openings')
+  await expect(page.locator('main')).toContainText('Switch Karle does not list jobs, by choice.')
+  const boards = page.locator('[data-board] a')
+  await expect(boards).toHaveCount(7)
+  for (const link of await boards.all()) {
+    const href = (await link.getAttribute('href'))!
+    // Plain links: no query string, no hash, so no tracking or affiliate codes.
+    expect(new URL(href).search, href).toBe('')
+    expect(new URL(href).hash, href).toBe('')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  }
+  await expect(page.locator('a[data-fixer-link]')).toHaveAttribute('href', '/fix-my-profile/')
+
+  await open(page, '/tools/')
+  const line = page.locator('[data-no-listings]')
+  await expect(line).toContainText('Switch Karle does not list jobs, by choice.')
+  await expect(line.getByRole('link')).toHaveAttribute('href', '/where-to-find-openings/')
+  await expect(page.locator('section:has(h2#applying) a[data-entry="where-to-find-openings"]')).toHaveAttribute('href', '/where-to-find-openings/')
+
+  await open(page, '/hi/where-to-find-openings/')
+  await expect(page.locator('main')).toContainText('Switch Karle पर jobs की list नहीं है')
+  await expect(page.locator('a[data-fixer-link]')).toHaveAttribute('href', '/hi/fix-my-profile/')
+})
+
+test('search finds Where to find openings by "naukri kahan" and "jobs"', async ({ page }) => {
+  await open(page, '/')
+  await page.getByRole('button', { name: 'Search tools' }).click()
+  for (const q of ['naukri kahan', 'job openings']) {
+    await page.getByRole('combobox', { name: 'Search tools' }).fill(q)
+    await expect(page.getByRole('option').first(), q).toContainText('Where to find job openings')
+  }
+})

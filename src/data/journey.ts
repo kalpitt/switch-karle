@@ -111,7 +111,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'bonus-clawback': 'clause-library',
   'clause-library': 'fix-my-profile',
   // 1 Applying
-  'fix-my-profile': 'tracker',
+  'fix-my-profile': 'where-to-find-openings',
+  'where-to-find-openings': 'tracker',
   tracker: 'prompts',
   prompts: 'redactor',
   redactor: 'expected-ctc',
