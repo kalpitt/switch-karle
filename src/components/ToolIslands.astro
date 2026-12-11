@@ -2,6 +2,7 @@
 import DecoderTool from '../tools/decoder/index'
 import TrackerTool from '../tools/tracker/index'
 import PromptsTool from '../tools/prompts/index'
+import ReferralFinderTool from '../tools/referral-finder/index'
 import JoiningChecklistTool from '../tools/joining-checklist/index'
 import OfferComparisonTool from '../tools/offer-comparison/index'
 import RealHikeTool from '../tools/real-hike/index'
@@ -44,6 +45,7 @@ const { slug, lang } = Astro.props
 {slug === 'decoder' && <DecoderTool client:load lang={lang} />}
 {slug === 'tracker' && <TrackerTool client:load lang={lang} />}
 {slug === 'prompts' && <PromptsTool client:load lang={lang} />}
+{slug === 'referral-finder' && <ReferralFinderTool client:load lang={lang} />}
 {slug === 'joining-checklist' && <JoiningChecklistTool client:load lang={lang} />}
 {slug === 'offer-comparison' && <OfferComparisonTool client:load lang={lang} />}
 {slug === 'real-hike' && <RealHikeTool client:load lang={lang} />}

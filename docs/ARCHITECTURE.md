@@ -301,6 +301,35 @@ the launch eval, a strong model 8/10 with the same rules. Slug
 - `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or
   link, that no request leaves the page, plus the PDF and Word readers.
 
+### The referral finder: steps, a private list, messages to copy
+
+Built 2026-12-11, slug `referral-finder`, stage 1. Depends on the direction
+changes in PR #184 and PR #185. It never fetches, reads or
+automates LinkedIn (PRODUCT rule 14): it shows the steps with LinkedIn's own
+filter names (Current company, Past company, School, Degree of connections,
+from LinkedIn Help "Search for people on LinkedIn", read 2026-12-11) and one
+plain link to `https://www.linkedin.com/` that the person taps. The link carries
+no query string: a target company or a college in a URL would land in browser
+history (PRIVACY.md, "Salary or personal data in URLs").
+
+- `src/tools/referral-finder/messages.ts`: `buildMessage` fills the
+  ex-colleague, alumni and stranger templates (`referral-finder.msg.*` in the
+  dictionaries) with company, role, the person's name, the shared company or
+  college and the job link; a blank stays as a visible `[bracket]`.
+  `NOTE_LIMIT` is LinkedIn's 200-character connection-note limit (LinkedIn
+  Help, "Personalize invitations to connect", read 2026-12-11); the page shows
+  the count and warns past it.
+- `src/tools/referral-finder/store.ts`, key **`switchkarle.referral.v1`**:
+  `{ company, role, college, pastCompany, job, people: [{ id, name, tie,
+  status, note }] }`, where `tie` is `colleague | alumni | stranger` and
+  `status` is `not-asked | asked | referred | declined`. It holds names of
+  other people the person typed. Written only after a real edit (the island
+  echoes on mount, so the boot-echo skip applies); erased and backed up by the
+  `switchkarle.*` prefix sweep with no list to update. A damaged saved row is
+  dropped on read rather than crashing the page.
+- Opens empty on its first question (PRODUCT rule 1): no steps or message until
+  a company is typed, and the list starts empty with one line on what to add.
+
 ### Three tools persist raw sensitive text, indefinitely, in plaintext
 
 Recorded 2026-09-05. Decided 2026-09-05: keep the default, say so in copy.
