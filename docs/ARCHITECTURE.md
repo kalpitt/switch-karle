@@ -45,6 +45,7 @@ src/
   pages/tools.astro + pages/hi/tools.astro    the all-tools list
   pages/resign-date.astro (+ hi/)             the plan's own page (PLAN_PAGE)
   pages/start/[door].astro (+ hi/)            the five step pages + /start/laid-off/ (data/doors.ts)
+  pages/open.astro                            the installed app's start page, /open/ (see "PWA")
 ```
 
 **Step pages and the plan's page (the front-door rebuild, 2026-11-16).**
@@ -200,6 +201,28 @@ itself mid-use. The same layout shows a one-time notice when a `writeJson` call
 fails (storage blocked or full) — `STORAGE_BLOCKED_EVENT` in `lib/storage.ts` —
 and a `<noscript>` line. Its strings are read from the dictionaries on the
 server and rendered into the HTML.
+
+**The installed app opens on "This week" when it holds data (2026-12-11).**
+`public/manifest.webmanifest` sets `start_url` to `./open/` and `id` to `/`.
+The `id` is the one installed copies already had (without an `id`, browsers
+derive it from `start_url`, so moving `start_url` alone would make them a
+different app). `/open/` (`src/pages/open.astro`) is a noindex page outside
+the sitemap that holds one inline script: when `display-mode: standalone`
+matches (or iOS's `navigator.standalone`) and `switchkarle.this-week.v1` holds
+a valid `startedOn`, it calls `location.replace` to `../this-week/`, or
+`../hi/this-week/` when `switchkarle.lang.v1` is `hi`; in every other case to
+`../`, the home page, as before. Only a launch from the home screen or app
+list reaches `/open/`, so the home page and every in-app "Home" tap are
+unchanged. Paths are relative, so the base path needs no copy. Astro hashes
+the inline scripts it meets before writing the CSP meta, and a page's body
+comes after that, so the page registers its script's hash itself with
+`Astro.csp.insertScriptHash`, computed from the same string it renders.
+`/open/` is precached like every page, so an offline launch works.
+`src/data/thisWeek.test.ts` pins the manifest and the two key names in the
+script; `e2e/this-week.spec.ts` runs the redirect with a stand-in `matchMedia`
+(Playwright cannot install a PWA). An app installed before this change picks up
+the new `start_url` when the browser next refreshes the manifest; reinstalling
+does it at once.
 
 Fonts: only Inter's latin file plus a 1 KB subset holding the rupee sign
 (`src/assets/fonts/inter-rupee-wght-normal.woff2`); see `src/index.css`.
@@ -448,6 +471,7 @@ lives on the current-job record, never the plan.
 |---|---|---|
 | `src/data/currentJob.ts` | `switchkarle.current-job.v1` | facts about the employer: pay, `noticePeriodDays`, `joinDate`, `workWeekDays`, `coveredByAct` |
 | `src/data/plan.ts` | `switchkarle.plan.v1` | what the plan invented: `reason`, `hikeCreditMonth` + `hikeCreditYear`, `resignDate`, `lookingSince`, `ticks`, `companies`, `hasBond`, `calendarAddedOn` |
+| `src/data/thisWeek.ts` | `switchkarle.this-week.v1` | the "This week" screen: `startedOn` (the day Start was tapped), `week` (the Monday the ticks belong to), `ticks` (action id to the ISO day ticked). No company, role or number |
 | `src/tools/fnf-checker/index.tsx` | `switchkarle.fnf.v1` | the F&F checker's draft: dates, basic, gross, unpaid leave, notice recovery, the gratuity toggle, the two mail names, and since 2026-11-28 `mode` (`checker` or `estimate`, written when the person taps a choice, or as `estimate` on their first edit after arriving from the laid-off page) and `leaveDays` (estimate mode) |
 
 **The F&F checker has two modes (2026-11-28).** "I have HR's settlement
@@ -511,6 +535,30 @@ before the answer; the answer waits for basic + DA as well as both dates.
 Erase needs no change for the new key: `src/lib/erase.ts` sweeps the
 `switchkarle.` prefix. `erasePlan()` is the narrower door behind "start over",
 which must not take six other tools' saved pay figures with it.
+
+### This week: the weekly routine while applying
+
+Built 2026-12-11 (`docs/DECISIONS.md`). Slug `this-week`, stage 1, on the
+main "Next" chain between the tracker and Prompt Studio. Five actions, each 15
+minutes or less (`WEEKLY_ACTIONS` in `src/data/thisWeek.ts`), shown as a
+plain list before anything is saved. Each links to a tool where one exists
+(tracker, the recruiter follow-up and expected CTC situations, the profile
+fixer); `src/data/thisWeek.test.ts` fails on a slug missing from the
+registry. Start writes the key; ticks and unticks write it again. Nothing else
+does: like the plan record it never echoes on mount, so `loadThisWeek` calls
+`releaseBootEcho`. The week maths is `src/engine/week.ts` (pure, local
+calendar days, Monday first): the week number counts from the week of
+`startedOn`, and ticks show only while `week` is this week's Monday, so a new
+week starts clear and the first tick replaces the old ones. No history is
+kept. Erase and backup cover the key by the `switchkarle.` prefix.
+
+"A reminder every Monday" downloads `this-week.ics`: one all-day event on the
+first Monday on or after today, `RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=12`, linking
+to `/this-week/` (or `/hi/this-week/`). `src/lib/ics.ts` builds it: an event
+with `weeklyCount` gets an `RRULE` whose `BYDAY` is the start date's weekday,
+a count from 1 to 52 (a series must end), and a UID without the date, so a
+later download updates the series instead of adding one. Still `VALUE=DATE`,
+so it floats to the user's own Monday with no `TZID`, and still no `VALARM`.
 
 ## Shoulder-surfing: Notes mode removed 2026-08-30, replacement in backlog
 

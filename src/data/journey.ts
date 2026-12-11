@@ -112,7 +112,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'clause-library': 'fix-my-profile',
   // 1 Applying
   'fix-my-profile': 'tracker',
-  tracker: 'prompts',
+  tracker: 'this-week',
+  'this-week': 'prompts',
   prompts: 'redactor',
   redactor: 'expected-ctc',
   // 2 Interviewing
