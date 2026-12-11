@@ -21,8 +21,8 @@ const RESIGNATION_KEY = 'switchkarle.resignation.v1' as const
 
 type Preset = 'supportive' | 'counter-risk' | 'hostile'
 
-/** What happened, for the layoff answer: the three versions of `hr.layoff-reason.body.<id>`. */
-const LAYOFF_VERSIONS = ['role', 'team', 'disagreed'] as const
+/** What happened, for the layoff answer: the four versions of `hr.layoff-reason.body.<id>`. */
+const LAYOFF_VERSIONS = ['role', 'team', 'disagreed', 'resigned'] as const
 type LayoffVersion = (typeof LAYOFF_VERSIONS)[number]
 
 /** The situation the address names: `#buyout-ask`, or none. */

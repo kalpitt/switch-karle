@@ -82,7 +82,7 @@ export const HR_SCRIPTS: Record<HrScriptSlug, HrScript> = {
     seoDescription: 'A short follow-up after an interview or a promised offer timeline.',
     body: '',
   },
-  // Spoken, in three versions (laid-off page, 2026-12-11): rendered by
+  // Spoken, in four versions (laid-off page, 2026-12-11): rendered by
   // LayoffScript in tools/what-to-say from `hr.layoff-reason.body.<version>`.
   'layoff-reason': {
     slug: 'layoff-reason',
