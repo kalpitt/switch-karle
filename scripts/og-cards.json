@@ -102,6 +102,14 @@
     "v": "80cd6366"
   },
   {
+    "name": "interview-prep",
+    "slug": "interview-prep",
+    "title": "Prepare for an interview",
+    "sub": "Ready prompts for your own ChatGPT or Gemini: research the company, build your stories, practise the round. Plus a short list for before the call.",
+    "pill": "Free. No login. Made for India.",
+    "v": "16860f39"
+  },
+  {
     "name": "real-hike",
     "slug": "real-hike",
     "title": "In-hand hike calculator",
