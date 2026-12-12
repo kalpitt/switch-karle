@@ -41,6 +41,13 @@ export const TOOLS_PAGE = 'tools' as const
  */
 export const PLAN_PAGE = 'resign-date' as const
 
+/**
+ * The installed app's start page, /open/ (`start_url` in
+ * `public/manifest.webmanifest`). It sends the app to /this-week/ when that
+ * screen holds data, otherwise home. Not a tool slug, not in the sitemap.
+ */
+export const OPEN_PAGE = 'open' as const
+
 /** The folder of the five step pages, /start/<id>/ (`src/data/doors.ts`). Not a tool slug. */
 export const DOORS_DIR = 'start' as const
 
@@ -1231,6 +1238,34 @@ export const TOOLS: ToolDef[] = [
       'नौकरी ट्रैकर',
       'जॉब एप्लीकेशन',
       'जॉब',
+    ],
+  },
+  {
+    slug: 'this-week',
+    journey: 1,
+    icon: 'tracker',
+    titleKey: 'this-week.title',
+    descKey: 'this-week.desc',
+    seoTitle: 'Weekly job search checklist',
+    seoDescription:
+      'Five 15-minute steps for each week of your job search: apply, follow up, ask for a referral, update Naukri, prepare. Ticks stay on this device.',
+    hasIsland: true,
+    statutory: false,
+    storageKey: 'switchkarle.this-week.v1',
+    keywords: [
+      'this week',
+      'weekly',
+      'routine',
+      'checklist',
+      'job search',
+      'job hunt',
+      'apply',
+      'follow up',
+      'referral',
+      'har hafte',
+      'is hafte',
+      'इस हफ़्ते',
+      'हर हफ़्ते',
     ],
   },
   {

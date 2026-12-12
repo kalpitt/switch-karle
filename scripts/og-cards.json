@@ -342,6 +342,14 @@
     "v": "ace8a46f"
   },
   {
+    "name": "this-week",
+    "slug": "this-week",
+    "title": "This week: your five steps",
+    "sub": "Five small things to do each week while you apply. Tick them off; they clear every Monday.",
+    "pill": "Free. No login. Made for India.",
+    "v": "d18b9201"
+  },
+  {
     "name": "prompts",
     "slug": "prompts",
     "title": "Questions to ask AI",

@@ -64,6 +64,27 @@ items each fit in 15 minutes (rule 10); the salary question links to the
 expected CTC script. A tracker card opens it as `?card=<id>`: company and role
 are read on the device, never put in the URL.
 
+## 2026-12-11 — A "This week" screen for the weekly routine
+
+**Decided by Kalpit** (2026-12-11, in chat): the site stays the guide and does
+not list jobs, and someone applying gets a weekly routine to come back to. The
+first build is `/this-week/`: five actions of 15 minutes or less (apply to
+three roles, follow up on anything older than a week, ask one person for a
+referral, update one thing on the Naukri profile, prepare for one interview),
+ticks that clear every Monday, the week of the search counted from the day
+they started, a calendar file that repeats every Monday, and the installed app
+opening on it once it holds data. Nothing is saved until the person taps
+Start (`PRODUCT.md` rule 6).
+
+**Open: a second exception to rule 9**, proposed in PR #185 and waiting for
+Kalpit's yes. Rule 9 says one next thing, or a three-to-five-step "do this
+now" checklist where the situation really is several small things at once.
+A week of applying is that situation, so the screen shows all five. If he says
+no, it shows one action a week instead.
+
+**Settled 2026-12-12:** Kalpit said yes, so the screen shows all five (entry
+above).
+
 ## 2026-12-05 — The fixer's round trip: readable answer, optional paste-back
 
 **Decided by Kalpit** (2026-12-05, on a card), after mockups of three options

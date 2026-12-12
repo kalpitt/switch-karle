@@ -1,0 +1,43 @@
+---
+import { createHash } from 'node:crypto'
+import Base from '../layouts/Base.astro'
+import { en } from '../i18n/en'
+
+// The installed app's start page (`start_url` in public/manifest.webmanifest).
+// Only a launch from the home screen or app list lands here; every other visit
+// goes straight to the page it asked for, so the home page is unchanged for
+// everyone. Not in the sitemap, not indexed. docs/ARCHITECTURE.md, "PWA".
+const base = import.meta.env.BASE_URL || '/'
+
+// Running as the installed app with a started "This week" screen: open on it,
+// in the language last chosen. Otherwise the home page, exactly as before this
+// page existed. Reads two of this site's own keys and nothing else. Relative
+// paths, so the site's base path needs no copy here. The key names are pinned
+// to the code by src/data/thisWeek.test.ts.
+const REDIRECT = `(function () {
+  var go = '../'
+  try {
+    var app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+    var raw = app ? localStorage.getItem('switchkarle.this-week.v1') : null
+    var saved = raw ? JSON.parse(raw) : null
+    if (saved && typeof saved.startedOn === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(saved.startedOn)) {
+      go = (localStorage.getItem('switchkarle.lang.v1') === 'hi' ? '../hi/' : '../') + 'this-week/'
+    }
+  } catch (e) {}
+  location.replace(go)
+})()`
+
+// Astro hashes the inline scripts it sees before the CSP meta is written, and a
+// script in a page's body comes after that. Register this one's hash by hand,
+// computed from the exact text below, so it can never drift from it.
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(REDIRECT).digest('base64')}`)
+---
+
+<Base title={en['open.title']!} description={en['open.body']!} lang="en" noindex>
+  <script is:inline set:html={REDIRECT} />
+  <main class="mx-auto max-w-2xl px-4 py-10">
+    <h1 class="font-display text-[28px] font-bold leading-[1.15] text-ink">{en['open.title']}</h1>
+    <p class="mt-3 text-[16px] text-ink-soft">{en['open.body']}</p>
+    <p class="mt-3"><a href={base} class="font-semibold underline">{en['open.home']}</a></p>
+  </main>
+</Base>

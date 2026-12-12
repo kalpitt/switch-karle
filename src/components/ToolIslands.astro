@@ -1,6 +1,7 @@
 ---
 import DecoderTool from '../tools/decoder/index'
 import TrackerTool from '../tools/tracker/index'
+import ThisWeekTool from '../tools/this-week/index'
 import PromptsTool from '../tools/prompts/index'
 import ReferralFinderTool from '../tools/referral-finder/index'
 import JoiningChecklistTool from '../tools/joining-checklist/index'
@@ -46,6 +47,7 @@ const { slug, lang } = Astro.props
 
 {slug === 'decoder' && <DecoderTool client:load lang={lang} />}
 {slug === 'tracker' && <TrackerTool client:load lang={lang} />}
+{slug === 'this-week' && <ThisWeekTool client:load lang={lang} />}
 {slug === 'prompts' && <PromptsTool client:load lang={lang} />}
 {slug === 'referral-finder' && <ReferralFinderTool client:load lang={lang} />}
 {slug === 'joining-checklist' && <JoiningChecklistTool client:load lang={lang} />}

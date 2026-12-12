@@ -114,7 +114,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'fix-my-profile': 'referral-finder',
   'referral-finder': 'where-to-find-openings',
   'where-to-find-openings': 'tracker',
-  tracker: 'prompts',
+  tracker: 'this-week',
+  'this-week': 'prompts',
   prompts: 'redactor',
   redactor: 'interview-prep',
   // 2 Interviewing
