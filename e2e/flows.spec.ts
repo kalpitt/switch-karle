@@ -959,6 +959,9 @@ test('laid-off page: the runway check opens empty and answers in months and days
   await savings.fill('')
   await expect(hero).toHaveAttribute('data-waiting')
   await expect(hero).not.toContainText('No savings to draw on.')
+  // A lone rupee sign is the first keystroke of an amount, not an answer.
+  await savings.fill('₹')
+  await expect(hero).toHaveAttribute('data-waiting')
   expect(await savedKeys(page)).toEqual([])
 })
 

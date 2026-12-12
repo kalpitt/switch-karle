@@ -50,8 +50,14 @@ function Runway() {
           hint={t('laid-off.runway.savingsHint')}
           placeholder={t('ui.money.placeholder')}
           value={savings}
-          onChange={setSavings}
-          onEmpty={(empty) => setSavingsTyped(!empty)}
+          onChange={(v) => {
+            setSavings(v)
+            setSavingsTyped(true)
+          }}
+          // An emptied box is no answer. Text that does not parse ("₹" alone) leaves the flag as it was.
+          onEmpty={(empty) => {
+            if (empty) setSavingsTyped(false)
+          }}
         />
         <MoneyField
           label={t('laid-off.runway.costs')}

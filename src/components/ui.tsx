@@ -544,9 +544,10 @@ export function MoneyField(props: {
           }}
           onChange={(e) => {
             setText(e.target.value)
-            props.onEmpty?.(e.target.value.trim() === '')
             const parsed = parseINRInput(e.target.value)
             if (!Number.isNaN(parsed)) props.onChange(parsed)
+            // After onChange, so a caller that marks "answered" there can unmark an emptied box here.
+            props.onEmpty?.(e.target.value.trim() === '')
           }}
         />
       </span>
