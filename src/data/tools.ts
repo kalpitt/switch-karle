@@ -41,6 +41,13 @@ export const TOOLS_PAGE = 'tools' as const
  */
 export const PLAN_PAGE = 'resign-date' as const
 
+/**
+ * The installed app's start page, /open/ (`start_url` in
+ * `public/manifest.webmanifest`). It sends the app to /this-week/ when that
+ * screen holds data, otherwise home. Not a tool slug, not in the sitemap.
+ */
+export const OPEN_PAGE = 'open' as const
+
 /** The folder of the five step pages, /start/<id>/ (`src/data/doors.ts`). Not a tool slug. */
 export const DOORS_DIR = 'start' as const
 
@@ -133,6 +140,34 @@ export const TOOLS: ToolDef[] = [
       'इस्तीफा',
       'त्यागपत्र',
       'नौकरी छोड़ना',
+    ],
+  },
+  {
+    slug: 'interview-prep',
+    journey: 2,
+    icon: 'prompts',
+    titleKey: 'interview-prep.title',
+    descKey: 'interview-prep.desc',
+    seoTitle: 'Prepare for a job interview with your own AI',
+    seoDescription:
+      'Free, no login: ready prompts for your own ChatGPT or Gemini to research the company, build your stories and practise the round, plus a short checklist for before the call.',
+    hasIsland: true,
+    statutory: false,
+    keywords: [
+      'interview',
+      'interview prep',
+      'interview preparation',
+      'technical round',
+      'manager round',
+      'final round',
+      'star stories',
+      'tell me about yourself',
+      'questions to ask interviewer',
+      'company research',
+      'interview ki taiyari',
+      'interview kaise de',
+      'इंटरव्यू',
+      'इंटरव्यू की तैयारी',
     ],
   },
   {
@@ -1054,6 +1089,34 @@ export const TOOLS: ToolDef[] = [
     ],
   },
   {
+    slug: 'where-to-find-openings',
+    journey: 1,
+    icon: 'where-to-find-openings',
+    titleKey: 'where-to-find-openings.title',
+    descKey: 'where-to-find-openings.desc',
+    seoTitle: 'Where to find job openings in India',
+    seoDescription:
+      'Which job site suits whom: Naukri, LinkedIn, iimjobs, Instahyre, Cutshort, Unstop and Apna. How to set job alerts, and why Switch Karle lists no jobs.',
+    hasIsland: true,
+    statutory: false,
+    keywords: [
+      'jobs',
+      'openings',
+      'job openings',
+      'job search',
+      'job sites',
+      'vacancies',
+      'naukri',
+      'linkedin jobs',
+      'iimjobs',
+      'job alert',
+      'naukri kahan',
+      'job kahan dhundhe',
+      'नौकरी कहाँ',
+      'जॉब',
+    ],
+  },
+  {
     slug: 'fix-my-profile',
     journey: 1,
     icon: 'fix-my-profile',
@@ -1079,6 +1142,36 @@ export const TOOLS: ToolDef[] = [
       'calls nahi aa rahe',
       'रिज्यूमे',
       'नौकरी प्रोफाइल',
+    ],
+  },
+  {
+    slug: 'referral-finder',
+    journey: 1,
+    icon: 'referral-finder',
+    titleKey: 'referral-finder.title',
+    descKey: 'referral-finder.desc',
+    seoTitle: 'Find people who can refer you',
+    seoDescription:
+      'Free, no login: steps to find ex-colleagues and alumni at the company you want on LinkedIn, a private list of who you asked, and honest referral messages to copy.',
+    hasIsland: true,
+    statutory: false,
+    storageKey: 'switchkarle.referral.v1',
+    keywords: [
+      'referral',
+      'refer me',
+      'employee referral',
+      'job referral',
+      'alumni',
+      'ex-colleague',
+      'linkedin referral',
+      'referral message',
+      'ask for referral',
+      'referral kaise maange',
+      'refer kar do',
+      'referral chahiye',
+      'रेफरल',
+      'रेफ़र',
+      'पुराने साथी',
     ],
   },
   {
@@ -1169,6 +1262,34 @@ export const TOOLS: ToolDef[] = [
       'नौकरी ट्रैकर',
       'जॉब एप्लीकेशन',
       'जॉब',
+    ],
+  },
+  {
+    slug: 'this-week',
+    journey: 1,
+    icon: 'tracker',
+    titleKey: 'this-week.title',
+    descKey: 'this-week.desc',
+    seoTitle: 'Weekly job search checklist',
+    seoDescription:
+      'Five 15-minute steps for each week of your job search: apply, follow up, ask for a referral, update Naukri, prepare. Ticks stay on this device.',
+    hasIsland: true,
+    statutory: false,
+    storageKey: 'switchkarle.this-week.v1',
+    keywords: [
+      'this week',
+      'weekly',
+      'routine',
+      'checklist',
+      'job search',
+      'job hunt',
+      'apply',
+      'follow up',
+      'referral',
+      'har hafte',
+      'is hafte',
+      'इस हफ़्ते',
+      'हर हफ़्ते',
     ],
   },
   {

@@ -113,11 +113,15 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'bonus-clawback': 'clause-library',
   'clause-library': 'fix-my-profile',
   // 1 Applying
-  'fix-my-profile': 'tracker',
-  tracker: 'prompts',
+  'fix-my-profile': 'referral-finder',
+  'referral-finder': 'where-to-find-openings',
+  'where-to-find-openings': 'tracker',
+  tracker: 'this-week',
+  'this-week': 'prompts',
   prompts: 'redactor',
-  redactor: 'expected-ctc',
+  redactor: 'interview-prep',
   // 2 Interviewing
+  'interview-prep': 'expected-ctc',
   // The What to say page with no situation picked shows no Next link (the
   // picker is the next thing); this entry keeps the chain whole for tests.
   [WHAT_TO_SAY]: 'expected-ctc',

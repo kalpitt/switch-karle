@@ -32,10 +32,10 @@ describe('the five doors (visitors call them steps)', () => {
     }
   })
 
-  it('keep the chosen lead tool (decision D3, 2026-11-16; offer changed by decision C, 2026-11-28; notice by the 2026-11-19 follow-ups, built 2026-11-28; joining by round 6, 2026-12-02)', () => {
+  it('keep the chosen lead tool (decision D3, 2026-11-16; offer changed by decision C, 2026-11-28; notice by the 2026-11-19 follow-ups, built 2026-11-28; joining by round 6, 2026-12-02; applying by the applying rebuild, 2026-12-11)', () => {
     expect(DOORS.map((door) => [door.id, door.lead])).toEqual([
       ['leaving', PLAN_PAGE],
-      ['applying', 'real-hike'],
+      ['applying', 'fix-my-profile'],
       ['offer', 'real-hike'],
       ['notice', 'notice-tracker'],
       ['joining', 'joining-checklist'],
@@ -49,6 +49,17 @@ describe('the five doors (visitors call them steps)', () => {
       'manager-script',
       'offer-goes-cold',
     ])
+  })
+
+  // Applying rebuild (Kalpit, 2026-12-11): profile fixer, then referrals,
+  // interview prep, tracking and where openings are. No CTC calculator up front.
+  it('keep the applying step on getting calls and interviews, with no CTC tool up front', () => {
+    const applying = DOORS.find((door) => door.id === 'applying')!
+    expect(applying.also).toEqual(['referral-finder', 'interview-prep', 'tracker', 'where-to-find-openings'])
+    for (const slug of ['real-hike', 'expected-ctc', 'decoder']) {
+      expect([applying.lead, ...applying.also], slug).not.toContain(slug)
+    }
+    expect(DOORS.find((door) => door.id === 'offer')!.lead).toBe('real-hike')
   })
 
   it('live at /start/<id>/', () => {
@@ -69,8 +80,10 @@ describe('doorSections (the /tools/ page)', () => {
       expect(slugs[0]).toBe(door.lead)
       for (const slug of door.also) expect(slugs, `${door.id}: ${slug}`).toContain(slug)
     }
-    // real-hike leads both "applying" and "offer": it is in both lists.
+    // real-hike leads "offer"; it is a stage 2 tool, so "applying" still lists it, below its five.
     expect(sections.find((s) => s.door.id === 'offer')!.slugs).toContain('real-hike')
+    const applying = sections.find((s) => s.door.id === 'applying')!.slugs
+    expect(applying.indexOf('real-hike')).toBeGreaterThan(4)
     expect(sections.find((s) => s.door.id === 'offer')!.slugs).toContain('decoder')
   })
 
@@ -85,7 +98,9 @@ describe('doorSections (the /tools/ page)', () => {
 
 describe('doorsFor (the "More for:" line on a tool)', () => {
   it('names every door that shows the tool', () => {
-    expect(ids(doorsFor('real-hike'))).toEqual(['applying', 'offer'])
+    expect(ids(doorsFor('real-hike'))).toEqual(['offer'])
+    expect(ids(doorsFor('interview-prep'))).toEqual(['applying'])
+    expect(ids(doorsFor('referral-finder'))).toEqual(['applying'])
     expect(ids(doorsFor('fnf-checker'))).toEqual(['notice'])
   })
 

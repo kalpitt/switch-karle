@@ -41,9 +41,9 @@
     "name": "start-applying",
     "slug": "start/applying",
     "title": "Applying or interviewing",
-    "sub": "See what a CTC really pays each month, before you quote a number.",
+    "sub": "Fix your profile, find people to refer you, prepare for interviews.",
     "pill": "Free. No login. Made for India.",
-    "v": "a29f5bca"
+    "v": "2caeda00"
   },
   {
     "name": "start-offer",
@@ -100,6 +100,14 @@
     "sub": "Write your resignation in one of three tones, with your last working day worked out.",
     "pill": "Free. No login. Made for India.",
     "v": "80cd6366"
+  },
+  {
+    "name": "interview-prep",
+    "slug": "interview-prep",
+    "title": "Prepare for an interview",
+    "sub": "Ready prompts for your own ChatGPT or Gemini: research the company, build your stories, practise the round. Plus a short list for before the call.",
+    "pill": "Free. No login. Made for India.",
+    "v": "16860f39"
   },
   {
     "name": "real-hike",
@@ -286,12 +294,28 @@
     "v": "e0c0a6c5"
   },
   {
+    "name": "where-to-find-openings",
+    "slug": "where-to-find-openings",
+    "title": "Where to find job openings",
+    "sub": "Which job site suits whom, how to set alerts, and keeping your Naukri profile current.",
+    "pill": "Free. No login. Made for India.",
+    "v": "ab1286df"
+  },
+  {
     "name": "fix-my-profile",
     "slug": "fix-my-profile",
     "title": "Fix your profile for more recruiter calls",
     "sub": "Paste your resume. Get a prompt that makes your own ChatGPT or Gemini rewrite your Naukri and LinkedIn profile. Nothing is sent.",
     "pill": "Free. No login. Made for India.",
     "v": "8a9e9504"
+  },
+  {
+    "name": "referral-finder",
+    "slug": "referral-finder",
+    "title": "Find people who can refer you",
+    "sub": "Find ex-colleagues and alumni at the company you want on LinkedIn, keep a private list of who you asked, and copy an honest message.",
+    "pill": "Free. No login. Made for India.",
+    "v": "c78e3ee9"
   },
   {
     "name": "redactor",
@@ -316,6 +340,14 @@
     "sub": "Keep every application, its CTC and next step on one private board.",
     "pill": "Free. No login. Made for India.",
     "v": "ace8a46f"
+  },
+  {
+    "name": "this-week",
+    "slug": "this-week",
+    "title": "This week: your five steps",
+    "sub": "Five small things to do each week while you apply. Tick them off; they clear every Monday.",
+    "pill": "Free. No login. Made for India.",
+    "v": "d18b9201"
   },
   {
     "name": "prompts",

@@ -11,12 +11,26 @@
  * not a reminder. The all-day event on the day is the mechanism, which is why
  * every event here is `VALUE=DATE`.
  *
+ * A repeating event (`weeklyCount`) is still all-day and still floating: a
+ * `VALUE=DATE` start has no time and so no time zone, which is what puts the
+ * reminder on the user's own Monday wherever their calendar is set.
+ *
  * Titles arrive already translated. Engines and builders return ids, never
  * English, and this file has both languages passing through it.
  */
 
 /** The download name. One file, several events. */
 export const DATES_ICS_FILENAME = 'dates.ics'
+
+/** The "This week" screen's file: one event that repeats every Monday. */
+export const THIS_WEEK_ICS_FILENAME = 'this-week.ics'
+
+/**
+ * The longest a repeating event may run. A reminder about a job search that
+ * outlives the search by years is clutter on a calendar that may be a work
+ * one, so a series must say how many times it repeats.
+ */
+export const MAX_WEEKLY_REPEATS = 52
 
 const PRODID = '-//Switch Karle//dates//EN'
 
@@ -33,7 +47,17 @@ export interface IcsEvent {
   title: string
   /** Already translated, and optional. The site link is appended for you. */
   description?: string
+  /**
+   * Repeat the event every week on the weekday of `date`, this many times in
+   * all (1 to `MAX_WEEKLY_REPEATS`). A repeating event keeps one UID whatever
+   * its first date, so downloading the file again in a later week updates the
+   * series instead of adding a second one.
+   */
+  weeklyCount?: number
 }
+
+/** RFC 5545 §3.3.10 weekday codes, indexed by `Date.getUTCDay()` (0 is Sunday). */
+const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -54,6 +78,18 @@ function nextDay(iso: string): string {
   const m = String(d.getUTCMonth() + 1).padStart(2, '0')
   const day = String(d.getUTCDate()).padStart(2, '0')
   return `${y}${m}${day}`
+}
+
+/** `RRULE` for a weekly series starting on `iso`: same weekday, `count` times. */
+function weeklyRule(iso: string, count: number): string {
+  if (!Number.isInteger(count) || count < 1 || count > MAX_WEEKLY_REPEATS) {
+    throw new Error(`ics: weeklyCount must be a whole number from 1 to ${MAX_WEEKLY_REPEATS}, got ${String(count)}`)
+  }
+  const match = ISO.exec(iso)
+  if (!match) throw new Error(`ics: expected YYYY-MM-DD, got ${JSON.stringify(iso)}`)
+  const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay()
+  // BYDAY is the weekday of DTSTART, so the first occurrence is DTSTART itself (RFC 5545 §3.8.5.3).
+  return `RRULE:FREQ=WEEKLY;BYDAY=${BYDAY[day]};COUNT=${count}`
 }
 
 /** RFC 5545 §3.3.11 text escaping. Backslash first, or it doubles the others' escapes. */
@@ -136,12 +172,16 @@ export function buildDatesIcs(
 
   for (const event of events) {
     const description = event.description == null ? siteUrl : `${event.description}\n${siteUrl}`
+    const count = event.weeklyCount
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${escapeText(event.uid)}-${icsDate(event.date)}@${host}`,
+      count == null
+        ? `UID:${escapeText(event.uid)}-${icsDate(event.date)}@${host}`
+        : `UID:${escapeText(event.uid)}@${host}`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${icsDate(event.date)}`,
       `DTEND;VALUE=DATE:${nextDay(event.date)}`,
+      ...(count == null ? [] : [weeklyRule(event.date, count)]),
       `SUMMARY:${escapeText(event.title)}`,
       `DESCRIPTION:${escapeText(description)}`,
       `URL:${escapeText(siteUrl)}`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DATES_ICS_FILENAME, buildDatesIcs, type IcsEvent } from './ics'
+import { DATES_ICS_FILENAME, MAX_WEEKLY_REPEATS, THIS_WEEK_ICS_FILENAME, buildDatesIcs, type IcsEvent } from './ics'
 
 /** The link the UI builds from SITE + BASE in site.config.mjs. Never typed here either. */
 const SITE_URL = 'https://kalpit.me/switch-karle/'
@@ -138,5 +138,84 @@ describe('buildDatesIcs', () => {
 
   it('downloads as dates.ics', () => {
     expect(DATES_ICS_FILENAME).toBe('dates.ics')
+  })
+})
+
+describe('buildDatesIcs: a weekly repeating event', () => {
+  const WEEKLY: IcsEvent = {
+    uid: 'this-week',
+    date: '2026-12-14',
+    title: 'Your five for this week',
+    description: 'Apply, follow up, ask, update, prepare.',
+    weeklyCount: 12,
+  }
+
+  it('emits one RRULE, weekly on the weekday of DTSTART, with a COUNT', () => {
+    const l = lines(buildDatesIcs([WEEKLY], SITE_URL, NOW))
+    expect(l.filter((x) => x.startsWith('RRULE:'))).toEqual(['RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=12'])
+    // Inside the event, after its start and end.
+    const at = (prefix: string) => l.findIndex((x) => x.startsWith(prefix))
+    expect(at('BEGIN:VEVENT')).toBeLessThan(at('DTSTART'))
+    expect(at('DTEND')).toBeLessThan(at('RRULE:'))
+    expect(at('RRULE:')).toBeLessThan(at('END:VEVENT'))
+  })
+
+  it('keeps the event all-day and floating: DATE values, no time, no TZID, no Z', () => {
+    const ics = buildDatesIcs([WEEKLY], SITE_URL, NOW)
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261214\r\n')
+    expect(ics).toContain('DTEND;VALUE=DATE:20261215\r\n')
+    expect(ics).not.toContain('TZID')
+    expect(ics).not.toMatch(/DTSTART[^\r\n]*T\d{6}/)
+    expect(ics).not.toMatch(/RRULE[^\r\n]*UNTIL/)
+  })
+
+  it('takes BYDAY from the start date, so the first occurrence is the start itself', () => {
+    const friday = buildDatesIcs([{ ...WEEKLY, date: '2026-12-11' }], SITE_URL, NOW)
+    expect(friday).toContain('RRULE:FREQ=WEEKLY;BYDAY=FR;COUNT=12')
+    const sunday = buildDatesIcs([{ ...WEEKLY, date: '2027-01-03' }], SITE_URL, NOW)
+    expect(sunday).toContain('RRULE:FREQ=WEEKLY;BYDAY=SU;COUNT=12')
+  })
+
+  it('keeps one UID whatever the start date, so a second download updates the series', () => {
+    const first = lines(buildDatesIcs([WEEKLY], SITE_URL, NOW)).filter((x) => x.startsWith('UID:'))
+    const later = lines(buildDatesIcs([{ ...WEEKLY, date: '2027-02-01' }], SITE_URL, NOW)).filter((x) =>
+      x.startsWith('UID:'),
+    )
+    expect(first).toEqual(['UID:this-week@kalpit.me'])
+    expect(later).toEqual(first)
+  })
+
+  it('leaves one-off events exactly as they were: no RRULE, date in the UID', () => {
+    const ics = buildDatesIcs(RAVI, SITE_URL, NOW)
+    expect(ics).not.toContain('RRULE')
+    expect(lines(ics)).toContain('UID:resign-20270601@kalpit.me')
+  })
+
+  it('carries no VALARM and stays CRLF-terminated', () => {
+    const ics = buildDatesIcs([WEEKLY], SITE_URL, NOW)
+    expect(ics).not.toContain('VALARM')
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true)
+    expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/)
+  })
+
+  it('folds a long Hindi title in a repeating event at 75 octets', () => {
+    const hindi = 'इस हफ़्ते के पाँच काम: apply करें, follow up करें, referral माँगें, profile update करें, interview की तैयारी'
+    const ics = buildDatesIcs([{ ...WEEKLY, title: hindi }], SITE_URL, NOW)
+    for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75)
+    expect(unfold(ics)).toContain(`SUMMARY:${hindi.replace(/,/g, '\\,')}`)
+    expect(ics).not.toContain('\uFFFD')
+  })
+
+  it('refuses a series with no end or a nonsense count', () => {
+    for (const bad of [0, -1, 1.5, MAX_WEEKLY_REPEATS + 1, Number.NaN]) {
+      expect(() => buildDatesIcs([{ ...WEEKLY, weeklyCount: bad }], SITE_URL, NOW), String(bad)).toThrow(/weeklyCount/)
+    }
+    expect(buildDatesIcs([{ ...WEEKLY, weeklyCount: MAX_WEEKLY_REPEATS }], SITE_URL, NOW)).toContain(
+      `COUNT=${MAX_WEEKLY_REPEATS}`,
+    )
+  })
+
+  it('downloads as this-week.ics', () => {
+    expect(THIS_WEEK_ICS_FILENAME).toBe('this-week.ics')
   })
 })
