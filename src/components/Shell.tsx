@@ -16,6 +16,15 @@ import { BackupData } from './BackupData'
 import { ShareBlock } from './ShareBlock'
 import { LogoMark, ShieldCheck } from './icons'
 
+/** Pages for applying, where the footer's tax-rules lines say nothing useful. */
+const NO_TAX_FOOTER: ReadonlySet<string> = new Set([
+  'fix-my-profile',
+  'interview-prep',
+  'referral-finder',
+  'where-to-find-openings',
+  'this-week',
+])
+
 export function Shell({ current, children }: { current: string; children: ReactNode }) {
   const t = useT()
   const { lang, setLang } = useLang()
@@ -142,8 +151,9 @@ export function Shell({ current, children }: { current: string; children: ReactN
             </p>
             {/* Decided 2026-11-07: one privacy line, the badge above. `app.footer.privacy`
                 is no longer rendered; its key stays in the dictionaries. */}
-            {/* The tax-rules lines say nothing about a resume or interview tool (readers, 2026-11-26) or a weekly routine. */}
-            {current !== 'fix-my-profile' && current !== 'interview-prep' && current !== 'this-week' && (
+            {/* The tax-rules lines say nothing about the tools for applying (readers, 2026-11-26): the
+                resume and interview tools, the referral finder, the job-site page and the weekly routine. */}
+            {!NO_TAX_FOOTER.has(current) && (
               <>
                 <p className="mt-3 max-w-[60ch]">{t('app.footer.rules')}</p>
             {/* The dates come from the sources registry: the oldest and newest check of a
