@@ -10,6 +10,23 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-12 — This week's five actions, no stranger review this once, privacy line
+
+**Decided by Kalpit** (2026-12-12, in chat, answering three questions):
+
+- **Rule 9:** yes to the "This week" screen showing three to five weekly
+  actions. `PRODUCT.md` rule 9 now lists it as its third exception (#185).
+- **Rule 15:** "Let's proceed now". The stranger screenshot review is skipped
+  for this release only (#186, #187, #189, #190, #191). The rule itself stands
+  for later changes.
+- **Privacy page:** yes to a line saying the referral finder's list holds the
+  names of people the user plans to ask, kept only in that browser on their
+  own device, and erased by the erase button (`privacy.saved.p4`, #188).
+
+The same day he allowed agents to merge these pull requests once they are
+reviewed and their checks pass, including the two that add storage keys
+(#188 via #191, and #190), which `AGENTS.md` rule 1 otherwise leaves to him.
+
 ## 2026-12-11 — The "Applying or interviewing" step rebuilt around getting calls
 
 **Decided by Kalpit** (2026-12-11), with "stay the guide, no job listings": he
