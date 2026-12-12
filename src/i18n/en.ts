@@ -1777,6 +1777,8 @@ export const en: Record<string, string> = {
   'privacy.saved.p2':
     'One shared record keeps your current basic, gross, notice period, join date and work week, so the exit tools do not ask twice. It holds no employer name.',
   'privacy.saved.p3': 'Picking a language saves that choice too.',
+  'privacy.saved.p4':
+    'The referral finder’s list holds the names of people you plan to ask, and your notes about them, as you type them. Like everything else here, it stays only in this browser on your own phone or computer, and the erase button removes it.',
   'privacy.never.title': 'What is never collected',
   'privacy.never.p1':
     'There are no accounts, no analytics, no backend server and no AI calls. When a tool gives you a prompt, you paste it into your own AI yourself.',
