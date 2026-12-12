@@ -30,17 +30,15 @@ export interface WeeklyAction {
 }
 
 /**
- * Where an action has a tool on this site, it links to it. Three better
- * targets are being built (`referral-finder`, `interview-prep`,
- * `where-to-find-openings`); `thisWeek.test.ts` fails on a slug that is not in
- * the registry, so each joins here once it exists.
+ * Where an action has a tool on this site, it links to it.
+ * `thisWeek.test.ts` fails on a slug that is not in the registry.
  */
 export const WEEKLY_ACTIONS: readonly WeeklyAction[] = [
-  { id: 'apply', minutes: 15, tool: 'tracker' },
+  { id: 'apply', minutes: 15, tool: 'where-to-find-openings' },
   { id: 'follow-up', minutes: 10, tool: 'recruiter-followup' },
-  { id: 'referral', minutes: 10 },
+  { id: 'referral', minutes: 10, tool: 'referral-finder' },
   { id: 'profile', minutes: 10, tool: 'fix-my-profile' },
-  { id: 'interview', minutes: 15, tool: 'expected-ctc' },
+  { id: 'interview', minutes: 15, tool: 'interview-prep' },
 ]
 
 /** How many Mondays the calendar file repeats for: about three months of looking. */

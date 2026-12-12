@@ -148,6 +148,9 @@ function ImmediateJoiner() {
       <a href={toolHref(lang, 'fix-my-profile')} data-laid-off-link="fix-my-profile" className={LINK}>
         {t('laid-off.join.fixer')}
       </a>
+      <a href={toolHref(lang, 'this-week')} data-laid-off-link="this-week" className={`${LINK} block`}>
+        {t('laid-off.thisWeek')}
+      </a>
     </section>
   )
 }
