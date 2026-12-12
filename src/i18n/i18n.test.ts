@@ -159,3 +159,20 @@ describe('rule 4 — bad news first: in-hand leads, paper follows', () => {
     }
   })
 })
+
+describe('layoff-reason versions', () => {
+  const versions = ['role', 'team', 'disagreed', 'resigned']
+  it('each of the four versions has a label and a script in EN and HI', () => {
+    for (const lang of ['en', 'hi'] as const) {
+      for (const v of versions) {
+        expect(dictionaries[lang][`hr.layoff-reason.version.${v}`], `${lang} version.${v}`).toBeTruthy()
+        expect(dictionaries[lang][`hr.layoff-reason.body.${v}`], `${lang} body.${v}`).toBeTruthy()
+      }
+    }
+  })
+  it('note 2 tells people to match their relieving letter, not to say "layoff" regardless', () => {
+    expect(dictionaries.en['hr.layoff-reason.notes.2']).toContain('Say what your relieving letter says')
+    expect(dictionaries.en['hr.layoff-reason.notes.2']).not.toContain('never a resignation')
+    expect(dictionaries.hi['hr.layoff-reason.notes.2']).toContain('relieving letter')
+  })
+})

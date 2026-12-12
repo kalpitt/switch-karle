@@ -47,6 +47,7 @@ rests on; `/about/`, `/privacy/` and `/terms/` are what they say.
 | `/what-to-say/#decline-accepted` | How do I withdraw an acceptance cleanly? |
 | `/what-to-say/#counter-offer-reply` | How do I close a counter-offer in writing? |
 | `/what-to-say/#recruiter-followup` | How do I nudge a recruiter once? |
+| `/what-to-say/#layoff-reason` | I was laid off: what do I say when they ask why I left? |
 | `/counter-offer/` | Is this counter actually better than the outside offer? |
 | `/handover-doc/` | What do I leave behind so the work does not fall over? |
 | `/joining-checklist/` | Starting a new job: what do I do this week, and what do I email old HR? |
