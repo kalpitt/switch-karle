@@ -37,6 +37,22 @@ These have been decided. Re-opening them wastes time:
 
 ## Now
 
+- **Applying or interviewing, rebuilt.** Decided 2026-12-11. Kalpit's
+  decision: Switch Karle stays the guide around the search and lists no jobs.
+  The Applying step leads with the callback fixer, not the hike calculator,
+  which moves to "I have an offer". It adds interview preparation (prompts
+  for your own AI, filled from the company and role, no question bank), the
+  referral finder, and a page on which job site suits whom that says on the
+  site that listings are left out by choice. Tracker cards point to the next
+  of these by stage. The laid-off page gains an "available to join
+  immediately" line, a runway check and a layoff explanation. A "This week"
+  screen, kept on the device, holds three to five weekly actions with a week
+  count and a weekly calendar reminder, and the installed app opens on it.
+  *Why:* the middle of the search, applying with no calls and no momentum,
+  is where people stall, and it had the thinnest help on the site.
+  *Rule 15:* Kalpit waived the stranger screenshot review for this release
+  on 2026-12-12, so it merges without one.
+
 - **The callback fixer.** Decided 2026-11-26; own-AI mode decided 2026-12-03.
   One page, one job: paste or upload a resume, optionally name a role, and get
   a ready prompt for the user's own ChatGPT or Gemini that returns the roles it

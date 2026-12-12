@@ -98,8 +98,8 @@ first visit is"); the stage names in this table are not shown to them.
 | # | Stage | What is happening | What we do |
 |---|---|---|---|
 | 0 | **"I'm done here"** | Decided to leave, applied nowhere | Price what leaving costs: gratuity earned and the date it flips, notice buyout, leave encashment, what the bond actually says |
-| 1 | **"Looking, quietly"** | Applications out, waiting, in secret | Fix the profile so recruiters call (the callback fixer), get referred by people you already know, track it privately, research a company through your own AI, mask a payslip before sharing it |
-| 2 | **"Talking to them"** | Interview loops, invented leave | Answer expected CTC without boxing yourself in, sanity-check a hike before it is offered |
+| 1 | **"Looking, quietly"** | Applications out, waiting, in secret | Fix the profile so recruiters call (the callback fixer), get referred, say which job site suits whom, keep a weekly routine, track it privately, research a company through your own AI, mask a payslip before sharing it |
+| 2 | **"Talking to them"** | Interview loops, invented leave | Prepare for each round through your own AI, answer expected CTC without boxing yourself in, sanity-check a hike before it is offered |
 | 3 | **"The number on the table"** | Offer in hand | Decode CTC to in-hand, compare offers, price variable and ESOP honestly, scan for red flags and scams |
 | 4 | **"Telling them"** | Resigning | The letter, the conversation, the counter-offer, the early release ask |
 | 5 | **"Serving it out"** | Sixty to ninety days as a dead man walking | Notice checklist, handover, F&F, chasing the relieving letter, insurance gap |
@@ -121,9 +121,12 @@ each.
 ## What we do not do, and why
 
 We do not list jobs. You find openings on Naukri, LinkedIn, or through a
-referral. Since 2026-12-05 we help you get that referral from people you
-already know: who to ask, and a finished message that gives them what they
-need to submit it. We own everything else.
+referral. Since 2026-12-05 we help you get that referral: who to ask, and a
+finished message that gives them what they need to submit it. Since
+2026-12-11 that includes a short, honest note to someone you do not know yet,
+and a page saying which job site suits whom. Kalpit decided that day that
+Switch Karle stays the guide around the search and never lists jobs. We own
+everything else.
 
 Permanently out of scope, on reputational, ethical or privacy grounds. More
 capacity does not make any of these a better idea:
@@ -240,11 +243,16 @@ tools, and are confirmed or reversed by the ten-person test in `ROADMAP.md`.
 
 **9. One next thing, or a short checklist, never a long list.** Show the single
 next action, not a queue. Finishing it reveals what comes after. A list of ten
-is a reason to close the tab. Two exceptions. The way in (since 2026-11-16):
+is a reason to close the tab. Three exceptions. The way in (since 2026-11-16):
 the five steps on the home page, and the few tools on each step's page. And a
 "do this now" checklist of three to five steps (since 2026-12-03), where the
 situation really is several small things at once, such as the first Monday at
 a new job or an offer going quiet; reviewers in both situations asked for one.
+
+The third exception, proposed 2026-12-11 and decided by Kalpit on
+2026-12-12: the "This week" screen shows three to five weekly actions for
+someone who is applying, ticked off as they go. A search is a weekly habit,
+not one action, and one item a week is too thin to come back to.
 
 **10. Fifteen minutes, or split it.** Any action that does not fit in fifteen
 minutes is really two actions. Break it before you ship it.
