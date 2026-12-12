@@ -954,7 +954,20 @@ test('laid-off page: the runway check opens empty and answers in months and days
   await savings.click()
   await savings.fill('0')
   await expect(hero).toContainText('No savings to draw on.')
+  // Clearing the box is no answer: back to waiting, not the red result.
+  await savings.click()
+  await savings.fill('')
+  await expect(hero).toHaveAttribute('data-waiting')
+  await expect(hero).not.toContainText('No savings to draw on.')
   expect(await savedKeys(page)).toEqual([])
+})
+
+test('the referral finder and the job-site page show no tax-rules footer line', async ({ page }) => {
+  for (const path of ['/referral-finder/', '/where-to-find-openings/']) {
+    await open(page, path)
+    await expect(page.locator('body')).not.toContainText('estimates, not tax or legal advice')
+    await expect(page.locator('footer').last().getByRole('link', { name: /^About$/ })).toBeVisible()
+  }
 })
 
 test('laid-off page: immediate joiner line with its dated source, the profile fixer and the layoff answer', async ({ page }) => {

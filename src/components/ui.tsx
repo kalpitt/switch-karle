@@ -482,6 +482,8 @@ export function MoneyField(props: {
   placeholder?: string
   value: number
   onChange: (v: number) => void
+  /** Optional: told whether the box is empty after each keystroke, since `onChange` reads empty as 0. */
+  onEmpty?: (empty: boolean) => void
 }) {
   // At rest the figure reads the way results do, in lakh grouping ("24,00,000");
   // while the field has focus it is the plain digits, so editing never fights commas.
@@ -542,6 +544,7 @@ export function MoneyField(props: {
           }}
           onChange={(e) => {
             setText(e.target.value)
+            props.onEmpty?.(e.target.value.trim() === '')
             const parsed = parseINRInput(e.target.value)
             if (!Number.isNaN(parsed)) props.onChange(parsed)
           }}

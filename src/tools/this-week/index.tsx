@@ -53,10 +53,13 @@ function Body() {
   }
 
   function tick(id: WeeklyActionId, ticked: boolean) {
-    if (record == null) return
-    const next = withTick(record, id, ticked, todayIso())
-    saveThisWeek(next)
-    setRecord(next)
+    // From the latest state, so two quick taps in one render both count.
+    setRecord((current) => {
+      if (current == null) return current
+      const next = withTick(current, id, ticked, todayIso())
+      saveThisWeek(next)
+      return next
+    })
   }
 
   function download() {

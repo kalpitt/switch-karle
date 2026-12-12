@@ -50,10 +50,8 @@ function Runway() {
           hint={t('laid-off.runway.savingsHint')}
           placeholder={t('ui.money.placeholder')}
           value={savings}
-          onChange={(v) => {
-            setSavings(v)
-            setSavingsTyped(true)
-          }}
+          onChange={setSavings}
+          onEmpty={(empty) => setSavingsTyped(!empty)}
         />
         <MoneyField
           label={t('laid-off.runway.costs')}
