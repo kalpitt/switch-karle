@@ -1117,6 +1117,8 @@ export const hiSuite: Record<string, string> = {
     'आप जो numbers, dates और drafts type करते हैं, वे इस browser के local storage में “switchkarle” से शुरू होने वाले नामों के तहत save होते हैं। Tool खोलने से कुछ save नहीं होता: tool तभी save करता है जब आप कुछ type करें या बदलें।',
   'privacy.saved.p2': 'एक साझा record आपकी current मूल salary (basic), कटौती से पहले की salary (gross), notice period, join date और work week रखता है, ताकि exit tools दोबारा न पूछें। इसमें employer का नाम नहीं होता।',
   'privacy.saved.p3': 'भाषा चुनने पर वह चुनाव भी save होता है।',
+  'privacy.saved.p4':
+    'Referral finder की list में उन लोगों के नाम और आपके notes होते हैं जिनसे आप referral माँगने वाले हैं, जैसा आप type करते हैं। बाक़ी सब की तरह, यह सिर्फ़ आपके अपने phone या computer के इसी browser में रहता है, और erase button इसे मिटा देता है।',
   'privacy.never.title': 'क्या कभी नहीं लिया जाता',
   'privacy.never.p1':
     'कोई account नहीं, कोई analytics नहीं, कोई backend server नहीं और कोई AI call नहीं। जब कोई tool आपको prompt देता है, तो उसे आप ख़ुद अपने AI में paste करते हैं।',

@@ -247,6 +247,7 @@ function Privacy() {
         <p>{t('privacy.saved.p1')}</p>
         <p>{t('privacy.saved.p2')}</p>
         <p>{t('privacy.saved.p3')}</p>
+        <p>{t('privacy.saved.p4')}</p>
       </Section>
       <Section id="never" title={t('privacy.never.title')}>
         <p>{t('privacy.never.p1')}</p>
