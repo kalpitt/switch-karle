@@ -968,6 +968,7 @@ test('laid-off page: immediate joiner line with its dated source, the profile fi
     'https://www.foundit.in/career-advice/wp-content/uploads/2026/03/foundit-Insights-Tracker-Feb26-Trends.pdf',
   )
   await expect(page.locator('a[data-laid-off-link="fix-my-profile"]')).toHaveAttribute('href', '/fix-my-profile/')
+  await expect(page.locator('a[data-laid-off-link="this-week"]')).toHaveAttribute('href', '/this-week/')
   await expect(page.locator('a[data-laid-off-link="layoff-reason"]')).toHaveAttribute('href', '/what-to-say/#layoff-reason')
 
   await page.locator('a[data-laid-off-link="layoff-reason"]').click()
@@ -989,6 +990,7 @@ test('laid-off page in Hindi: the same sections, Hindi links', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'आपकी savings कितने दिन चलेंगी' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'तुरंत join करने के लिए available' })).toBeVisible()
   await expect(page.locator('a[data-laid-off-link="fix-my-profile"]')).toHaveAttribute('href', '/hi/fix-my-profile/')
+  await expect(page.locator('a[data-laid-off-link="this-week"]')).toHaveAttribute('href', '/hi/this-week/')
   await expect(page.locator('a[data-laid-off-link="layoff-reason"]')).toHaveAttribute('href', '/hi/what-to-say/#layoff-reason')
 
   await page.locator('a[data-laid-off-link="layoff-reason"]').click()
