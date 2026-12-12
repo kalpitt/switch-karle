@@ -59,6 +59,9 @@ a home card, no stage, no `/tools/` section; the home page's and the notice
 step's "Laid off or asked to leave?" lines link to it. The notice step leads
 with the notice period checklist since 2026-11-28; the resignation letter is
 its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`).
+The applying step leads with the profile fixer since 2026-12-11, then the
+referral finder, interview prep, the tracker and where to find openings; it
+shows no CTC tool up front (`real-hike` leads the offer step only).
 The joining step leads with the joining checklist since 2026-12-02; its form
 does not span rows, so it stays under the answer on a phone even from a step
 page (no worked example there). Arriving on any page from
@@ -149,6 +152,17 @@ only reads `switchkarle.resignation.v1`. The What to say page shows no Next
 link until a situation is picked; after that, Next follows that situation's
 `NEXT_STEP`. `decline-accepted` is the one situation whose Next goes back to
 the plan before stage 6 (the person just backed out of an offer).
+
+**Where to find openings (2026-12-11).** Switch Karle lists no jobs, by
+choice (`PRODUCT.md`, "What we do not do"). `/where-to-find-openings/`
+(`tools/where-to-find-openings`, stage 1, Next after the callback fixer) is a
+registry tool with a text-only island in the clause-library pattern: which job
+site suits whom, job alerts, keeping a Naukri profile current, a link to
+`fix-my-profile`. Board links are plain (no query string, no hash) with
+`rel="noopener noreferrer"`; nothing on the page talks to any job site. Its
+verdict line (`where-to-find-openings.verdict`) is also printed under the
+intro of `/tools/` (`data-no-listings`) with a link to the page.
+`e2e/structure.spec.ts` checks both.
 
 ## Head contract
 
@@ -277,7 +291,7 @@ salary in URLs.
 Shipped 2026-11-26 as a server tool, switched to own-AI mode on 2026-12-03
 before launch (`docs/DECISIONS.md`): free models we could host scored 5/10 in
 the launch eval, a strong model 8/10 with the same rules. Slug
-`fix-my-profile`, stage 1, listed on the applying step after its lead.
+`fix-my-profile`, stage 1, the applying step's lead since 2026-12-11.
 
 - `src/engine/profileFix.ts` (pure, golden-tested): `cleanResume` strips the
   name (and later copies of it), phones, emails, links, labelled and
@@ -323,6 +337,62 @@ the launch eval, a strong model 8/10 with the same rules. Slug
   belong in a browser that may be an employer's.
 - `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or
   link, that no request leaves the page, plus the PDF and Word readers.
+
+### Interview prep: prompts for the user's own AI
+
+Added 2026-12-11 (`docs/DECISIONS.md`). Slug `interview-prep`, stage 2, route
+`/interview-prep/` and `/hi/interview-prep/`. Not a question bank and no model
+call: the page fills prompts and the person runs them in their own AI.
+
+- `src/prompts/interviewPrep.ts`: `INTERVIEW_TEMPLATES`, four `PromptTemplate`s
+  (research, STAR stories, what the round covers, questions to ask back).
+  `PromptContext` in `templates.ts` gained three optional fields only these use:
+  `round`, `jobPost` (cut to `JOB_POST_MAX_CHARS`, wrapped in `<job_post>` as
+  data) and `lang` (Hinglish on the Hindi page). They are not in Prompt
+  Studio's `TEMPLATES`.
+- `src/tools/interview-prep/index.tsx` renders them with Prompt Studio's
+  exported `TemplateCard`, under a form that opens empty (rule 1): company,
+  role, round, job description. Then a five-item "Before the call" list whose
+  CTC item links to the `expected-ctc` situation via `toolHref`.
+- Prefill from the tracker: `interviewPrepHref(cardId, lang?)` in
+  `src/lib/interviewPrepHref.ts` builds `/interview-prep/?card=<id>`
+  (`CARD_PARAM`). The id is the card's random UUID; anything not shaped like
+  an id is dropped. After hydration the page reads the board with
+  `tracker/store.ts` `load()` and fills company and role from the matching
+  card (`cardFor`). Company and role never enter the URL.
+- Nothing is written: no `storageKey`, no `save()`. The job description lives
+  only in the textarea.
+- `e2e/interview-prep.spec.ts` checks EN and HI render empty, the copied prompt
+  carries what was typed, the card prefill, and that nothing is sent or saved.
+
+### The referral finder: steps, a private list, messages to copy
+
+Built 2026-12-11, slug `referral-finder`, stage 1. Depends on the direction
+changes in PR #184 and PR #185. It never fetches, reads or
+automates LinkedIn (PRODUCT rule 14): it shows the steps with LinkedIn's own
+filter names (Current company, Past company, School, Degree of connections,
+from LinkedIn Help "Search for people on LinkedIn", read 2026-12-11) and one
+plain link to `https://www.linkedin.com/` that the person taps. The link carries
+no query string: a target company or a college in a URL would land in browser
+history (PRIVACY.md, "Salary or personal data in URLs").
+
+- `src/tools/referral-finder/messages.ts`: `buildMessage` fills the
+  ex-colleague, alumni and stranger templates (`referral-finder.msg.*` in the
+  dictionaries) with company, role, the person's name, the shared company or
+  college and the job link; a blank stays as a visible `[bracket]`.
+  `NOTE_LIMIT` is LinkedIn's 200-character connection-note limit (LinkedIn
+  Help, "Personalize invitations to connect", read 2026-12-11); the page shows
+  the count and warns past it.
+- `src/tools/referral-finder/store.ts`, key **`switchkarle.referral.v1`**:
+  `{ company, role, college, pastCompany, job, people: [{ id, name, tie,
+  status, note }] }`, where `tie` is `colleague | alumni | stranger` and
+  `status` is `not-asked | asked | referred | declined`. It holds names of
+  other people the person typed. Written only after a real edit (the island
+  echoes on mount, so the boot-echo skip applies); erased and backed up by the
+  `switchkarle.*` prefix sweep with no list to update. A damaged saved row is
+  dropped on read rather than crashing the page.
+- Opens empty on its first question (PRODUCT rule 1): no steps or message until
+  a company is typed, and the list starts empty with one line on what to add.
 
 ### Three tools persist raw sensitive text, indefinitely, in plaintext
 
@@ -605,6 +675,13 @@ Until that ships, the site makes no shoulder-surfing claim anywhere in copy.
 
 The application tracker lives at `/tracker/`, one row on the "Applying"
 step page and on `/tools/`. Three pieces, in dependency order.
+
+Each card links to tools for its stage (`data/stageActions.ts`, "Tools for
+this:"). Since 2026-12-11: Researching → referral finder, expected CTC;
+Applied → profile fixer (labelled `tracker.doorway.applied.fix-my-profile`),
+follow-up; Interviewing → interview prep, expected CTC. The interview prep link
+is `interviewPrepHref(app.id, lang)`, so the page fills company and role from
+the card on this device and the URL carries only the card's id.
 
 **`src/tracker/store.ts`** owns everything that persists. `save()` returns a
 boolean rather than throwing, because a board that shows unsaved work as saved

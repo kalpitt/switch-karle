@@ -10,6 +10,60 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-12 — This week's five actions, no stranger review this once, privacy line
+
+**Decided by Kalpit** (2026-12-12, in chat, answering three questions):
+
+- **Rule 9:** yes to the "This week" screen showing three to five weekly
+  actions. `PRODUCT.md` rule 9 now lists it as its third exception (#185).
+- **Rule 15:** "Let's proceed now". The stranger screenshot review is skipped
+  for this release only (#186, #187, #189, #190, #191). The rule itself stands
+  for later changes.
+- **Privacy page:** yes to a line saying the referral finder's list holds the
+  names of people the user plans to ask, kept only in that browser on their
+  own device, and erased by the erase button (`privacy.saved.p4`, #188).
+
+The same day he allowed agents to merge these pull requests once they are
+reviewed and their checks pass, including the two that add storage keys
+(#188 via #191, and #190), which `AGENTS.md` rule 1 otherwise leaves to him.
+
+## 2026-12-11 — The "Applying or interviewing" step rebuilt around getting calls
+
+**Decided by Kalpit** (2026-12-11), with "stay the guide, no job listings": he
+asked to rebuild the step. It now leads with the profile fixer, then the
+referral finder, interview prep, the tracker and where to find openings. No
+CTC calculator up front: `real-hike` stays the offer step's lead, and its new
+CTC hint also speaks to someone still applying (the CTC they plan to ask for).
+Tracker cards follow: Researching opens the referral finder, Applied the
+profile fixer ("No reply yet?") beside the follow-up, Interviewing interview
+prep prefilled from the card. Needs rule-15 stranger screenshots before merge.
+
+## 2026-12-11 — Stay the guide: no job listings, a page on where to find them
+
+**Decided by Kalpit** (2026-12-11). Switch Karle stays the guide and does not
+list, aggregate or search jobs. He asked for a page saying where to find
+openings, and for the site to say plainly that listings are out of scope by
+choice, as `PRODUCT.md` asks ("Say this on the page, not only here"). Built as
+`/where-to-find-openings/` (stage 1), with the same line under the intro of
+`/tools/`. Each board's line restates what the board says about itself on its
+own pages, read 2026-12-11; no affiliate or tracking links.
+
+## 2026-12-11 — Interview prep as prompts for your own AI, not a question bank
+
+**Decided by Kalpit** (2026-12-11), with "stay the guide, no job listings": he
+asked for real interview prep on the "Applying or interviewing" step and on
+the tracker's Interviewing card. Built as prompts the person runs in their own
+AI plus a short checklist, not a list of questions we write: `PRODUCT.md`
+allows interview help since 2026-12-03 only from facts the user gave,
+inventing nothing about them and giving no score, and rules out a browser that
+calls a model. The page, `/interview-prep/` (stage 2), fills four prompts with
+the company, role and round: research the company and team, build 4 to 5 STAR
+stories by having the AI interview the person, what this round usually covers
+with the AI saying where it guesses, and questions to ask back. Five checklist
+items each fit in 15 minutes (rule 10); the salary question links to the
+expected CTC script. A tracker card opens it as `?card=<id>`: company and role
+are read on the device, never put in the URL.
+
 ## 2026-12-11 — A "This week" screen for the weekly routine
 
 **Decided by Kalpit** (2026-12-11, in chat): the site stays the guide and does
@@ -27,6 +81,9 @@ Kalpit's yes. Rule 9 says one next thing, or a three-to-five-step "do this
 now" checklist where the situation really is several small things at once.
 A week of applying is that situation, so the screen shows all five. If he says
 no, it shows one action a week instead.
+
+**Settled 2026-12-12:** Kalpit said yes, so the screen shows all five (entry
+above).
 
 ## 2026-12-05 — The fixer's round trip: readable answer, optional paste-back
 

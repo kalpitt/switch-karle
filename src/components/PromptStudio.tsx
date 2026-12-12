@@ -13,7 +13,7 @@ import { Card, Details, Select, TextArea } from './ui'
 const DECODER_STORAGE_KEY = 'switchkarle.decoder.v1'
 const NO_APP = 'none'
 
-function useCategoryLabel(): Record<PromptTemplate['category'], string> {
+export function useCategoryLabel(): Record<PromptTemplate['category'], string> {
   const t = useT()
   return {
     research: t('category.research'),
@@ -208,7 +208,7 @@ export function PromptStudio({ onGoToTracker }: { onGoToTracker?: () => void }) 
   )
 }
 
-function TemplateCard({
+export function TemplateCard({
   template,
   categoryLabel,
   ctx,
