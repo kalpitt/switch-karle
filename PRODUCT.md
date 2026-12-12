@@ -243,16 +243,16 @@ tools, and are confirmed or reversed by the ten-person test in `ROADMAP.md`.
 
 **9. One next thing, or a short checklist, never a long list.** Show the single
 next action, not a queue. Finishing it reveals what comes after. A list of ten
-is a reason to close the tab. Two exceptions. The way in (since 2026-11-16):
+is a reason to close the tab. Three exceptions. The way in (since 2026-11-16):
 the five steps on the home page, and the few tools on each step's page. And a
 "do this now" checklist of three to five steps (since 2026-12-03), where the
 situation really is several small things at once, such as the first Monday at
 a new job or an offer going quiet; reviewers in both situations asked for one.
 
-The second exception, proposed 2026-12-11: the "This week" screen shows three
-to five weekly actions for someone who is applying, ticked off as they go.
-A search is a weekly habit, not one action, and one item a week is too thin
-to come back to.
+The third exception, proposed 2026-12-11 and decided by Kalpit on
+2026-12-12: the "This week" screen shows three to five weekly actions for
+someone who is applying, ticked off as they go. A search is a weekly habit,
+not one action, and one item a week is too thin to come back to.
 
 **10. Fifteen minutes, or split it.** Any action that does not fit in fifteen
 minutes is really two actions. Break it before you ship it.

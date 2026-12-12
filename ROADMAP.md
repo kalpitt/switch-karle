@@ -50,8 +50,8 @@ These have been decided. Re-opening them wastes time:
   count and a weekly calendar reminder, and the installed app opens on it.
   *Why:* the middle of the search, applying with no calls and no momentum,
   is where people stall, and it had the thinnest help on the site.
-  *Before it merges:* the step-page changes go to reviewers who know only the
-  site's name (rule 15), with the pass mark written down first.
+  *Rule 15:* Kalpit waived the stranger screenshot review for this release
+  on 2026-12-12, so it merges without one.
 
 - **The callback fixer.** Decided 2026-11-26; own-AI mode decided 2026-12-03.
   One page, one job: paste or upload a resume, optionally name a role, and get
