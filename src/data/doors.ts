@@ -43,8 +43,12 @@ export const DOORS: readonly Door[] = [
   {
     id: 'applying',
     journeys: [1, 2],
-    lead: 'real-hike',
-    also: ['fix-my-profile', 'expected-ctc', 'notice-period-reply', 'tracker'],
+    // The profile fixer first, then referrals, interview prep, tracking and
+    // where openings are (Kalpit, 2026-12-11, rebuilding this step). No CTC
+    // calculator up front: real-hike stays on the offer step, and the expected
+    // CTC script is one tap away from interview prep and the tracker.
+    lead: 'fix-my-profile',
+    also: ['referral-finder', 'interview-prep', 'tracker', 'where-to-find-openings'],
   },
   {
     id: 'offer',

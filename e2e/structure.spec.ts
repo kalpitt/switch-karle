@@ -202,6 +202,24 @@ test('a step page leads with one tool and lists the rest', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/')
 })
 
+// Applying rebuild (Kalpit, 2026-12-11): the profile fixer first, then
+// referrals, interview prep, tracking and where openings are; no CTC tool up front.
+for (const lang of ['en', 'hi'] as const) {
+  test(`the applying step leads with the profile fixer (${lang})`, async ({ page }) => {
+    const pre = lang === 'hi' ? '/hi' : ''
+    await open(page, `${pre}/start/applying/`)
+    await expect(page.locator('[data-door-lead]')).toHaveAttribute('href', `${pre}/fix-my-profile/`)
+    await expect(page.locator('main li a[data-entry]')).toHaveCount(4)
+    expect(await page.locator('main li a[data-entry]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-entry')))).toEqual([
+      'referral-finder',
+      'interview-prep',
+      'tracker',
+      'where-to-find-openings',
+    ])
+    for (const slug of ['real-hike', 'expected-ctc', 'decoder']) await expect(page.locator(`main a[href*="${slug}"]`)).toHaveCount(0)
+  })
+}
+
 // PRODUCT rule 1 (2026-12-03): a tool that opens on its question puts the form
 // above the answer on a phone, however the visitor arrived, and keeps it there
 // once the answer appears. (Decision A, 2026-11-28, did this from step pages only.)
@@ -236,9 +254,8 @@ test('the laid-off page leads with the settlement check and has no all-tools lin
 })
 
 test('a step page links a What to say script straight to that script', async ({ page }) => {
-  await open(page, '/start/applying/')
-  await expect(page.locator('main a[data-entry="expected-ctc"]')).toHaveAttribute('href', '/what-to-say/#expected-ctc')
-  await expect(page.locator('main a[data-entry="expected-ctc"]')).toContainText('Asked for your expected CTC:')
+  await open(page, '/start/notice/')
+  await expect(page.locator('main a[data-entry="manager-script"]')).toHaveAttribute('href', '/what-to-say/#manager-script')
   await open(page, '/start/leaving/')
   await expect(page.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/resign-date/')
   await open(page, '/start/notice/')
@@ -269,9 +286,11 @@ test('a tool names the step it belongs to, one tap from the rest', async ({ page
   const more = page.locator('[data-more-for]')
   await expect(more).toContainText('More for:')
   await expect(more.getByRole('link', { name: 'I have an offer' })).toHaveAttribute('href', '/start/offer/')
-  // In two steps' lists: both are named.
+  // real-hike is on the offer step only since the applying rebuild (2026-12-11).
   await open(page, '/real-hike/')
-  await expect(page.locator('[data-more-for] a')).toHaveText(['Applying or interviewing', 'I have an offer'])
+  await expect(page.locator('[data-more-for] a')).toHaveText(['I have an offer'])
+  await open(page, '/interview-prep/')
+  await expect(page.locator('[data-more-for] a')).toHaveText(['Applying or interviewing'])
   await open(page, '/resign-date/')
   await expect(page.locator('[data-more-for] a')).toHaveText(['Thinking of leaving'])
   await open(page, '/tools/')
@@ -283,4 +302,39 @@ test('the buyout calculator and the buyout email point at each other', async ({ 
   await expect(page.locator('[data-see-also="buyout-ask"] a')).toHaveAttribute('href', '/what-to-say/#buyout-ask')
   await open(page, '/what-to-say/#buyout-ask')
   await expect(page.locator('[data-see-also="notice-buyout"] a')).toHaveAttribute('href', '/notice-buyout/')
+})
+
+test('Where to find openings says we list no jobs, links out plainly, and /tools/ says it too', async ({ page }) => {
+  await open(page, '/where-to-find-openings/')
+  await expect(page.locator('h1')).toContainText('Where to find job openings')
+  await expect(page.locator('main')).toContainText('Switch Karle does not list jobs, by choice.')
+  const boards = page.locator('[data-board] a')
+  await expect(boards).toHaveCount(7)
+  for (const link of await boards.all()) {
+    const href = (await link.getAttribute('href'))!
+    // Plain links: no query string, no hash, so no tracking or affiliate codes.
+    expect(new URL(href).search, href).toBe('')
+    expect(new URL(href).hash, href).toBe('')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  }
+  await expect(page.locator('a[data-fixer-link]')).toHaveAttribute('href', '/fix-my-profile/')
+
+  await open(page, '/tools/')
+  const line = page.locator('[data-no-listings]')
+  await expect(line).toContainText('Switch Karle does not list jobs, by choice.')
+  await expect(line.getByRole('link')).toHaveAttribute('href', '/where-to-find-openings/')
+  await expect(page.locator('section:has(h2#applying) a[data-entry="where-to-find-openings"]')).toHaveAttribute('href', '/where-to-find-openings/')
+
+  await open(page, '/hi/where-to-find-openings/')
+  await expect(page.locator('main')).toContainText('Switch Karle पर jobs की list नहीं है')
+  await expect(page.locator('a[data-fixer-link]')).toHaveAttribute('href', '/hi/fix-my-profile/')
+})
+
+test('search finds Where to find openings by "naukri kahan" and "jobs"', async ({ page }) => {
+  await open(page, '/')
+  await page.getByRole('button', { name: 'Search tools' }).click()
+  for (const q of ['naukri kahan', 'job openings']) {
+    await page.getByRole('combobox', { name: 'Search tools' }).fill(q)
+    await expect(page.getByRole('option').first(), q).toContainText('Where to find job openings')
+  }
 })

@@ -2,6 +2,7 @@
 import DecoderTool from '../tools/decoder/index'
 import TrackerTool from '../tools/tracker/index'
 import PromptsTool from '../tools/prompts/index'
+import ReferralFinderTool from '../tools/referral-finder/index'
 import JoiningChecklistTool from '../tools/joining-checklist/index'
 import OfferComparisonTool from '../tools/offer-comparison/index'
 import RealHikeTool from '../tools/real-hike/index'
@@ -30,6 +31,8 @@ import RedactorTool from '../tools/redactor/index'
 import FixMyProfileTool from '../tools/fix-my-profile/index'
 import ClauseLibraryTool from '../tools/clause-library/index'
 import OfferGoesColdTool from '../tools/offer-goes-cold/index'
+import WhereToFindOpeningsTool from '../tools/where-to-find-openings/index'
+import InterviewPrepTool from '../tools/interview-prep/index'
 import { WHAT_TO_SAY } from '../data/tools'
 import type { Lang } from '../i18n'
 
@@ -44,6 +47,7 @@ const { slug, lang } = Astro.props
 {slug === 'decoder' && <DecoderTool client:load lang={lang} />}
 {slug === 'tracker' && <TrackerTool client:load lang={lang} />}
 {slug === 'prompts' && <PromptsTool client:load lang={lang} />}
+{slug === 'referral-finder' && <ReferralFinderTool client:load lang={lang} />}
 {slug === 'joining-checklist' && <JoiningChecklistTool client:load lang={lang} />}
 {slug === 'offer-comparison' && <OfferComparisonTool client:load lang={lang} />}
 {slug === 'real-hike' && <RealHikeTool client:load lang={lang} />}
@@ -72,3 +76,5 @@ const { slug, lang } = Astro.props
 {slug === 'fix-my-profile' && <FixMyProfileTool client:load lang={lang} />}
 {slug === 'clause-library' && <ClauseLibraryTool client:load lang={lang} />}
 {slug === 'offer-goes-cold' && <OfferGoesColdTool client:load lang={lang} />}
+{slug === 'where-to-find-openings' && <WhereToFindOpeningsTool client:load lang={lang} />}
+{slug === 'interview-prep' && <InterviewPrepTool client:load lang={lang} />}

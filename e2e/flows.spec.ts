@@ -313,7 +313,7 @@ test('decoder on a phone in Hindi: the bar speaks Hindi', async ({ page }) => {
 // No figure, no sample, no Example bar until the visitor types.
 for (const [path, wait] of [
   ['/decoder/', 'Type the CTC on your offer.'],
-  ['/real-hike/', 'Type your current CTC and the new offer’s CTC.'],
+  ['/real-hike/', 'Type your current CTC and the new one: from the offer, or the CTC you plan to ask for.'],
   ['/notice-tracker/', 'Enter the day you resigned'],
   ['/fnf-checker/', 'Fill in four boxes'],
   ['/epf-transfer/', 'Enter when you joined and when you left'],
@@ -506,6 +506,42 @@ test('tracker: a card saves with a company and no role', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Zeta Labs')
   await page.getByRole('button', { name: 'Add application', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: /^Added Zeta Labs to / })).toHaveCount(1)
+})
+
+// Applying rebuild (Kalpit, 2026-12-11): an Interviewing card opens interview
+// prep filled with its company and role, read on this device. The link carries
+// only the card's random id, never the company or role.
+test('tracker: an Interviewing card opens interview prep with its company and role, and none of it in the URL', async ({ page }) => {
+  await open(page, '/tracker/')
+  await page.getByRole('button', { name: '+ Add application' }).click()
+  await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Acme Analytics')
+  await page.getByRole('textbox', { name: 'Role (optional)', exact: true }).fill('Data Analyst')
+  await page.getByLabel('Stage', { exact: true }).selectOption('interviewing')
+  await page.getByRole('button', { name: 'Add application', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: /^Added Acme Analytics to / })).toHaveCount(1)
+
+  const prep = page.locator('a[data-doorway="interview-prep"]')
+  await expect(prep).toHaveText('Prepare for an interview')
+  await expect(page.locator('a[data-doorway="expected-ctc"]')).toHaveAttribute('href', '/what-to-say/#expected-ctc')
+  await expect(page.locator('a[data-doorway="real-hike"]')).toHaveCount(0)
+  await prep.click()
+  await expect(page).toHaveURL(/\/interview-prep\/\?card=[A-Za-z0-9-]+$/)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByLabel('Company')).toHaveValue('Acme Analytics')
+  await expect(page.getByLabel('Role')).toHaveValue('Data Analyst')
+  const url = decodeURIComponent(page.url()).toLowerCase()
+  for (const word of ['acme', 'analytics', 'data', 'analyst']) expect(url, word).not.toContain(word)
+})
+
+test('tracker: an Applied card offers the profile fixer and the follow-up', async ({ page }) => {
+  await open(page, '/tracker/')
+  await page.getByRole('button', { name: '+ Add application' }).click()
+  await page.getByRole('textbox', { name: 'Company', exact: true }).fill('Zeta Labs')
+  await page.getByLabel('Stage', { exact: true }).selectOption('applied')
+  await page.getByRole('button', { name: 'Add application', exact: true }).click()
+  await expect(page.locator('a[data-doorway="fix-my-profile"]')).toHaveText('No reply yet? Fix your profile')
+  await expect(page.locator('a[data-doorway="fix-my-profile"]')).toHaveAttribute('href', '/fix-my-profile/')
+  await expect(page.locator('a[data-doorway="recruiter-followup"]')).toHaveAttribute('href', '/what-to-say/#recruiter-followup')
 })
 
 test('backup dialog holds focus and gives it back on Escape', async ({ page }) => {
@@ -889,4 +925,63 @@ test('offer gone quiet: three things to do now and a ready email, not an AI prom
   await expect(email).toContainText('Dear Asha,')
   await expect(email).toContainText('the Data Analyst role at Acme')
   await expect(page.locator('[data-cold-email]').getByText('Anything in [brackets]')).toHaveCount(0)
+})
+
+test('referral finder: opens empty, then steps, a filled message and a list kept on this device', async ({ page }) => {
+  // Rule 14: the page links out to LinkedIn and never calls it itself.
+  const toLinkedIn: string[] = []
+  page.on('request', (r) => {
+    if (new URL(r.url()).hostname.endsWith('linkedin.com')) toLinkedIn.push(r.url())
+  })
+  await open(page, '/referral-finder/')
+  // PRODUCT rule 1: the first question, empty; no steps or message until a company is typed.
+  await expect(page.getByLabel('Company you want to join')).toHaveValue('')
+  await expect(page.locator('[data-result-hero][data-waiting]')).toContainText('Type the company you want to join.')
+  await expect(page.locator('[data-steps]')).toHaveCount(0)
+  await expect(page.getByText('No one yet. Add each person you find')).toBeVisible()
+  expect(await savedKeys(page)).not.toContain('switchkarle.referral.v1')
+
+  await page.getByLabel('Company you want to join').fill('Acme Analytics')
+  await page.getByLabel('Role (optional)').fill('Data Analyst')
+  await page.getByLabel('Your college').fill('NIT Example')
+  await page.getByLabel('A company you worked at before').fill('Globex Services')
+  await page.getByLabel('Job link or job ID (optional)').fill('JOB-4821')
+  const steps = page.locator('[data-steps] li')
+  await expect(steps.first()).toContainText('type Acme Analytics and press Enter')
+  await expect(steps.filter({ hasText: 'Under Past company, pick Globex Services.' })).toHaveCount(1)
+  await expect(steps.filter({ hasText: 'School set to NIT Example' })).toHaveCount(1)
+  await expect(page.locator('a[data-open-linkedin]')).toHaveAttribute('href', 'https://www.linkedin.com/')
+
+  await page.getByLabel('Name', { exact: true }).fill('Priya')
+  await page.getByRole('button', { name: 'Add to list' }).click()
+  await expect(page.locator('[data-person]')).toContainText('Priya')
+  await page.getByRole('button', { name: 'Write message' }).click()
+  const message = page.locator('[data-referral-message] pre')
+  await expect(message).toContainText('Hi Priya,')
+  await expect(message).toContainText('We worked together at Globex Services.')
+  await expect(message).toContainText('I am applying for the Data Analyst role there.')
+  await expect(message).toContainText('- Job: JOB-4821')
+  await expect(page.locator('[data-attach] li')).toHaveCount(3)
+
+  await page.getByLabel('How you know them').first().selectOption('stranger')
+  await expect(message).toHaveText(
+    'Hi Priya, I am applying for Data Analyst at Acme Analytics. We have not met. Could I send you a short message about a referral? No pressure. Thank you.',
+  )
+  await expect(page.locator('[data-note-count]')).toContainText('of 200 characters. It fits a LinkedIn connection note.')
+
+  await page.getByLabel('Status for Priya').selectOption('asked')
+  await page.reload()
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(page.getByLabel('Company you want to join')).toHaveValue('Acme Analytics')
+  await expect(page.getByLabel('Status for Priya')).toHaveValue('asked')
+  expect(toLinkedIn).toEqual([])
+})
+
+test('referral finder in Hindi: the message is in Hindi, filled with what was typed', async ({ page }) => {
+  await open(page, '/hi/referral-finder/')
+  await page.getByLabel('जिस company में जाना चाहते हैं').fill('Acme')
+  await page.getByLabel('पहले जिस company में काम किया').fill('Globex')
+  const message = page.locator('[data-referral-message] pre')
+  await expect(message).toContainText('नमस्ते [नाम],')
+  await expect(message).toContainText('हमने Globex में साथ काम किया था।')
 })
