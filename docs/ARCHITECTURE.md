@@ -173,6 +173,20 @@ verdict line (`where-to-find-openings.verdict`) is also printed under the
 intro of `/tools/` (`data-no-listings`) with a link to the page.
 `e2e/structure.spec.ts` checks both.
 
+**Common questions (2026-12-16).** Four pages carry a short "common
+questions" section for the searches that lead to them: notice buyout,
+referral finder, in-hand hike and `/start/laid-off/`. `src/data/guides.ts`
+lists them by the page's `current`; `components/Guide.tsx` renders them from
+`Shell`, after the page's own content, so the answers are in the served HTML.
+Copy is `guide.<id>.*` in the dictionaries. A legal sentence restates a rule
+already traced (`rests` names its `sources.ts` entry) and shows its primary
+document; nothing new is cited. The same strings become `FAQPage` JSON-LD in
+the page's language (`guideJsonLd`, from `[tool].astro` and
+`start/[door].astro`, both languages; the PF guide keeps its own FAQ). A step
+page may carry its own search title and description
+(`door.<id>.seoTitle`, `door.<id>.seoDescription`); only the laid-off page
+does. `src/data/guides.test.ts` and `e2e/guides.spec.ts` check them.
+
 ## Head contract
 
 Every prerendered HTML route has a unique `<title>`, meta description, canonical,
