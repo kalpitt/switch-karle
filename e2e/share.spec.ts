@@ -130,7 +130,9 @@ test('a Hindi page shares its own Hindi preview card', async ({ page }) => {
   const res = await page.request.get(new URL(image!).pathname)
   expect(res.status()).toBe(200)
   expect(res.headers()['content-type']).toContain('image/png')
-  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /Gratuity calculator/)
+  // The Hindi page's own tool name, whatever it is translated to.
+  const h1 = (await page.locator('h1').textContent())!.trim()
+  expect(await page.locator('meta[property="og:image:alt"]').getAttribute('content')).toContain(h1)
   await page.goto('/hi/about/')
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/default-hi\.png$/)
 })
