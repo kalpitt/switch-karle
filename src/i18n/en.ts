@@ -340,7 +340,7 @@ export const en: Record<string, string> = {
   'door.applying.what': 'Fix your profile, find people to refer you, prepare for interviews.',
   'door.applying.leadWhy': 'Not getting recruiter calls? Paste your resume and get a prompt that makes your own ChatGPT or Gemini rewrite your Naukri and LinkedIn profile.',
   'door.applying.week.title': 'Every week while you apply',
-  'door.applying.week.body': 'Five small things, 15 minutes each: apply, follow up, ask for a referral, update your profile, prepare for an interview. Tick them off; they clear every Monday.',
+  'door.applying.week.body': 'Five small things, 15 minutes or less each: apply, follow up, ask for a referral, update your profile, prepare for an interview. Tick them off; they clear every Monday.',
   'door.applying.week.cta': 'Open This week',
   'door.offer.name': 'I have an offer',
   'door.offer.what': 'See your real in-hand salary and real hike.',
