@@ -1527,7 +1527,7 @@ export const hiSuite: Record<string, string> = {
   'fix-my-profile.notice.label': 'आपका notice period',
   'fix-my-profile.notice.none': 'अभी job नहीं है',
   'fix-my-profile.notice.break': 'Career break के बाद वापसी',
-  'fix-my-profile.notice.break.line': 'मैंने [महीना, साल] से [महीना, साल] तक [family, health या पढ़ाई] के लिए career break लिया था। मेरे लिए तुरंत join करना possible है, और पिछले कुछ महीनों में मैंने [skills ताज़ा रखने के लिए किया एक काम] किया है।',
+  'fix-my-profile.notice.break.line': 'मैंने [महीना, साल] से [महीना, साल] तक career break लिया था [वजह, अगर बताना चाहें]। मेरे लिए तुरंत join करना possible है, और पिछले कुछ महीनों में मैंने [skills ताज़ा रखने के लिए किया एक काम] किया है।',
   'fix-my-profile.notice.break.tip': 'इसे एक line में, बिना माफ़ी माँगे कहें, फिर role की बात करें। भेजने से पहले brackets भर दें, और profile पर भी break लिख दें, ताकि यह अचानक न लगे।',
   'fix-my-profile.notice.short': '30 days तक',
   'fix-my-profile.notice.sixty': '60 days',

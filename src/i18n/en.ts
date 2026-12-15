@@ -2081,7 +2081,7 @@ export const en: Record<string, string> = {
   'fix-my-profile.notice.label': 'Your notice period',
   'fix-my-profile.notice.none': 'Not working now',
   'fix-my-profile.notice.break': 'Back after a career break',
-  'fix-my-profile.notice.break.line': 'I took a career break from [month, year] to [month, year] for [family, health or study]. I am available to join right away, and in the last few months I have [one thing you did to keep your skills current].',
+  'fix-my-profile.notice.break.line': 'I took a career break from [month, year] to [month, year] [for a reason, if you want to share it]. I am available to join right away, and in the last few months I have [one thing you did to keep your skills current].',
   'fix-my-profile.notice.break.tip': 'Say it in one line, without apologising, then talk about the role. Fill in the brackets before you send it, and mention the break on your profile too, so it is not a surprise.',
   'fix-my-profile.notice.short': 'Up to 30 days',
   'fix-my-profile.notice.sixty': '60 days',
