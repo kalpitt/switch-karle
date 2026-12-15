@@ -1850,7 +1850,7 @@ export const hiSuite: Record<string, string> = {
   'guide.real-hike.link4': 'Variable pay: असल में कितना मिलता है',
   'guide.laid-off.title': 'Layoff के बाद: आम सवाल',
   'guide.laid-off.q1': 'India में layoff के बाद मुझे क्या-क्या मिलना चाहिए?',
-  'guide.laid-off.a1': 'Last working day तक की salary, leave policy के हिसाब से बची leave के पैसे, और gratuity, अगर आप उसके हक़दार हैं। अगर Industrial Relations Code में आप “worker” गिने जाते हैं और एक साल की लगातार service है (या पिछले 12 महीनों में 240 दिन काम किया है), तो layoff pay (retrenchment compensation) भी: service के हर पूरे साल पर 15 दिन की average pay, साथ में छह महीने से ज़्यादा का कोई भी हिस्सा पूरा साल गिना जाता है, और एक महीने का notice या उसकी जगह pay। जो मुख्य रूप से managerial या administrative काम करते हैं, या ₹18,000/month से ज़्यादा पाने वाले supervisor, वे “worker” नहीं गिने जाते।',
+  'guide.laid-off.a1': 'Last working day तक की salary, leave policy के हिसाब से बची leave के पैसे, और gratuity, अगर आप उसके हक़दार हैं। अगर Industrial Relations Code में आप “worker” गिने जाते हैं और एक साल की लगातार service है (या पिछले 12 महीनों में 240 दिन काम किया है), तो layoff pay (retrenchment compensation) भी: service के हर पूरे साल पर, और छह महीने से ज़्यादा के हिस्से पर भी, 15 दिन की average pay, और एक महीने का notice या उसकी जगह pay। जो मुख्य रूप से managerial या administrative काम करते हैं, या ₹18,000/month से ज़्यादा पाने वाले supervisor, वे “worker” नहीं गिने जाते।',
   'guide.laid-off.link1': 'देखें आपको कितना मिलना चाहिए',
   'guide.laid-off.q2': 'आख़िरी salary कब तक मिलनी चाहिए?',
   'guide.laid-off.a2': 'बकाया wages, retrenchment या resignation के दो working days के अंदर मिलनी चाहिए (Code on Wages, s.17(2))। कोई state सरकार अलग सीमा तय कर सकती है। HR देर करे, तो लिखकर date पूछें।',
