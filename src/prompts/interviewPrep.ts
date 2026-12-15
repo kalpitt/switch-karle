@@ -27,6 +27,13 @@ const ROUND_NAME: Record<InterviewRound, string> = {
 
 const roundName = (ctx: PromptContext): string => (ctx.round ? ROUND_NAME[ctx.round] : 'interview')
 
+/** The round with its article: "an interview", "an HR round", "a technical round". */
+const aRound = (ctx: PromptContext): string => {
+  const name = roundName(ctx)
+  // "HR" is said "aitch-ar", so it takes "an" like a vowel.
+  return /^(?:[aeiou]|HR\b)/i.test(name) ? `an ${name}` : `a ${name}`
+}
+
 const ROUND_FOCUS: Record<InterviewRound, string> = {
   hr: 'An HR round usually checks why I am leaving, why this company, notice period, joining date, and salary expectation. It also checks that my story is consistent.',
   technical: 'A technical round usually checks the core skills of the role, how I reason through a problem, and whether I can explain my own past work in depth.',
@@ -60,7 +67,7 @@ export const INTERVIEW_TEMPLATES: PromptTemplate[] = [
     build: (ctx) => {
       const c = company(ctx)
       const r = role(ctx)
-      return `I have a ${roundName(ctx)} at ${c} for ${r}. Give me a short, honest brief to read before the call. Use web search if you have it.
+      return `I have ${aRound(ctx)} at ${c} for ${r}. Give me a short, honest brief to read before the call. Use web search if you have it.
 
 Mark every point as one of: confirmed (say the source), inferred, or unknown. If you do not know something, say so. Do not fill gaps with guesses that sound like facts.
 
@@ -83,7 +90,7 @@ Keep it under 400 words. Plain language, no hype.${jobPostBlock(ctx)}${hindi(ctx
     build: (ctx) => {
       const c = company(ctx)
       const r = role(ctx)
-      return `Help me build 4 to 5 interview stories in the STAR format (Situation, Task, Action, Result) for a ${roundName(ctx)} at ${c} for ${r}.
+      return `Help me build 4 to 5 interview stories in the STAR format (Situation, Task, Action, Result) for ${aRound(ctx)} at ${c} for ${r}.
 
 You do not know my work, so interview me first. Rules:
 1. Never invent an employer, project, team, tool, number, date or result. Use only what I tell you.
@@ -105,7 +112,7 @@ Steps:
     build: (ctx) => {
       const c = company(ctx)
       const r = role(ctx)
-      return `I have a ${roundName(ctx)} at ${c} for ${r}, in India. ${roundFocus(ctx)}
+      return `I have ${aRound(ctx)} at ${c} for ${r}, in India. ${roundFocus(ctx)}
 
 List 8 to 12 questions this kind of round usually covers for this role, grouped by theme. For each question:
 - what the interviewer is checking, in one line
@@ -126,7 +133,7 @@ Then run a short mock: ask me 3 of these questions, one at a time, and give me t
     build: (ctx) => {
       const c = company(ctx)
       const r = role(ctx)
-      return `Suggest 8 questions I can ask at the end of a ${roundName(ctx)} at ${c} for ${r}.
+      return `Suggest 8 questions I can ask at the end of ${aRound(ctx)} at ${c} for ${r}.
 
 Match them to who usually takes this round. HR can answer process, joining, leave and notice questions. A hiring manager can answer team, first 90 days and how success is measured. A senior leader can answer direction and priorities.
 
