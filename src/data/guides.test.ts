@@ -63,7 +63,9 @@ describe('GUIDES', () => {
   // The answers restate rules already traced; these pin the numbers to the engine's.
   it('states the layoff pay rule as the engine and its source note do', () => {
     const a = dictionaries.en['guide.laid-off.a1']!
-    expect(a).toContain('15 days’ average pay for each completed year of service')
+    expect(a).toContain('15 days’ average pay for each completed year of service, plus any part of a year over six months')
+    expect(a).toContain('240 days worked in the last 12 months')
+    expect(dictionaries.en['sourceNote.retrenchment']).toContain('240 days worked in the last 12 months')
     expect(a).toContain('₹18,000 a month')
     expect(dictionaries.en['sourceNote.retrenchment']).toContain('₹18,000 a month')
   })

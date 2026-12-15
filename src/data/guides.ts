@@ -42,7 +42,7 @@ export const GUIDES: Readonly<Record<string, Guide>> = {
       { rests: 'notice-buyout-divisor' },
       // Traced in the noticeBuyout.ts marker and the ARCHITECTURE.md table (VERIFIED 2026-11-28).
       { source: { href: ADARSH_KALHIA, label: 'Adarsh Kalhia v. WAPCOS, Delhi HC, W.P.(C) 8328/2026, 31 Aug 2026' } },
-      { rests: 'notice-pay-tax', source: { href: CBIC_178, label: 'CBIC Circular 178/10/2022-GST, para 7.5' } },
+      { rests: 'notice-pay-tax', source: { href: CBIC_178, label: 'CBIC Circular 178/10/2022-GST, para 7.5; Nandinho Rebello v. DCIT, ITAT Ahmedabad, 2017; Income-tax Act, 2025 s.18(1)(b)(i)' } },
       { link: 'early-release' },
       { link: 'buyout-ask' },
     ],
