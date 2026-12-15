@@ -1817,7 +1817,7 @@ export const hiSuite: Record<string, string> = {
   'services-to-product.different.title': 'Product company में क्या अलग है',
   'services-to-product.different.1': 'आम तौर पर आप एक ही product पर उसके अपने users के लिए काम करते हैं, किसी client के बताए हिसाब से projects deliver करने के बजाय।',
   'services-to-product.different.2': 'आपको इस पर ज़्यादा परखा जाता है कि users या business के लिए क्या बदला, न कि सिर्फ़ इस पर कि जो माँगा गया वह वक़्त पर दिया या नहीं।',
-  'services-to-product.different.3': 'Role अक्सर बड़ा होता है: एक engineer testing, release और production की दिक़्क़तें ठीक करना भी सँभाल सकता है। Interview में पूछें कि role में क्या-क्या आता है।',
+  'services-to-product.different.3': 'Role का दायरा अक्सर बड़ा होता है: एक engineer testing, release और production की दिक़्क़तें ठीक करना भी सँभाल सकता है। Interview में पूछें कि role में क्या-क्या आता है।',
   'services-to-product.describe.title': 'Client के काम को नतीजों में बताएं',
   'services-to-product.describe.1': 'हर project के लिए बताएं कि system क्या करता था, आपने ख़ुद क्या बनाया या बदला, और क्या बेहतर हुआ: तेज़, सस्ता, कम errors, ज़्यादा users।',
   'services-to-product.describe.2': 'Number तभी लिखें जब आपको पक्का पता हो कि वह सही है। जैसे, “daily report चार घंटे से बीस मिनट पर आ गई” “efficiency सुधारी” से ज़्यादा कहता है।',
