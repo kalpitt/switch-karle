@@ -173,6 +173,15 @@ verdict line (`where-to-find-openings.verdict`) is also printed under the
 intro of `/tools/` (`data-no-listings`) with a link to the page.
 `e2e/structure.spec.ts` checks both.
 
+**From IT services to a product company (2026-12-16).**
+`/services-to-product/` (`tools/services-to-product`, stage 1) is a text-only
+registry page in the same pattern: six short sections of guidance (no
+statute, no salary figure, no named company), each ending on the tool that
+does that part (profile fixer, interview prep, referral finder, where to find
+openings, the notice period reply, in-hand hike, ESOP). A side path: nothing
+leads to it, and its Next is the referral finder. Not on the applying step's
+short list; it shows on `/tools/` and in search.
+
 ## Head contract
 
 Every prerendered HTML route has a unique `<title>`, meta description, canonical,

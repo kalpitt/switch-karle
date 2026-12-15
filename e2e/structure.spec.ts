@@ -338,3 +338,34 @@ test('search finds Where to find openings by "naukri kahan" and "jobs"', async (
     await expect(page.getByRole('option').first(), q).toContainText('Where to find job openings')
   }
 })
+
+// From IT services to a product company (2026-12-16): a text page, a side path
+// that rejoins at the referral finder, every link in the page's language.
+for (const lang of ['en', 'hi'] as const) {
+  test(`services to product: sections and links (${lang})`, async ({ page }) => {
+    const pre = lang === 'hi' ? '/hi' : ''
+    await open(page, `${pre}/services-to-product/`)
+    const tool = page.locator('[data-tool="services-to-product"]')
+    expect(await tool.locator('h2[data-section]').evaluateAll((hs) => hs.map((h) => h.getAttribute('data-section')))).toEqual([
+      'different',
+      'describe',
+      'interviews',
+      'wayin',
+      'notice',
+      'pay',
+    ])
+    for (const [slug, href] of [
+      ['fix-my-profile', '/fix-my-profile/'],
+      ['interview-prep', '/interview-prep/'],
+      ['referral-finder', '/referral-finder/'],
+      ['where-to-find-openings', '/where-to-find-openings/'],
+      ['notice-period-reply', '/what-to-say/#notice-period-reply'],
+      ['real-hike', '/real-hike/'],
+      ['esop-reality', '/esop-reality/'],
+    ]) {
+      await expect(tool.locator(`a[data-link="${slug}"]`)).toHaveAttribute('href', `${pre}${href}`)
+    }
+    await expect(page.locator('a[data-next-step="referral-finder"]')).toHaveAttribute('href', `${pre}/referral-finder/`)
+    if (lang === 'en') await expect(page.locator('h1')).toHaveText('From IT services to a product company')
+  })
+}
