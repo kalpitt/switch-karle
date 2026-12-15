@@ -3,15 +3,19 @@ import Base from '../../layouts/Base.astro'
 import DoorPage from '../../tools/door/index'
 import { PAGE_DOOR_IDS, doorPath, type DoorId } from '../../data/doors'
 import { en } from '../../i18n/en'
+import { guideJsonLd } from '../../data/guides'
 
 export function getStaticPaths() {
   return PAGE_DOOR_IDS.map((door) => ({ params: { door } }))
 }
 
 const door = Astro.params.door as DoorId
-const title = en['door.seoTitle']!.replace('{name}', en[`door.${door}.name`]!)
+// A step page may carry its own search title and description (the laid-off page, 2026-12-16).
+const title = en[`door.${door}.seoTitle`] ?? en['door.seoTitle']!.replace('{name}', en[`door.${door}.name`]!)
+const description = en[`door.${door}.seoDescription`] ?? en[`door.${door}.leadWhy`]!
+const jsonLd = guideJsonLd(doorPath(door), en, 'en')
 ---
 
-<Base title={title} description={en[`door.${door}.leadWhy`]!} slug={doorPath(door)} lang="en">
+<Base title={title} description={description} slug={doorPath(door)} jsonLd={jsonLd} lang="en">
   <DoorPage client:load lang="en" door={door} />
 </Base>
