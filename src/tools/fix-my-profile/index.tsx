@@ -29,8 +29,9 @@ export default function FixMyProfileTool({ lang = 'en' }: { lang?: Lang }) {
 const CHATGPT = 'https://chatgpt.com/'
 const GEMINI = 'https://gemini.google.com/app'
 
-type NoticeChoice = 'none' | 'short' | 'sixty' | 'ninety'
-const NOTICE_CHOICES: NoticeChoice[] = ['none', 'short', 'sixty', 'ninety']
+// 'break': back after a career break (persona walk, 2026-12-16), not the same answer as a recent layoff.
+type NoticeChoice = 'none' | 'break' | 'short' | 'sixty' | 'ninety'
+const NOTICE_CHOICES: NoticeChoice[] = ['none', 'break', 'short', 'sixty', 'ninety']
 
 function Body({ lang }: { lang: Lang }) {
   const t = useT()
