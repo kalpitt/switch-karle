@@ -57,6 +57,13 @@ phone screen.
 - Hindi share card pill shows a small gap before each danda (font side
   bearing), cosmetic.
 
+## Stopped early
+
+Stopped at ~01:55 UTC: all four priorities are merged or waiting on rule 15.
+Idea not started: a fresher "service bond" common-questions block on the bond
+scanner. It needs Contract Act s.27/s.74 claims checked against primary
+sources, so it is better done in daytime with a review.
+
 ## Needs Kalpit
 
 - #196 and #198: rule-15 stranger look, or your go-ahead to merge.
