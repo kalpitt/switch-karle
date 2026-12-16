@@ -338,3 +338,18 @@ test('search finds Where to find openings by "naukri kahan" and "jobs"', async (
     await expect(page.getByRole('option').first(), q).toContainText('Where to find job openings')
   }
 })
+
+// Persona walk at 360px (2026-12-16): someone sent from the laid-off page to
+// the F&F check has one tap back to it from "More for:", in both languages.
+for (const lang of ['en', 'hi'] as const) {
+  test(`a tool on the laid-off page links back to it from "More for:" (${lang})`, async ({ page }) => {
+    const pre = lang === 'hi' ? '/hi' : ''
+    await open(page, `${pre}/fnf-checker/`)
+    const links = page.locator('[data-more-for] a')
+    await expect(links).toHaveCount(2)
+    await expect(links.nth(0)).toHaveAttribute('href', `${pre}/start/notice/`)
+    await expect(links.nth(1)).toHaveAttribute('href', `${pre}/start/laid-off/`)
+    await open(page, `${pre}/real-hike/`)
+    await expect(page.locator('[data-more-for] a[href$="/start/laid-off/"]')).toHaveCount(0)
+  })
+}
