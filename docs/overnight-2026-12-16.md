@@ -22,11 +22,18 @@ Merged (each reviewed by a separate read-only Claude session, CI green):
 - #199 Hindi share cards: 46 Hindi preview PNGs. 01:27 UTC.
 - #201 Profile fixer: "Back after a career break" line for "when can you
   join?" (360px walk, returning-mother persona). 01:27 UTC.
+- #202 Bond scanner disclaimer: a named court case shows a principle,
+  not a ruling on your letter. ~01:45 UTC.
+- #203 "More for:" line on tool pages lists every step page that links
+  the tool (moreForDoors), incl. leave encashment and relieving chaser.
+  ~01:45 UTC.
 
 Deploys: #195 and #197's deploys failed on a GitHub-side artifact error
 ("No artifacts named github-pages were found"). #200's deploy at 21:17
 UTC succeeded with its smoke test and shipped all three; #201's deploy
-(01:28 UTC, includes #199) succeeded with smoke green. Nothing to revert.
+(01:28 UTC, includes #199) succeeded with smoke green; the #203 deploy
+(run 49695739715, includes #202) succeeded with smoke green. Nothing to
+revert.
 
 Open, waiting for Kalpit (rule 15, do not merge without a stranger look or
 his go-ahead):
@@ -40,7 +47,8 @@ his go-ahead):
 
 All 96 sitemap pages at 360px: no sideways scroll. Found and fixed: This
 week's 20px links (#200); no honest "when can you join?" line after a
-career break (#201). Noted, not changed (rule 15 territory): on the home
+career break (#201). Hindi check at 360px of the career-break line and
+the laid-off common questions: reads cleanly, no wrapping problems. Noted, not changed (rule 15 territory): on the home
 page the "Laid off or asked to leave?" line sits just below the first
 phone screen.
 
