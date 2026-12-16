@@ -1266,7 +1266,7 @@ export const en: Record<string, string> = {
     'Liquidated damages are a ceiling that still needs proof of actual loss where loss can be proved (*Kailash Nath Associates v. DDA*, Supreme Court, 2015). Fact-specific — confirm with a lawyer.',
   'bond-scanner.flag.probation-extend': 'Probation extendable at discretion means confirmation is not a date you can bank on. Get the max extension in writing.',
   'bond-scanner.disclaimer':
-    'This is a pattern scan, not legal advice. Indian case law is fact-specific. The two citations above are not holdings about your letter.',
+    'This is a pattern scan, not legal advice. Indian case law is fact-specific. A court case named in a flag shows a principle courts have applied; it is not a ruling on your letter.',
 
   'redactor.title': 'Hide details in a payslip',
   'redactor.desc': 'Hide PAN, Aadhaar, phone numbers and amounts in a payslip before you share it.',
