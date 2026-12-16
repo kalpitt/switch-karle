@@ -3,6 +3,7 @@ import DecoderTool from '../tools/decoder/index'
 import TrackerTool from '../tools/tracker/index'
 import ThisWeekTool from '../tools/this-week/index'
 import PromptsTool from '../tools/prompts/index'
+import LeaveBehindTool from '../tools/leave-behind/index'
 import ReferralFinderTool from '../tools/referral-finder/index'
 import JoiningChecklistTool from '../tools/joining-checklist/index'
 import OfferComparisonTool from '../tools/offer-comparison/index'
@@ -50,6 +51,7 @@ const { slug, lang } = Astro.props
 {slug === 'tracker' && <TrackerTool client:load lang={lang} />}
 {slug === 'this-week' && <ThisWeekTool client:load lang={lang} />}
 {slug === 'prompts' && <PromptsTool client:load lang={lang} />}
+{slug === 'leave-behind' && <LeaveBehindTool client:load lang={lang} />}
 {slug === 'referral-finder' && <ReferralFinderTool client:load lang={lang} />}
 {slug === 'joining-checklist' && <JoiningChecklistTool client:load lang={lang} />}
 {slug === 'offer-comparison' && <OfferComparisonTool client:load lang={lang} />}

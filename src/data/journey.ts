@@ -138,7 +138,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   decoder: 'offer-comparison',
   'offer-comparison': 'variable-reality',
   'variable-reality': 'esop-reality',
-  'esop-reality': 'relocation',
+  'esop-reality': 'leave-behind',
+  'leave-behind': 'relocation',
   relocation: 'fake-offer',
   'fake-offer': 'resignation-letter',
   // Backed out of an accepted offer: nothing to resign from, so back to the plan.
