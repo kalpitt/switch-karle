@@ -339,6 +339,9 @@ export const en: Record<string, string> = {
   'door.applying.name': 'Applying or interviewing',
   'door.applying.what': 'Fix your profile, find people to refer you, prepare for interviews.',
   'door.applying.leadWhy': 'Not getting recruiter calls? Paste your resume and get a prompt that makes your own ChatGPT or Gemini rewrite your Naukri and LinkedIn profile.',
+  'door.applying.week.title': 'Every week while you apply',
+  'door.applying.week.body': 'Five small things, 15 minutes or less each: apply, follow up, ask for a referral, update your profile, prepare for an interview. Tick them off; they clear every Monday.',
+  'door.applying.week.cta': 'Open This week',
   'door.offer.name': 'I have an offer',
   'door.offer.what': 'See your real in-hand salary and real hike.',
   'door.offer.leadWhy': 'Put the offer beside your current pay and see how much more reaches your bank each month.',
@@ -1266,7 +1269,7 @@ export const en: Record<string, string> = {
     'Liquidated damages are a ceiling that still needs proof of actual loss where loss can be proved (*Kailash Nath Associates v. DDA*, Supreme Court, 2015). Fact-specific — confirm with a lawyer.',
   'bond-scanner.flag.probation-extend': 'Probation extendable at discretion means confirmation is not a date you can bank on. Get the max extension in writing.',
   'bond-scanner.disclaimer':
-    'This is a pattern scan, not legal advice. Indian case law is fact-specific. The two citations above are not holdings about your letter.',
+    'This is a pattern scan, not legal advice. Indian case law is fact-specific. A court case named in a flag shows a principle courts have applied; it is not a ruling on your letter.',
 
   'redactor.title': 'Hide details in a payslip',
   'redactor.desc': 'Hide PAN, Aadhaar, phone numbers and amounts in a payslip before you share it.',

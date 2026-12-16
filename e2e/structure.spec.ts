@@ -218,6 +218,21 @@ for (const lang of ['en', 'hi'] as const) {
     ])
     for (const slug of ['real-hike', 'expected-ctc', 'decoder']) await expect(page.locator(`main a[href*="${slug}"]`)).toHaveCount(0)
   })
+
+  // The weekly routine sits under the tools (2026-12-16); other steps do not show it.
+  test(`the applying step links to This week under its tools (${lang})`, async ({ page }) => {
+    const pre = lang === 'hi' ? '/hi' : ''
+    await open(page, `${pre}/start/applying/`)
+    const week = page.locator('[data-door-week]')
+    await expect(week.getByRole('heading')).toHaveText(lang === 'hi' ? 'Apply करते हुए हर हफ़्ते' : 'Every week while you apply')
+    await expect(week.locator('a[data-door-week-link]')).toHaveAttribute('href', `${pre}/this-week/`)
+    await week.locator('a[data-door-week-link]').click()
+    await expect(page).toHaveURL(new RegExp(`${pre}/this-week/$`))
+    for (const other of ['leaving', 'offer', 'notice', 'joining', 'laid-off']) {
+      await open(page, `${pre}/start/${other}/`)
+      await expect(page.locator('[data-door-week]')).toHaveCount(0)
+    }
+  })
 }
 
 // PRODUCT rule 1 (2026-12-03): a tool that opens on its question puts the form
@@ -367,5 +382,20 @@ for (const lang of ['en', 'hi'] as const) {
     }
     await expect(page.locator('a[data-next-step="referral-finder"]')).toHaveAttribute('href', `${pre}/referral-finder/`)
     if (lang === 'en') await expect(page.locator('h1')).toHaveText('From IT services to a product company')
+  })
+}
+
+// Persona walk at 360px (2026-12-16): someone sent from the laid-off page to
+// the F&F check has one tap back to it from "More for:", in both languages.
+for (const lang of ['en', 'hi'] as const) {
+  test(`a tool on the laid-off page links back to it from "More for:" (${lang})`, async ({ page }) => {
+    const pre = lang === 'hi' ? '/hi' : ''
+    await open(page, `${pre}/fnf-checker/`)
+    const links = page.locator('[data-more-for] a')
+    await expect(links).toHaveCount(2)
+    await expect(links.nth(0)).toHaveAttribute('href', `${pre}/start/notice/`)
+    await expect(links.nth(1)).toHaveAttribute('href', `${pre}/start/laid-off/`)
+    await open(page, `${pre}/real-hike/`)
+    await expect(page.locator('[data-more-for] a[href$="/start/laid-off/"]')).toHaveCount(0)
   })
 }

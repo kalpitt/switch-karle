@@ -90,6 +90,32 @@ function DoorBody({ door }: { door: Door }) {
 
       {/* Under the tools, so the lead card and the list still open the page (2026-12-11). */}
       {door.id === LAID_OFF && <LaidOffMore />}
+      {door.id === 'applying' && <WeeklyRoutine />}
     </div>
+  )
+}
+
+/**
+ * The weekly routine, under the applying step's tools (2026-12-16): a search
+ * is a weekly habit, so the step says where the five weekly actions live. A
+ * plain link; nothing is read or saved here.
+ */
+function WeeklyRoutine() {
+  const t = useT()
+  const { lang } = useLang()
+  return (
+    <section data-door-week aria-labelledby="door-week-title" className="mt-10 rounded-2xl border border-line bg-card p-5 sm:p-6">
+      <h2 id="door-week-title" className="font-display text-[20px] font-bold leading-snug tracking-[-0.01em] text-ink">
+        {t('door.applying.week.title')}
+      </h2>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{t('door.applying.week.body')}</p>
+      <a
+        href={toolHref(lang, 'this-week')}
+        data-door-week-link
+        className="mt-2 inline-flex min-h-[44px] items-center font-semibold text-saffron-strong underline underline-offset-4"
+      >
+        {t('door.applying.week.cta')}
+      </a>
+    </section>
   )
 }

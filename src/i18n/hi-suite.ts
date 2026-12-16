@@ -856,7 +856,7 @@ export const hiSuite: Record<string, string> = {
   'bond-scanner.flag.probation-extend':
     'Discretion पर extendable probation का मतलब है confirmation कोई पक्की date नहीं है। Max extension writing में लें।',
   'bond-scanner.disclaimer':
-    'यह एक pattern scan है, legal advice नहीं। भारतीय case law fact-specific होता है। ऊपर दिए दो citations आपकी letter पर holdings नहीं हैं।',
+    'यह एक pattern scan है, legal advice नहीं। भारतीय case law fact-specific होता है। किसी flag में दिया court case बताता है कि courts ने कौन-सा सिद्धांत लागू किया है; वह आपकी letter पर फ़ैसला नहीं है।',
 
   // ---- Payslip redactor ----
   'redactor.title': 'Payslip में details छिपाएं',
@@ -1240,6 +1240,9 @@ export const hiSuite: Record<string, string> = {
   'door.applying.name': 'Apply या interview कर रहे हैं',
   'door.applying.what': 'अपना profile ठीक करें, refer करने वाले लोग ढूँढें, interview की तैयारी करें।',
   'door.applying.leadWhy': 'Recruiter calls नहीं आ रहे? अपना resume paste करें और एक prompt पाएं, जिससे आपका अपना ChatGPT या Gemini आपका Naukri और LinkedIn profile दोबारा लिखे।',
+  'door.applying.week.title': 'Apply करते हुए हर हफ़्ते',
+  'door.applying.week.body': 'पाँच छोटे काम, हर एक 15 मिनट या उससे कम का: apply करना, follow up करना, किसी से referral माँगना, profile update करना, interview की तैयारी। Tick करते जाएं; हर Monday ये साफ़ हो जाते हैं।',
+  'door.applying.week.cta': 'अपने पाँच क़दम खोलें',
   'door.offer.name': 'मेरे पास offer है',
   'door.offer.what': 'अपनी असली हाथ में आने वाली salary (in-hand) और असली hike देखें।',
   'door.offer.leadWhy': 'Offer को अपनी मौजूदा pay के साथ रखें और देखें कि हर महीने bank में कितना ज़्यादा आता है।',

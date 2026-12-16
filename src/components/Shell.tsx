@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import type { Lang } from '../i18n'
 import { useLang, useT } from '../i18n'
 import { DOORS_DIR, PLAN_PAGE, TOOLS, TOOLS_PAGE, toolBySlug } from '../data/tools'
-import { doorPath, doorsFor } from '../data/doors'
+import { doorPath, doorsFor, moreForDoors } from '../data/doors'
 import { HINDI_ON } from '../data/site'
 import { verifiedRange } from '../data/sources'
 import { INFO_PAGES, SOURCE_CODE_URL, type InfoPage } from '../data/infoPages'
@@ -55,7 +55,7 @@ export function Shell({ current, children }: { current: string; children: ReactN
   const slug = tool ? tool.slug : current === 'home' || current === '404' ? '' : current
   const pick = current === '404' ? undefined : setLang
   const checked = verifiedRange()
-  const moreFor = tool ? doorsFor(tool.slug) : current === PLAN_PAGE ? doorsFor(PLAN_PAGE) : []
+  const moreFor = tool ? moreForDoors(tool.slug) : current === PLAN_PAGE ? doorsFor(PLAN_PAGE) : []
 
   return (
     <div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOOR_IDS, DOORS, doorListSections, doorPath, doorSections, doorsFor } from './doors'
+import { DOOR_IDS, DOORS, doorListSections, doorPath, doorSections, doorsFor, moreForDoors } from './doors'
 import { JOURNEY_IDS } from './journey'
 import { PLAN_PAGE, TOOLS, toolBySlug } from './tools'
 
@@ -93,6 +93,18 @@ describe('doorSections (the /tools/ page)', () => {
 
   it('puts the plan first in "leaving" and nowhere else', () => {
     expect(sections.filter((s) => s.slugs.includes(PLAN_PAGE)).map((s) => s.door.id)).toEqual(['leaving'])
+  })
+})
+
+describe('moreForDoors (the "More for:" line, with the laid-off page)', () => {
+  const ids = (doors: { id: string }[]) => doors.map((d) => d.id)
+  it('adds the laid-off page after the steps for the tools it lists, and nowhere else', () => {
+    expect(ids(moreForDoors('fnf-checker'))).toEqual(['notice', 'laid-off'])
+    expect(ids(moreForDoors('gratuity'))).toEqual(['leaving', 'laid-off'])
+    expect(ids(moreForDoors('insurance-gap'))).toEqual(['notice', 'laid-off'])
+    expect(ids(moreForDoors('leave-encashment'))).toEqual(['leaving', 'laid-off'])
+    expect(ids(moreForDoors('relieving-chaser'))).toEqual(['notice', 'laid-off'])
+    expect(ids(moreForDoors('real-hike'))).toEqual(['offer'])
   })
 })
 
