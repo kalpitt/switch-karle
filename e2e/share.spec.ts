@@ -121,3 +121,18 @@ test('where the phone has a share sheet, More opens it with the message and addr
   expect(shared[0]!.url).toBe('https://switchkarle.fyi/gratuity/')
   expect(shared[0]!.text).toBe('This might be useful. It’s free and needs no login: Gratuity calculator')
 })
+
+// Hindi twins preview in Hindi (2026-12-16): their own card, served as a PNG.
+test('a Hindi page shares its own Hindi preview card', async ({ page }) => {
+  await page.goto('/hi/gratuity/')
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content')
+  expect(image).toMatch(/\/og\/hi\/gratuity\.png\?v=[0-9a-f]{8}$/)
+  const res = await page.request.get(new URL(image!).pathname)
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('image/png')
+  // The Hindi page's own tool name, whatever it is translated to.
+  const h1 = (await page.locator('h1').textContent())!.trim()
+  expect(await page.locator('meta[property="og:image:alt"]').getAttribute('content')).toContain(h1)
+  await page.goto('/hi/about/')
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/default-hi\.png$/)
+})
