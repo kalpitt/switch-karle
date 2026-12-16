@@ -70,7 +70,9 @@ with the notice period checklist since 2026-11-28; the resignation letter is
 its first other row, prefixed "Not resigned yet:" (`door.<id>.when.<slug>`).
 The applying step leads with the profile fixer since 2026-12-11, then the
 referral finder, interview prep, the tracker and where to find openings; it
-shows no CTC tool up front (`real-hike` leads the offer step only).
+shows no CTC tool up front (`real-hike` leads the offer step only). Under its
+tools it links to `/this-week/` (`WeeklyRoutine` in `tools/door/index.tsx`,
+2026-12-16), a plain link that reads and saves nothing.
 The joining step leads with the joining checklist since 2026-12-02; its form
 does not span rows, so it stays under the answer on a phone even from a step
 page (no worked example there). Arriving on any page from
