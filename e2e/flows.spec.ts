@@ -972,9 +972,9 @@ test('leave behind: totals what you give up, rounds the ask up, writes the messa
   const hero = page.locator('[data-tool="leave-behind"] [data-result-hero]')
   await expect(hero).toHaveAttribute('data-waiting')
   for (const [name, value] of [
-    ['Shares or options that vest after your last day', '400000'],
+    ['Shares or options you lose by leaving', '400000'],
     ['Bonus or variable pay you would miss', '180000'],
-    ['Joining bonus you would pay back', '150000'],
+    ['Joining bonus you would repay', '150000'],
     ['Notice buyout you would pay', '69230'],
   ]) {
     const field = page.getByLabel(name, { exact: true })
@@ -985,8 +985,8 @@ test('leave behind: totals what you give up, rounds the ask up, writes the messa
   await expect(hero).toContainText('₹7,99,230')
   await expect(hero).toContainText('Ask for a joining bonus of ₹8,00,000, before tax')
   const message = page.locator('[data-leave-behind-message]')
-  await expect(message).toContainText('I leave behind about ₹7,99,230: ₹4,00,000 in shares that vest after my last working day, ₹1,80,000 in bonus I would no longer be paid, ₹1,50,000 of joining bonus I would have to repay and ₹69,230 to buy out my notice period.')
-  await expect(message).toContainText('a joining bonus of ₹8,00,000')
+  await expect(message).toContainText('I leave behind about ₹7,99,230: ₹4,00,000 in shares that would have vested had I stayed, ₹1,80,000 in bonus I would no longer be paid, ₹1,50,000 of joining bonus I would have to repay and ₹69,230 to buy out my notice period.')
+  await expect(message).toContainText('a joining bonus of ₹8,00,000 (gross)')
   await expect(page.locator('a[data-leave-behind-helper="bonus-clawback"]')).toHaveAttribute('href', '/bonus-clawback/')
   expect(await savedKeys(page)).toEqual([])
 })
@@ -995,7 +995,7 @@ test('leave behind in Hindi: the message is in Hindi', async ({ page }) => {
   await open(page, '/hi/leave-behind/')
   await page.locator('[data-tool="leave-behind"] input').first().fill('250000')
   await page.locator('[data-tool="leave-behind"] input').first().blur()
-  await expect(page.locator('[data-leave-behind-message]')).toContainText('₹2,50,000 के shares')
+  await expect(page.locator('[data-leave-behind-message]')).toContainText('₹2,50,000 के shares जो रुकने पर vest होते')
   await expect(page.locator('a[data-leave-behind-helper="esop-reality"]')).toHaveAttribute('href', '/hi/esop-reality/')
 })
 

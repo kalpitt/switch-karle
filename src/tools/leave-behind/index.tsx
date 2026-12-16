@@ -104,6 +104,7 @@ function Answer({ total, ask, items }: { total: number; ask: number; items: read
         <CopyButton text={message} label={t('ui.copy')} copiedLabel={t('ui.copied')} />
         <ul className="list-disc space-y-1 pl-5 pt-1 text-[14px] leading-relaxed text-ink-soft">
           <li>{t('leave-behind.tip.proof')}</li>
+          <li>{t('leave-behind.tip.other')}</li>
           <li>{t('leave-behind.tip.payback')}</li>
         </ul>
       </Card>
