@@ -979,7 +979,7 @@ test('leaving step: the savings check for resigning before an offer, saving noth
     await field.fill(value)
   }
   await expect(hero).toContainText('4 months 15 days')
-  await expect(hero).toContainText('You are still paid while you serve notice')
+  await expect(hero).toContainText('your notice period comes before it, with pay')
   await expect(hero).not.toContainText('layoff pay')
   const savings = page.getByLabel('Savings you can use', { exact: true })
   await savings.click()
