@@ -2317,7 +2317,7 @@ export const en: Record<string, string> = {
   'guide.real-hike.link4': 'Variable pay: what you actually get',
   'guide.no-offer.title': 'Resigning before you have an offer: common questions',
   'guide.no-offer.q1': 'Should I resign before I have an offer?',
-  'guide.no-offer.a1': 'It can work if your savings cover the months after your last working day. You are paid while you serve notice, so you can search during it, and by the end you can join sooner. The risk is the time after your last day if no offer has come. Check your savings above before you decide.',
+  'guide.no-offer.a1': 'It depends on your savings. The risk is the time after your last working day if no offer has come, and nobody can tell you how long a search will take. What helps: you are paid while you serve notice, so you can search during it. Check above how long your savings would last before you decide either way.',
   'guide.no-offer.q2': 'What could I lose by resigning now?',
   'guide.no-offer.a2': 'Money tied to dates: gratuity if you are close to qualifying for it, a hike or bonus paid only to people still on the rolls, and a joining bonus you may have to pay back. Three questions give you the first day you can resign without losing them.',
   'guide.no-offer.link2': 'Find your resign date',

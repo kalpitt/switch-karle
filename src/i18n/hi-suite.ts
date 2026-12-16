@@ -1887,7 +1887,7 @@ export const hiSuite: Record<string, string> = {
   'guide.real-hike.link4': 'Variable pay: असल में कितना मिलता है',
   'guide.no-offer.title': 'Offer से पहले resign करना: आम सवाल',
   'guide.no-offer.q1': 'क्या offer मिलने से पहले resign करना ठीक है?',
-  'guide.no-offer.a1': 'हो सकता है, अगर last working day के बाद के महीने आपकी savings से चल जाएं। Notice के दौरान salary मिलती है, इसलिए उस बीच job ढूँढ सकते हैं, और notice ख़त्म होते-होते आप जल्दी join कर सकते हैं। Risk वह वक़्त है जो last day के बाद आता है, अगर तब तक offer न आए। तय करने से पहले ऊपर अपनी savings देखें।',
+  'guide.no-offer.a1': 'यह आपकी savings पर निर्भर है। Risk वह वक़्त है जो last working day के बाद आता है, अगर तब तक offer न आए, और कोई नहीं बता सकता कि job ढूँढने में कितना समय लगेगा। एक बात मदद करती है: notice के दौरान salary मिलती है, इसलिए उस बीच job ढूँढ सकते हैं। कुछ भी तय करने से पहले ऊपर देखें कि आपकी savings कितने दिन चलेंगी।',
   'guide.no-offer.q2': 'अभी resign करें तो क्या खो सकते हैं?',
   'guide.no-offer.a2': 'Dates से जुड़ा पैसा: gratuity, अगर आप उसके क़रीब हैं; hike या bonus जो सिर्फ़ उन्हें मिलता है जो उस दिन company में हैं; और joining bonus जो शायद लौटाना पड़े। तीन सवालों से पता चलेगा कि किस पहले दिन resign करने पर इनमें से कुछ नहीं खोएँगे।',
   'guide.no-offer.link2': 'अपनी resign date देखें',
