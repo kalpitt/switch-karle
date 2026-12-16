@@ -14,6 +14,7 @@ import { CommandPalette } from './CommandPalette'
 import { EraseData } from './EraseData'
 import { BackupData } from './BackupData'
 import { ShareBlock } from './ShareBlock'
+import { Guide } from './Guide'
 import { LogoMark, ShieldCheck } from './icons'
 
 /** Pages for applying, where the footer's tax-rules lines say nothing useful. */
@@ -138,6 +139,7 @@ export function Shell({ current, children }: { current: string; children: ReactN
           </div>
         )}
         {children}
+        <Guide current={current} />
       </main>
 
       <ShareBlock current={current} />

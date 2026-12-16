@@ -364,5 +364,401 @@
     "sub": "Ready-made questions to paste into ChatGPT or any AI, to research a company and prepare.",
     "pill": "Free. No login. Made for India.",
     "v": "7f9183ca"
+  },
+  {
+    "name": "home",
+    "slug": "",
+    "title": "Job बदल रहे हैं? हर step के लिए free tools।",
+    "sub": "Salary, notice, gratuity, PF और tax के calculators और letters।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "7dd28909"
+  },
+  {
+    "name": "tools",
+    "slug": "tools",
+    "title": "सारे tools, step के हिसाब से",
+    "sub": "छोड़ने का सोचने से लेकर नई job के पहले 90 दिन तक।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "471e0745"
+  },
+  {
+    "name": "resign-date",
+    "slug": "resign-date",
+    "title": "Resign कब करें: आपकी gratuity और hike की dates",
+    "sub": "तीन सवाल, salary की ज़रूरत नहीं। Resign करने का पहला safe दिन पाएं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "f83d8b30"
+  },
+  {
+    "name": "start-leaving",
+    "slug": "start/leaving",
+    "title": "छोड़ने का सोच रहे हैं",
+    "sub": "Resign करने का पहला दिन और छोड़ने की क़ीमत देखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "4cf2fe1c"
+  },
+  {
+    "name": "start-applying",
+    "slug": "start/applying",
+    "title": "Apply या interview कर रहे हैं",
+    "sub": "अपना profile ठीक करें, refer करने वाले लोग ढूँढें, interview की तैयारी करें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "e459992c"
+  },
+  {
+    "name": "start-offer",
+    "slug": "start/offer",
+    "title": "मेरे पास offer है",
+    "sub": "देखें कि offer से हर महीने bank में कितना ज़्यादा आता है।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "dbbba169"
+  },
+  {
+    "name": "start-notice",
+    "slug": "start/notice",
+    "title": "Notice period और exit",
+    "sub": "Resignation letter, manager से बात, notice, final settlement।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "d3f12229"
+  },
+  {
+    "name": "start-joining",
+    "slug": "start/joining",
+    "title": "नई job join कर रहे हैं",
+    "sub": "PF transfer करें, tax plan करें और background check की तैयारी करें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "117f9260"
+  },
+  {
+    "name": "start-laid-off",
+    "slug": "start/laid-off",
+    "title": "Laid off हुए या छोड़ने को कहा गया",
+    "sub": "अपना final settlement, gratuity, leave pay और health cover का gap देखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "d1eb1eb3"
+  },
+  {
+    "name": "decoder",
+    "slug": "decoder",
+    "title": "In-hand salary calculator",
+    "sub": "देखें कि कुल salary package (CTC) से हर महीने असल में कितना bank में आता है, और offer में किन बातों पर सवाल करें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "1ce567e1"
+  },
+  {
+    "name": "offer-comparison",
+    "slug": "offer-comparison",
+    "title": "Offers की तुलना",
+    "sub": "दो या तीन offers साथ रखें और देखें कि किसमें हाथ में आने वाली salary (in-hand) ज़्यादा है।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "a57e58af"
+  },
+  {
+    "name": "resignation-letter",
+    "slug": "resignation-letter",
+    "title": "Resignation letter",
+    "sub": "तीन में से किसी एक tone में resignation लिखें, last working day की गिनती के साथ।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "db22cda6"
+  },
+  {
+    "name": "interview-prep",
+    "slug": "interview-prep",
+    "title": "Interview की तैयारी करें",
+    "sub": "अपने ChatGPT या Gemini के लिए तैयार prompts: company के बारे में पढ़ें, अपने काम की stories बनाएं, round की practice करें। साथ में call से पहले की छोटी list।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "5932c101"
+  },
+  {
+    "name": "real-hike",
+    "slug": "real-hike",
+    "title": "In-hand hike calculator",
+    "sub": "देखें कि bank में असल में कितना ज़्यादा आएगा, सिर्फ़ यह नहीं कि कुल salary package (CTC) कितना बढ़ा।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "d1446970"
+  },
+  {
+    "name": "variable-reality",
+    "slug": "variable-reality",
+    "title": "बदलने वाली pay (variable): असल में कितना मिलता है",
+    "sub": "बदलने वाली pay (variable) 0%, 50% या 100% मिले तो हर महीने हाथ में आने वाली salary (in-hand) कितनी होगी, यह देखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "461220de"
+  },
+  {
+    "name": "bonus-clawback",
+    "slug": "bonus-clawback",
+    "title": "Joining bonus की वापसी",
+    "sub": "जिस अवधि में bonus लौटाना पड़ता है, उसके अंदर छोड़ें तो कितना लौटाना होगा, tax समेत, यह देखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "f95c0fb2"
+  },
+  {
+    "name": "esop-reality",
+    "slug": "esop-reality",
+    "title": "ESOP की cost और tax",
+    "sub": "Options exercise करने के लिए कितना cash चाहिए और उसी दिन कितना tax बनता है, यह देखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "8ee3e3fa"
+  },
+  {
+    "name": "relocation",
+    "slug": "relocation",
+    "title": "शहर बदलने का calculator",
+    "sub": "देखें कि वही CTC दूसरे शहर में जाने पर आपकी हाथ में आने वाली salary (in-hand) कैसे बदलती है।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "4c7a3b00"
+  },
+  {
+    "name": "fake-offer",
+    "slug": "fake-offer",
+    "title": "Fake offer की जाँच",
+    "sub": "पैसे देने या कोई document भेजने से पहले job scam के संकेत पहचानें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "5da4208f"
+  },
+  {
+    "name": "notice-buyout",
+    "slug": "notice-buyout",
+    "title": "Notice buyout calculator",
+    "sub": "Notice period पूरा होने से पहले छोड़ने में कितना ख़र्च आएगा, यह निकालें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "93a54dc2"
+  },
+  {
+    "name": "gratuity",
+    "slug": "gratuity",
+    "title": "Gratuity calculator",
+    "sub": "वह date जानें जब आप gratuity के हक़दार बनते हैं, और लगभग कितनी मिलेगी।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "79eb7b31"
+  },
+  {
+    "name": "leave-encashment",
+    "slug": "leave-encashment",
+    "title": "Leave encashment calculator",
+    "sub": "बची हुई leave का कितना पैसा मिलेगा और उसमें से कितने पर tax लगेगा, यह निकालें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "c8c8715b"
+  },
+  {
+    "name": "fnf-checker",
+    "slug": "fnf-checker",
+    "title": "आख़िरी हिसाब (F&F) की जाँच",
+    "sub": "अपना full-and-final settlement line by line जाँचें और dispute email पाएं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "ed48323e"
+  },
+  {
+    "name": "form16-shock",
+    "slug": "form16-shock",
+    "title": "दो नौकरियों वाला tax check",
+    "sub": "एक साल में दो employers होने से कहीं tax बाक़ी तो नहीं, March से पहले देख लें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "d14c1f69"
+  },
+  {
+    "name": "what-to-say",
+    "slug": "what-to-say",
+    "title": "क्या कहें",
+    "sub": "Job switch की मुश्किल बातचीत के लिए शब्द। अपनी situation चुनें, फिर copy करें या बोलें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "71884bbc"
+  },
+  {
+    "name": "counter-offer",
+    "slug": "counter-offer",
+    "title": "Counter-offer की जाँच",
+    "sub": "रुकने का फ़ैसला करने से पहले counter और बाहर वाले offer की हाथ में आने वाली salary (in-hand) मिलाएं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "641980d2"
+  },
+  {
+    "name": "handover-doc",
+    "slug": "handover-doc",
+    "title": "Handover note",
+    "sub": "आपकी जगह आने वाले को जो handover चाहिए, वह लिखें, email में paste करने के लिए तैयार।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "0d77159f"
+  },
+  {
+    "name": "relieving-chaser",
+    "slug": "relieving-chaser",
+    "title": "Relieving letter के emails",
+    "sub": "Company छोड़ने का letter (relieving letter) देर से आए तो day 7, 14 और 30 के तीन follow-ups।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "ea13ddaf"
+  },
+  {
+    "name": "epf-transfer",
+    "slug": "epf-transfer",
+    "title": "PF transfer guide",
+    "sub": "अपना PF नए employer के पास ले जाएं और जो आमतौर पर अटकता है, उसे ठीक करें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "ca81845a"
+  },
+  {
+    "name": "joining-checklist",
+    "slug": "joining-checklist",
+    "title": "Joining checklist",
+    "sub": "Join करने से पहले और बाद में क्या करना है: PF, background check के papers, और अपने old employer को email।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "18404bbc"
+  },
+  {
+    "name": "bgv-prep",
+    "slug": "bgv-prep",
+    "title": "Background check (BGV) की तैयारी",
+    "sub": "जानें कि background check में क्या दिखेगा, और papers तैयार रखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "835db313"
+  },
+  {
+    "name": "insurance-gap",
+    "slug": "insurance-gap",
+    "title": "Health cover का gap",
+    "sub": "दो नौकरियों के बीच कितने दिन health cover नहीं रहेगा, गिनें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "63409387"
+  },
+  {
+    "name": "tax-declaration",
+    "slug": "tax-declaration",
+    "title": "नई नौकरी का tax declaration",
+    "sub": "tax व्यवस्था (tax regime) चुनें और जानें कि नए employer को कौन से proofs देने हैं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "5ada6e84"
+  },
+  {
+    "name": "notice-tracker",
+    "slug": "notice-tracker",
+    "title": "Notice period checklist",
+    "sub": "Notice के दिन गिनें और आख़िरी हिसाब (F&F), laptop return, PF और insurance पर tick लगाएं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "0ee7df1c"
+  },
+  {
+    "name": "offer-goes-cold",
+    "slug": "offer-goes-cold",
+    "title": "नया offer चुप हो गया",
+    "sub": "Notice के दौरान नई company जवाब देना बंद कर दे तो क्या करें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "0cbdbcdd"
+  },
+  {
+    "name": "bond-scanner",
+    "slug": "bond-scanner",
+    "title": "Bond और clause की जाँच",
+    "sub": "Bond या non-compete clause paste करें और देखें कि lawyer से क्या पूछना चाहिए।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "fd0c2877"
+  },
+  {
+    "name": "where-to-find-openings",
+    "slug": "where-to-find-openings",
+    "title": "Job openings कहाँ ढूँढें",
+    "sub": "कौन सी job site किसके लिए है, alert कैसे लगाएं, और अपना Naukri profile ताज़ा कैसे रखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "7380be36"
+  },
+  {
+    "name": "fix-my-profile",
+    "slug": "fix-my-profile",
+    "title": "ज़्यादा recruiter calls के लिए अपना profile ठीक करें",
+    "sub": "अपना resume paste करें। एक prompt पाएं, जिससे आपका अपना ChatGPT या Gemini आपका Naukri और LinkedIn profile दोबारा लिखे। कुछ नहीं भेजा जाता।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "904ff73d"
+  },
+  {
+    "name": "referral-finder",
+    "slug": "referral-finder",
+    "title": "ऐसे लोग ढूँढें जो आपको refer कर सकें",
+    "sub": "जिस company में जाना है, वहाँ LinkedIn पर अपने पुराने साथी और college के लोग ढूँढें, किससे पूछा उसकी private list रखें, और एक सच्चा message copy करें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "d4b45efd"
+  },
+  {
+    "name": "redactor",
+    "slug": "redactor",
+    "title": "Payslip में details छिपाएं",
+    "sub": "Payslip share करने से पहले उसमें PAN, Aadhaar, phone number और amounts छिपाएं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "7839dafa"
+  },
+  {
+    "name": "clause-library",
+    "slug": "clause-library",
+    "title": "Offer letter की clauses, आसान भाषा में",
+    "sub": "Notice, bond, variable और PF clauses पर आसान notes।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "b859ff38"
+  },
+  {
+    "name": "tracker",
+    "slug": "tracker",
+    "title": "Application tracker",
+    "sub": "हर application, उसका CTC और next step एक private board पर रखें।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "73bac5d6"
+  },
+  {
+    "name": "this-week",
+    "slug": "this-week",
+    "title": "इस हफ़्ते: आपके पाँच क़दम",
+    "sub": "Apply करते हुए हर हफ़्ते के पाँच छोटे काम। Tick करते जाएं; हर Monday ये साफ़ हो जाते हैं।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "d8d69106"
+  },
+  {
+    "name": "prompts",
+    "slug": "prompts",
+    "title": "AI से पूछने के सवाल",
+    "sub": "ChatGPT या किसी भी AI में paste करने के तैयार सवाल, company की research और तैयारी के लिए।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "085814e9"
   }
 ]

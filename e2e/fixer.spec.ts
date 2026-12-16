@@ -75,6 +75,10 @@ test('the add-ons: notice answer and a share link with no resume in it', async (
   await page.getByRole('button', { name: /when can you join/i }).click()
   await page.getByRole('button', { name: '90 days' }).click()
   await expect(page.getByText(/My notice period is 90 days/)).toBeVisible()
+  // Back after a career break (2026-12-16): its own honest line, not "my last role ended recently".
+  await page.getByRole('button', { name: 'Back after a career break' }).click()
+  await expect(page.getByText(/I took a career break from \[month, year\] to \[month, year\]/)).toBeVisible()
+  await expect(page.getByText(/My last role ended recently/)).toHaveCount(0)
 
   const href = (await page.locator('[data-fix-share]').getAttribute('href'))!
   expect(href.startsWith('https://wa.me/?text=')).toBe(true)
