@@ -116,6 +116,8 @@ export const NEXT_STEP: Readonly<Record<string, string>> = {
   'fix-my-profile': 'referral-finder',
   'referral-finder': 'where-to-find-openings',
   'where-to-find-openings': 'tracker',
+  // A side page (2026-12-16): nothing leads to it; it rejoins at the referral finder.
+  'services-to-product': 'referral-finder',
   tracker: 'this-week',
   'this-week': 'prompts',
   prompts: 'redactor',

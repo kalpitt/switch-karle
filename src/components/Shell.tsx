@@ -24,6 +24,7 @@ const NO_TAX_FOOTER: ReadonlySet<string> = new Set([
   'referral-finder',
   'where-to-find-openings',
   'this-week',
+  'services-to-product',
 ])
 
 export function Shell({ current, children }: { current: string; children: ReactNode }) {

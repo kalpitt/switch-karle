@@ -17,10 +17,10 @@ const slugs = TOOLS.map((tool) => tool.slug)
 const stageOf = (slug: string) => TOOLS.find((tool) => tool.slug === slug)!.journey
 
 describe('journey stages', () => {
-  it('keeps the approved mapping (2026-10-31; fix-my-profile added 2026-11-26; referral-finder, where-to-find-openings, interview-prep and this-week 2026-12-11)', () => {
+  it('keeps the approved mapping (2026-10-31; fix-my-profile added 2026-11-26; referral-finder, where-to-find-openings, interview-prep and this-week 2026-12-11; services-to-product 2026-12-16)', () => {
     expect(journeySections().map((section) => section.tools.map((tool) => tool.slug).sort())).toEqual([
       ['bond-scanner', 'bonus-clawback', 'clause-library', 'gratuity', 'leave-encashment', 'notice-buyout'],
-      ['fix-my-profile', 'prompts', 'redactor', 'referral-finder', 'this-week', 'tracker', 'where-to-find-openings'],
+      ['fix-my-profile', 'prompts', 'redactor', 'referral-finder', 'services-to-product', 'this-week', 'tracker', 'where-to-find-openings'],
       ['expected-ctc', 'interview-prep', 'layoff-reason', 'notice-period-reply', 'real-hike', 'recruiter-followup', 'what-to-say'],
       ['decline-accepted', 'decoder', 'esop-reality', 'fake-offer', 'offer-comparison', 'relocation', 'variable-reality'],
       ['buyout-ask', 'counter-offer', 'counter-offer-reply', 'early-release', 'manager-script', 'resignation-letter'],
@@ -139,14 +139,17 @@ describe('one next thing', () => {
     }
     expect(walk.length).toBe(40)
     expect(walk.map(stageOf)).toEqual([...walk.map(stageOf)].sort((a, b) => a - b))
-    // The three side paths and the What to say picker page are the only pages off the
-    // main chain: the picker, layoff-reason and offer-goes-cold rejoin it, decline-accepted goes home.
+    // The four side paths and the What to say picker page are the only pages off the
+    // main chain: the picker, layoff-reason, offer-goes-cold and services-to-product
+    // rejoin it, decline-accepted goes home.
     expect(slugs.filter((slug) => !walk.includes(slug)).sort()).toEqual([
       'decline-accepted',
       'layoff-reason',
       'offer-goes-cold',
+      'services-to-product',
       'what-to-say',
     ])
+    expect(nextFor('services-to-product')).toEqual({ kind: 'tool', slug: 'referral-finder' })
     expect(nextFor('what-to-say')).toEqual({ kind: 'tool', slug: 'expected-ctc' })
     expect(nextFor('layoff-reason')).toEqual({ kind: 'tool', slug: 'expected-ctc' })
     expect(nextFor('decline-accepted')).toEqual({ kind: 'plan' })
