@@ -102,6 +102,8 @@ describe('moreForDoors (the "More for:" line, with the laid-off page)', () => {
     expect(ids(moreForDoors('fnf-checker'))).toEqual(['notice', 'laid-off'])
     expect(ids(moreForDoors('gratuity'))).toEqual(['leaving', 'laid-off'])
     expect(ids(moreForDoors('insurance-gap'))).toEqual(['notice', 'laid-off'])
+    expect(ids(moreForDoors('leave-encashment'))).toEqual(['leaving', 'laid-off'])
+    expect(ids(moreForDoors('relieving-chaser'))).toEqual(['notice', 'laid-off'])
     expect(ids(moreForDoors('real-hike'))).toEqual(['offer'])
   })
 })
