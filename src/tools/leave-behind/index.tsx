@@ -92,7 +92,7 @@ function Answer({ total, ask, items }: { total: number; ask: number; items: read
         label={t('leave-behind.label')}
         value={formatINR(total)}
         verdict={t('leave-behind.verdict', { ask: formatINR(ask) })}
-        tone="amber"
+        tone="neutral"
       >
         <p className="text-[13px] leading-relaxed text-ink-soft">{t('leave-behind.how')}</p>
       </ResultHero>
