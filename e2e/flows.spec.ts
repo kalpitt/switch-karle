@@ -1082,7 +1082,7 @@ test('bond check: the case-law caveat does not point at citations that are not t
   await open(page, '/bond-scanner/')
   await expect(page.getByText('Nothing has been checked yet', { exact: false })).toBeVisible()
   await expect(page.getByText('two citations above')).toHaveCount(0)
-  await expect(page.getByText('A court case named in a flag shows how courts read a similar clause')).toBeVisible()
+  await expect(page.getByText('A court case named in a flag shows a principle courts have applied')).toBeVisible()
   await open(page, '/hi/bond-scanner/')
   await expect(page.getByText('दो citations')).toHaveCount(0)
 })
