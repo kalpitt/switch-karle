@@ -11,44 +11,46 @@ Agent working autonomously while Kalpit sleeps. Hard stop 04:45 UTC.
 
 ## PRs
 
-- #195 Interview prompts: "an interview", "an HR round". Reviewed, no
-  findings. MERGED 20:43 UTC.
-- #197 Common questions (FAQ sections + FAQ JSON-LD + search titles) on
-  notice buyout, referral finder, in-hand hike and the laid-off page.
-  Review found one blocker (layoff pay copy left out the part-year over six
-  months and the 240-day rule); fixed, re-reviewed non-blocking. MERGED
-  20:59 UTC.
+Merged (each reviewed by a separate read-only Claude session, CI green):
+- #195 Interview prompts: "an interview", "an HR round". 20:43 UTC.
+- #197 Common questions (FAQ + FAQ JSON-LD + search titles) on notice
+  buyout, referral finder, in-hand hike and the laid-off page. Review found
+  one blocker (layoff pay left out the part year over six months and the
+  240-day rule); fixed before merge. 20:59 UTC.
+- #200 This week: 44px tap targets for the action links (360px walk).
+  21:17 UTC.
+- #199 Hindi share cards: 46 Hindi preview PNGs. 01:27 UTC.
+- #201 Profile fixer: "Back after a career break" line for "when can you
+  join?" (360px walk, returning-mother persona). 01:27 UTC.
+
+Deploys: #195 and #197's deploys failed on a GitHub-side artifact error
+("No artifacts named github-pages were found"). #200's deploy at 21:17
+UTC succeeded with its smoke test and shipped all three; #201's deploy
+(01:28 UTC, includes #199) succeeded with smoke green. Nothing to revert.
+
+Open, waiting for Kalpit (rule 15, do not merge without a stranger look or
+his go-ahead):
 - #196 Applying step: "Every week while you apply" card linking to This
-  week. Reviewed, nits fixed. WAITS for rule 15 (step page change).
+  week. Reviewed, nits fixed, rebased on main.
 - #198 New page "From IT services to a product company"
-  (/services-to-product/). WAITS for rule 15 (new tool name, /tools/ row).
-  Not yet reviewed.
-- #199 Hindi share cards: 46 Hindi preview PNGs, one per Hindi tool/step
-  page. Reviewed non-blocking; nit fixed. NOT MERGED: deploys are failing
-  (below), so I stopped merging.
+  (/services-to-product/), EN+HI, with EN and HI share cards. Reviewed
+  non-blocking, nits fixed, rebased on main.
 
-## Deploys are failing (needs Kalpit)
+## 360px persona walk
 
-Both deploys tonight (#195 at 20:43, #197 at 20:59 UTC) failed in
-actions/deploy-pages@v5: "No artifacts named github-pages were found",
-although upload-pages-artifact@v5 had uploaded it (the run lists the
-artifact, 6.9 MB). Same workflow deployed fine on 12-12. Looks GitHub-side.
-Production still serves aef5fe7 (#193), so nothing live is broken, but
-main is two merges ahead of the site. I did not re-run (no manual deploys
-tonight) and did not touch the workflow (Kalpit's). Recommendation: re-run
-the latest failed "Deploy to GitHub Pages" run in the morning; if it fails
-again, check githubstatus.com or pin deploy-pages to the previous version.
-I can't reach switchkarle.fyi from here to smoke-test.
+All 96 sitemap pages at 360px: no sideways scroll. Found and fixed: This
+week's 20px links (#200); no honest "when can you join?" line after a
+career break (#201). Noted, not changed (rule 15 territory): on the home
+page the "Laid off or asked to leave?" line sits just below the first
+phone screen.
 
-## Found, not yet fixed
+## Found, not fixed
 
-- notice-buyout and referral-finder pages carry "These are sample numbers.
-  Type over them with your own." in the HTML although tools open empty.
-- Hindi share card pill shows a small gap before each danda (font
-  side bearing), cosmetic.
+- Hindi share card pill shows a small gap before each danda (font side
+  bearing), cosmetic.
 
 ## Needs Kalpit
 
-- The deploy failure above.
 - #196 and #198: rule-15 stranger look, or your go-ahead to merge.
-- #199: merge once deploys work again (reviewed, CI green).
+- If deploys fail again with "No artifacts named github-pages", re-run the
+  failed run; it was transient tonight.
