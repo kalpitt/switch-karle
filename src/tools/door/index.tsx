@@ -8,7 +8,7 @@ import { withLang } from '../../lib/langPath'
 import { toolHref } from '../../lib/toolHref'
 import { LAID_OFF, doorById, doorPath, type Door, type DoorId } from '../../data/doors'
 import { PLAN_PAGE, TOOLS_PAGE, toolBySlug } from '../../data/tools'
-import { LaidOffMore } from './LaidOffMore'
+import { LaidOffMore, Runway } from './LaidOffMore'
 
 /**
  * A step page, /start/<id>/ (the front-door rebuild, 2026-11-16): one tool to
@@ -91,6 +91,12 @@ function DoorBody({ door }: { door: Door }) {
       {/* Under the tools, so the lead card and the list still open the page (2026-12-11). */}
       {door.id === LAID_OFF && <LaidOffMore />}
       {door.id === 'applying' && <WeeklyRoutine />}
+      {/* Resigning before an offer (2026-12-17): the savings check, with its own words. */}
+      {door.id === 'leaving' && (
+        <div data-door-no-offer className="mt-10">
+          <Runway variant="leaving" />
+        </div>
+      )}
     </div>
   )
 }

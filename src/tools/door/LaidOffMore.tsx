@@ -24,9 +24,20 @@ export function LaidOffMore() {
 const H2 = 'font-display text-[20px] font-bold leading-snug tracking-[-0.01em] text-ink'
 const LINK = 'inline-flex min-h-[44px] items-center font-semibold text-saffron-strong underline underline-offset-4'
 
+/**
+ * The leaving step reuses the check for someone thinking of resigning before
+ * an offer (2026-12-17). Its heading, opening line and verdicts are its own:
+ * a layoff's settlement and layoff pay do not apply, and notice is still paid.
+ */
+export type RunwayVariant = 'laid-off' | 'leaving'
+const OWN_COPY = new Set(['title', 'why', 'none', 'verdict.ok', 'verdict.underMonth'])
+const runwayKey = (variant: RunwayVariant, part: string) =>
+  `${variant === 'leaving' && OWN_COPY.has(part) ? 'leaving' : 'laid-off'}.runway.${part}`
+
 /** Savings ÷ monthly fixed costs. Opens empty (PRODUCT rule 1); both figures are known by heart (rule 2). */
-function Runway() {
+export function Runway({ variant = 'laid-off' }: { variant?: RunwayVariant }) {
   const t = useT()
+  const k = (part: string) => runwayKey(variant, part)
   const [savings, setSavings] = useState(0)
   const [costs, setCosts] = useState(0)
   /** A typed 0 is an answer; an untouched box is not. MoneyField reads both as 0. */
@@ -37,12 +48,12 @@ function Runway() {
   const result = runway(savings, costs)
 
   return (
-    <section data-runway aria-labelledby="runway-title" className="space-y-4">
+    <section data-runway={variant} aria-labelledby="runway-title" className="space-y-4">
       <div>
         <h2 id="runway-title" className={H2}>
-          {t('laid-off.runway.title')}
+          {t(k('title'))}
         </h2>
-        <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{t('laid-off.runway.why')}</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">{t(k('why'))}</p>
       </div>
       <Card className="space-y-3">
         <MoneyField
@@ -67,20 +78,21 @@ function Runway() {
           onChange={setCosts}
         />
       </Card>
-      <RunwayAnswer result={result} waiting={waiting} />
+      <RunwayAnswer result={result} waiting={waiting} variant={variant} />
     </section>
   )
 }
 
-function RunwayAnswer({ result, waiting }: { result: RunwayResult; waiting: boolean }) {
+function RunwayAnswer({ result, waiting, variant }: { result: RunwayResult; waiting: boolean; variant: RunwayVariant }) {
   const t = useT()
+  const k = (part: string) => runwayKey(variant, part)
   const label = t('laid-off.runway.label')
   if (waiting) return <ResultHero label={label} waiting={t('laid-off.runway.waiting')} />
   if (result.status === 'invalid' || result.status === 'too-large' || result.status === 'no-costs') {
     return <ResultHero label={label} verdict={t('laid-off.runway.check')} tone="amber" />
   }
   if (result.status === 'no-savings') {
-    return <ResultHero label={label} verdict={t('laid-off.runway.none')} tone="alarm" />
+    return <ResultHero label={label} verdict={t(k('none'))} tone="alarm" />
   }
   const value =
     result.status === 'long' ? t('laid-off.runway.long') : spell(t, result.months, result.days)
@@ -88,8 +100,8 @@ function RunwayAnswer({ result, waiting }: { result: RunwayResult; waiting: bool
     result.status === 'long'
       ? t('laid-off.runway.verdict.long')
       : result.months === 0
-        ? t('laid-off.runway.verdict.underMonth')
-        : t('laid-off.runway.verdict.ok')
+        ? t(k('verdict.underMonth'))
+        : t(k('verdict.ok'))
   return (
     <ResultHero
       label={label}

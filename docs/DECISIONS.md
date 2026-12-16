@@ -10,6 +10,19 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-17 — Resigning before an offer gets an answer on the leaving step
+
+**Asked by Kalpit** (2026-12-17, in chat, about the gaps left from the
+2026-12-11 persona review: "if worth fixing then fix them using claude code").
+One gap was help deciding whether to resign before having an offer. The
+"Thinking of leaving" step now ends with the savings check from the laid-off
+page, in its own words (no layoff pay; notice is still paid, so the search can
+run during it), and four common questions: whether to resign first, what money
+is tied to dates, what to tell a recruiter about notice, and what changes on
+the last day. Guidance only, no statutory claim and no figure of ours. Nothing
+typed is saved. Rule 15: a cold read of the page by reviewers who know only the
+site's name, pass mark written in the pull request before they saw it.
+
 ## 2026-12-12 — This week's five actions, no stranger review this once, privacy line
 
 **Decided by Kalpit** (2026-12-12, in chat, answering three questions):
