@@ -111,6 +111,16 @@ export function doorsFor(slug: string): Door[] {
 }
 
 /**
+ * The "More for:" line on a tool (2026-12-16): the steps that show it, and the
+ * laid-off page too when it lists the tool, so someone who came from there has
+ * one tap back. `doorsFor` stays the five steps only, for /tools/ and search.
+ */
+export function moreForDoors(slug: string): Door[] {
+  const laidOff = LAID_OFF_DOOR.lead === slug || LAID_OFF_DOOR.also.includes(slug)
+  return laidOff ? [...doorsFor(slug), LAID_OFF_DOOR] : doorsFor(slug)
+}
+
+/**
  * The rows of one /tools/ section per door: lead, then also, then every other
  * tool whose journey the door covers, in registry order. No duplicates. A slug
  * may be `PLAN_PAGE` (the plan's row) or a What to say script; the list page

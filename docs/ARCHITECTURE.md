@@ -94,7 +94,8 @@ last "Next" link, search, the step page, the calendar file's event link via
 `planSiteUrl()`) goes there. Neither `PLAN_PAGE` nor `start` is a registry tool;
 `tools.test.ts` and `scripts/new-tool.mjs` reserve both. Search lists the five
 steps after the tools. Above every tool's `<h1>` (and on `/resign-date/`) the Shell
-prints "More for:" with a link to each door in `doorsFor(slug)`.
+prints "More for:" with a link to each door in `doorsFor(slug)`, then
+the laid-off page when it lists the tool (`moreForDoors`, 2026-12-16).
 
 Every interactive tool is: **golden tests (first) → pure engine function → island
 wired to `VerdictBanner` + `Disclaimer` + `NextStep` → registry row with its
