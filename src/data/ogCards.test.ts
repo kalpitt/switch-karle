@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { cardName, cardVersion, ogCards, ogImagePath } from './ogCards'
+import { cardFile, cardName, cardVersion, ogCards, ogImagePath } from './ogCards'
 import { islandTools } from './tools'
 import { PAGE_DOOR_IDS } from './doors'
 
@@ -17,9 +17,12 @@ describe('link-preview cards', () => {
     writeFileSync(jsonPath, `${JSON.stringify(cards.map((c) => ({ ...c, v: cardVersion(c) })), null, 2)}\n`)
   }
 
-  it('cover home, tools, the plan, every step page and every tool page, once each', () => {
-    const names = cards.map((c) => c.name)
-    expect(new Set(names).size).toBe(names.length)
+  it('cover home, tools, the plan, every step page and every tool page, once each, in English and in Hindi', () => {
+    const files = cards.map(cardFile)
+    expect(new Set(files).size).toBe(files.length)
+    const hiNames = cards.filter((c) => c.lang === 'hi').map((c) => c.name)
+    expect(hiNames).toEqual(cards.filter((c) => !c.lang && c.name !== 'default').map((c) => c.name))
+    const names = cards.filter((c) => !c.lang).map((c) => c.name)
     expect(names).toEqual(
       expect.arrayContaining([
         'default',
@@ -34,14 +37,16 @@ describe('link-preview cards', () => {
 
   it('match the text the images were drawn with', () => {
     const drawn = JSON.parse(readFileSync(jsonPath, 'utf8')) as Array<{ name: string; title: string; sub?: string; pill: string }>
-    const now = cards.map(({ name, title, sub, pill }) => ({ name, title, sub, pill }))
-    const was = drawn.map(({ name, title, sub, pill }) => ({ name, title, sub, pill }))
+    const drawnOf = (all: Array<{ name: string; title: string; sub?: string; pill: string; lang?: string }>) =>
+      all.map(({ name, title, sub, pill, lang }) => ({ name, title, sub, pill, lang }))
+    const now = drawnOf(cards)
+    const was = drawnOf(drawn)
     expect(was, `A card's text changed, so its preview image is out of date. ${REDRAW}`).toEqual(now)
   })
 
   it('each have an image on disk', () => {
     for (const c of cards) {
-      const file = c.name === 'default' ? 'public/og/default.png' : `public/og/p/${c.name}.png`
+      const file = `public/${cardFile(c)}`
       expect(existsSync(`${root}${file}`), `${file} is missing. ${REDRAW}`).toBe(true)
     }
   })
@@ -53,7 +58,13 @@ describe('link-preview cards', () => {
     // Pages without a card of their own, the 404 and Hindi pages share a default.
     expect(ogImagePath('about', 'en').path).toMatch(/^og\/default\.png\?v=/)
     expect(ogImagePath(undefined, 'en', true).path).toMatch(/^og\/default\.png\?v=/)
-    expect(ogImagePath('gratuity', 'hi').path).toBe('og/default-hi.png')
+    // Hindi twins have Hindi cards; Hindi pages without one keep the Hindi default.
+    expect(ogImagePath('gratuity', 'hi').path).toMatch(/^og\/hi\/gratuity\.png\?v=[0-9a-f]{8}$/)
+    expect(ogImagePath('gratuity', 'hi').alt).toContain('Gratuity')
+    expect(ogImagePath('start/laid-off', 'hi').path).toMatch(/^og\/hi\/start-laid-off\.png\?v=/)
+    expect(ogImagePath('about', 'hi').path).toBe('og/default-hi.png')
+    expect(ogImagePath(undefined, 'hi', true).path).toBe('og/default-hi.png')
+    expect(ogImagePath('gratuity', 'hi').path).not.toBe(ogImagePath('gratuity', 'en').path)
     expect(cardName('start/laid-off')).toBe('start-laid-off')
   })
 })

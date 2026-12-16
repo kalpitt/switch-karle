@@ -11,8 +11,9 @@
 // Playwright cannot find its browser, pass CHROMIUM=/path/to/chromium.
 // Set OG_SHEET=/some/dir to also write a contact sheet of every card there.
 //
-// public/og/default-hi.png (Hindi pages) is not redrawn here: Hindi is hidden
-// until its translation pass (2026-11-19), which redraws it with a Hindi pill.
+// Hindi cards (lang "hi", since 2026-12-16) go to public/og/hi/<name>.png and
+// draw Devanagari with Noto Sans Devanagari, the font the site itself serves.
+// public/og/default-hi.png (Hindi pages without a card) is not redrawn here.
 import { mkdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
@@ -20,15 +21,25 @@ import sharp from 'sharp'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const MAX_BYTES = 100 * 1024
-const cards = JSON.parse(readFileSync(`${root}scripts/og-cards.json`, 'utf8'))
+// OG_LANG=hi (or en) draws only that language's cards, so the other PNGs stay byte for byte.
+const cards = JSON.parse(readFileSync(`${root}scripts/og-cards.json`, 'utf8')).filter(
+  (c) => !process.env.OG_LANG || (c.lang ?? 'en') === process.env.OG_LANG,
+)
 
 const inter = pathToFileURL(`${root}node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`).href
+const deva = pathToFileURL(
+  `${root}node_modules/@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2`,
+).href
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
-function html({ title, sub, pill }) {
+function html({ title, sub, pill, lang }) {
   // The default card has no sub-line: its title (the tagline) gets the room.
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+  // Devanagari breaks under negative letter-spacing, so Hindi cards keep it at 0.
+  const hi = lang === 'hi'
+  return `<!doctype html><html lang="${hi ? 'hi' : 'en'}"><head><meta charset="utf-8"><style>
   @font-face { font-family: 'Inter'; src: url('${inter}') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Deva'; src: url('${deva}') format('woff2'); font-weight: 100 900; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+  ${hi ? '.title, .sub, .pill { font-family: "Inter", "Deva", sans-serif; letter-spacing: 0 !important; } .title { line-height: 1.25 !important; } .sub { line-height: 1.4 !important; }' : ''}
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; }
   body { background: #faf7f2; color: #1c1917; font-family: 'Inter', sans-serif;
@@ -88,6 +99,7 @@ async function fit(page, name, hasSub) {
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
 mkdirSync(`${root}public/og/p`, { recursive: true })
+mkdirSync(`${root}public/og/hi`, { recursive: true })
 const shots = []
 for (const card of cards) {
   await page.setContent(html(card), { waitUntil: 'load' })
@@ -95,7 +107,7 @@ for (const card of cards) {
   const m = await fit(page, card.name, Boolean(card.sub))
   const raw = await page.screenshot({ type: 'png' })
   shots.push(raw)
-  const out = `${root}public/og/${card.name === 'default' ? 'default' : `p/${card.name}`}.png`
+  const out = `${root}public/og/${card.name === 'default' ? 'default' : `${card.lang === 'hi' ? 'hi' : 'p'}/${card.name}`}.png`
   await sharp(raw).png({ palette: true, colours: 64, compressionLevel: 9, effort: 10 }).toFile(out)
   const size = statSync(out).size
   console.log(`${out.slice(root.length)}  ${size} bytes  title ${m.titleLines} lines, sub ${m.subLines} at ${m.size}px`)

@@ -43,6 +43,19 @@ describe('INTERVIEW_TEMPLATES', () => {
         expect(template.build({ round: 'manager' })).toContain('hiring manager round')
       })
 
+      it('puts the right article before the round: "an interview", "an HR round", "a technical round"', () => {
+        expect(template.build({})).toContain('an interview at')
+        expect(template.build({ round: 'hr' })).toContain('an HR round at')
+        expect(template.build({ round: 'technical' })).toContain('a technical round at')
+        expect(template.build({ round: 'manager' })).toContain('a hiring manager round at')
+        expect(template.build({ round: 'final' })).toContain('a final round at')
+        for (const round of [undefined, ...INTERVIEW_ROUNDS]) {
+          const result = template.build({ round })
+          expect(result, String(round)).not.toMatch(/\ba (?:interview|HR)\b/)
+          expect(result, String(round)).not.toMatch(/\ban (?:technical|hiring|final)\b/)
+        }
+      })
+
       it('folds in a pasted job description as data, cut to the cap', () => {
         const ctx: PromptContext = { jobPost: `Must know SQL. ${'x'.repeat(JOB_POST_MAX_CHARS)}` }
         const result = template.build(ctx)

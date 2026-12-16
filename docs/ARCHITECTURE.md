@@ -175,6 +175,20 @@ verdict line (`where-to-find-openings.verdict`) is also printed under the
 intro of `/tools/` (`data-no-listings`) with a link to the page.
 `e2e/structure.spec.ts` checks both.
 
+**Common questions (2026-12-16).** Four pages carry a short "common
+questions" section for the searches that lead to them: notice buyout,
+referral finder, in-hand hike and `/start/laid-off/`. `src/data/guides.ts`
+lists them by the page's `current`; `components/Guide.tsx` renders them from
+`Shell`, after the page's own content, so the answers are in the served HTML.
+Copy is `guide.<id>.*` in the dictionaries. A legal sentence restates a rule
+already traced (`rests` names its `sources.ts` entry) and shows its primary
+document; nothing new is cited. The same strings become `FAQPage` JSON-LD in
+the page's language (`guideJsonLd`, from `[tool].astro` and
+`start/[door].astro`, both languages; the PF guide keeps its own FAQ). A step
+page may carry its own search title and description
+(`door.<id>.seoTitle`, `door.<id>.seoDescription`); only the laid-off page
+does. `src/data/guides.test.ts` and `e2e/guides.spec.ts` check them.
+
 ## Head contract
 
 Every prerendered HTML route has a unique `<title>`, meta description, canonical,
@@ -189,8 +203,12 @@ tool page, at `public/og/p/<name>.png` (`start/offer` â†’ `start-offer`, home â†
 `ogCards()` in `src/data/ogCards.ts`: title from the page's own name
 (`titleKey`, `door.<id>.name`, `home.headline`, ...), one line from the tool's
 `descKey` or an `og.*` key, and the `og.pill` footer. Other English pages (about,
-privacy, terms, sources, the 404) use `public/og/default.png`; Hindi pages keep
-`public/og/default-hi.png` until the Hindi pass redraws it. The image URL ends
+privacy, terms, sources, the 404) use `public/og/default.png`. Since 2026-12-16
+every Hindi twin of a carded page has its own Hindi card at
+`public/og/hi/<name>.png` (same list, Hindi strings, `lang: 'hi'`, drawn with
+Noto Sans Devanagari); other Hindi pages keep `public/og/default-hi.png`.
+`OG_LANG=hi` (or `en`) makes the generator draw one language only, so the
+other PNGs stay byte for byte. The image URL ends
 in `?v=<hash of the card text>` so WhatsApp, LinkedIn and Facebook caches pick
 up a redrawn card; `og:image:alt` is the card's title and line.
 `ogCards.test.ts` fails when a card's text differs from `scripts/og-cards.json`

@@ -175,7 +175,7 @@ function ActionRow(props: {
       {a.tool != null && (
         <a
           href={toolHref(props.lang, a.tool)}
-          className={`mt-1.5 inline-block text-[13px] font-semibold text-saffron underline ${ticked == null ? '' : 'ml-6'}`}
+          className={`inline-flex min-h-[44px] items-center text-[14px] font-semibold text-saffron-strong underline ${ticked == null ? '' : 'ml-6'}`}
         >
           {t(`this-week.action.${a.id}.open`)}
         </a>

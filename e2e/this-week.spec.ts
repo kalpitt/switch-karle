@@ -230,3 +230,16 @@ test('the manifest starts the app on the open page, which is not in the sitemap'
   expect(sitemap).toContain('/this-week/')
   expect(sitemap).toContain('/hi/this-week/')
 })
+
+// Persona walk at 360px (2026-12-16): each action's link is a full-size tap
+// target (44px), before Start and after.
+test('each action link is at least 44px tall on a 360px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await openWeek(page)
+  const heights = () => page.locator('[data-action] a').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))
+  expect(await heights()).toHaveLength(5)
+  for (const h of await heights()) expect(h).toBeGreaterThanOrEqual(44)
+  await page.getByRole('button', { name: 'Start week 1' }).click()
+  await expect(page.locator('[data-week-status]')).toBeVisible()
+  for (const h of await heights()) expect(h).toBeGreaterThanOrEqual(44)
+})
