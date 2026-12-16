@@ -856,7 +856,7 @@ export const hiSuite: Record<string, string> = {
   'bond-scanner.flag.probation-extend':
     'Discretion पर extendable probation का मतलब है confirmation कोई पक्की date नहीं है। Max extension writing में लें।',
   'bond-scanner.disclaimer':
-    'यह एक pattern scan है, legal advice नहीं। भारतीय case law fact-specific होता है। ऊपर दिए दो citations आपकी letter पर holdings नहीं हैं।',
+    'यह एक pattern scan है, legal advice नहीं। भारतीय case law fact-specific होता है। किसी flag में दिया court case बताता है कि courts ने मिलते-जुलते clause को कैसे पढ़ा, वह आपकी letter पर फ़ैसला नहीं है।',
 
   // ---- Payslip redactor ----
   'redactor.title': 'Payslip में details छिपाएं',
