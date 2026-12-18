@@ -2,6 +2,7 @@ import type { Application, ClosedReason, Insight, Stage } from './types'
 import type { SweepRecord } from '../engine/coverage'
 import { isIsoDate } from '../engine/dates'
 import { todayIso } from '../lib/today'
+import { withValidFollowUp } from './followUp'
 
 export type { ClosedReason } from './types'
 
@@ -68,7 +69,7 @@ export function load(): Application[] {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.filter(isApplication) : []
+    return Array.isArray(parsed) ? parsed.filter(isApplication).map(withValidFollowUp) : []
   } catch {
     return []
   }
