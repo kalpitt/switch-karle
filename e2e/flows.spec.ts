@@ -965,6 +965,29 @@ test('laid-off page: the runway check opens empty and answers in months and days
   expect(await savedKeys(page)).toEqual([])
 })
 
+// 2026-12-17: the leaving step asks the same two numbers for someone thinking
+// of resigning before an offer, in its own words: no layoff pay, notice is paid.
+test('leaving step: the savings check for resigning before an offer, saving nothing', async ({ page }) => {
+  await open(page, '/start/leaving/')
+  const runway = page.locator('[data-runway="leaving"]')
+  await expect(runway.getByRole('heading', { level: 2 })).toHaveText('Resigning before you have an offer?')
+  const hero = runway.locator('[data-result-hero]')
+  await expect(hero).toHaveAttribute('data-waiting')
+  for (const [name, value] of [['Savings you can use', '270000'], ['Fixed costs each month', '60000']]) {
+    const field = page.getByLabel(name, { exact: true })
+    await field.click()
+    await field.fill(value)
+  }
+  await expect(hero).toContainText('4 months 15 days')
+  await expect(hero).toContainText('your notice period comes before it, with pay')
+  await expect(hero).not.toContainText('layoff pay')
+  const savings = page.getByLabel('Savings you can use', { exact: true })
+  await savings.click()
+  await savings.fill('50000')
+  await expect(hero).toContainText('resign once an offer is in writing')
+  expect(await savedKeys(page)).toEqual([])
+})
+
 // 2026-12-17: what you leave behind, added up into the joining bonus to ask
 // for. Opens empty, answers on the first amount, writes the message, saves nothing.
 test('leave behind: totals what you give up, rounds the ask up, writes the message, saves nothing', async ({ page }) => {

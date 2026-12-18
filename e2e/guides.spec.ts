@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// "Common questions" under four pages (2026-12-16, src/data/guides.ts): the
+// "Common questions" under five pages (2026-12-16, src/data/guides.ts): the
 // answers are in the served HTML, in the page's language, with FAQ JSON-LD
 // built from the same strings, and every link stays in the page's language.
 import { expect, test, type Page } from '@playwright/test'
@@ -13,6 +13,7 @@ const PAGES = [
   { path: '/notice-buyout/', id: 'notice-buyout', items: 6, title: 'Notice period buyout: common questions', links: { 5: '/what-to-say/#early-release', 6: '/what-to-say/#buyout-ask' } },
   { path: '/referral-finder/', id: 'referral-finder', items: 4, title: 'Asking for a referral: common questions', links: { 4: '/this-week/' } },
   { path: '/real-hike/', id: 'real-hike', items: 4, title: 'Salary hike when switching jobs: common questions', links: { 3: '/what-to-say/#expected-ctc', 4: '/variable-reality/' } },
+  { path: '/start/leaving/', id: 'no-offer', items: 4, title: 'Resigning before you have an offer: common questions', links: { 2: '/resign-date/', 3: '/what-to-say/#notice-period-reply', 4: '/insurance-gap/' } },
   { path: '/start/laid-off/', id: 'laid-off', items: 5, title: 'After a layoff: common questions', links: { 1: '/fnf-checker/', 3: '/insurance-gap/', 4: '/what-to-say/#layoff-reason', 5: '/this-week/' } },
 ] as const
 

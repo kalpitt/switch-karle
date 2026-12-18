@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dictionaries } from '../i18n'
 import { GUIDES, guideJsonLd, guideKey } from './guides'
 import { SOURCES } from './sources'
-import { DOORS_DIR, toolBySlug } from './tools'
+import { DOORS_DIR, PLAN_PAGE, toolBySlug } from './tools'
 import { PAGE_DOOR_IDS } from './doors'
 
 const isDoorPage = (to: string) => PAGE_DOOR_IDS.some((id) => `${DOORS_DIR}/${id}` === to)
@@ -29,7 +29,7 @@ describe('GUIDES', () => {
       })
 
       it('links only to pages that exist', () => {
-        for (const item of guide.items) if (item.link) expect(toolBySlug(item.link) !== undefined || isDoorPage(item.link), item.link).toBe(true)
+        for (const item of guide.items) if (item.link) expect(toolBySlug(item.link) !== undefined || isDoorPage(item.link) || item.link === PLAN_PAGE, item.link).toBe(true)
       })
 
       it('rests a legal answer on a traced rule and its primary document', () => {

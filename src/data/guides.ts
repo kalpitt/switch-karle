@@ -13,9 +13,10 @@
  * never adds one. Everything else is framed as guidance.
  */
 import type { Lang } from '../i18n'
+import { PLAN_PAGE } from './tools'
 
 export interface GuideItem {
-  /** Another page this answer leads to: a tool slug (What to say situations too) or a step page (`start/<id>`). */
+  /** Another page this answer leads to: a tool slug (What to say situations too), the plan (`resign-date`) or a step page (`start/<id>`). */
   link?: string
   /** The primary document, for an answer that states a rule. `label` is a citation, Latin in both languages. */
   source?: { href: string; label: string }
@@ -54,6 +55,11 @@ export const GUIDES: Readonly<Record<string, Guide>> = {
   'real-hike': {
     id: 'real-hike',
     items: [{}, {}, { link: 'expected-ctc' }, { link: 'variable-reality' }],
+  },
+  // Resigning before an offer (2026-12-17). Guidance only: no statutory claim.
+  'start/leaving': {
+    id: 'no-offer',
+    items: [{}, { link: PLAN_PAGE }, { link: 'notice-period-reply' }, { link: 'insurance-gap' }],
   },
   'start/laid-off': {
     id: 'laid-off',
