@@ -142,6 +142,14 @@
     "v": "1059731b"
   },
   {
+    "name": "leave-behind",
+    "slug": "leave-behind",
+    "title": "What you leave behind",
+    "sub": "Add up the shares, bonus and payback you give up by moving now, and get the joining bonus to ask for.",
+    "pill": "Free. No login. Made for India.",
+    "v": "52b42773"
+  },
+  {
     "name": "relocation",
     "slug": "relocation",
     "title": "City move calculator",
@@ -517,6 +525,15 @@
     "pill": "Free। No login। India के लिए बना।",
     "lang": "hi",
     "v": "8ee3e3fa"
+  },
+  {
+    "name": "leave-behind",
+    "slug": "leave-behind",
+    "title": "छोड़कर जाने में क्या खोएँगे",
+    "sub": "अभी job बदलने पर जो shares, bonus और payback छूटेगा, उसे जोड़ें, और देखें कितना joining bonus माँगना है।",
+    "pill": "Free। No login। India के लिए बना।",
+    "lang": "hi",
+    "v": "78a54fa4"
   },
   {
     "name": "relocation",

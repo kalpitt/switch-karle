@@ -185,6 +185,15 @@ openings, the notice period reply, in-hand hike, ESOP). A side path: nothing
 leads to it, and its Next is the referral finder. Not on the applying step's
 short list; it shows on `/tools/` and in search.
 
+**What you leave behind (2026-12-17).** `/leave-behind/` (`tools/leave-behind`,
+stage 3, engine `engine/leaveBehind.ts`) adds up the amounts a person gives up
+by moving now (shares or options vesting after the last day, a bonus paid only
+to people on the rolls, a joining bonus to repay, a notice buyout, anything
+else) and rounds the total up to the next ₹1,000 as the joining bonus to ask
+for, with a message to copy. Every amount is typed by the person; no statute
+and no figure of ours. Nothing is saved: no storage key. In the walk order it
+sits between the ESOP check and relocation.
+
 **Common questions (2026-12-16).** Four pages carry a short "common
 questions" section for the searches that lead to them: notice buyout,
 referral finder, in-hand hike and `/start/laid-off/`. `src/data/guides.ts`
