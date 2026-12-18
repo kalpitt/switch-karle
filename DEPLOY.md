@@ -95,6 +95,16 @@ If a deploy breaks the site:
 Visitors pick up a rollback the same way they pick up any deploy: on their
 next visit the page says "A new version is ready. Reload".
 
+## When the deploy step fails without a code fault
+
+`deploy-pages` sometimes fails with "No artifacts named github-pages were
+found", even though the build passed (seen 2026-12-18). Start a new run:
+Actions → "Deploy to GitHub Pages (switchkarle.fyi)" → "Run workflow" on
+`main`, or `gh workflow run pages.yml --ref main`. Do not use "Re-run failed
+jobs" for this. A re-run inside the same run uploads a second `github-pages`
+artifact, and `deploy-pages` then fails with "Multiple artifacts named
+github-pages".
+
 ## Notes
 
 - The service worker is Workbox `generateSW` (precache-all HTML, **no** SPA
