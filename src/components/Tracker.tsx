@@ -34,7 +34,8 @@ import { formatLPA } from '../engine/format'
 import { useLang, useT } from '../i18n'
 import { todayIso } from '../lib/today'
 import { useToday } from '../lib/useToday'
-import { formatDate } from '../lib/formatDate'
+import { formatDate, formatWeekdayDate } from '../lib/formatDate'
+import { followUpIn, offersFollowUp } from '../tracker/followUp'
 import { Card, NumberField, Select, TextArea, TextField } from './ui'
 import { EraseData } from './EraseData'
 import { SweepPanel } from './SweepPanel'
@@ -129,6 +130,17 @@ export function Tracker() {
     // archive, so close it with the card.
     if (typeof formMode === 'object' && formMode.editId === id) setFormMode('closed')
     setList((l) => archiveApplication(l, id, reason, todayIso()))
+  }
+
+  const handleFollowUp = (id: string, day: string | undefined) => {
+    const app = list.find((a) => a.id === id)
+    setList((l) => updateApplication(l, id, { followUpOn: day }))
+    if (app)
+      setStatus(
+        day
+          ? t('tracker.status.followUpSet', { company: app.company, date: formatWeekdayDate(day, lang) })
+          : t('tracker.status.followUpCleared', { company: app.company }),
+      )
   }
 
   const handleRestore = (id: string) => {
@@ -428,6 +440,7 @@ export function Tracker() {
                 onDelete={handleDelete}
                 onMove={handleMove}
                 onArchive={handleArchive}
+                onFollowUp={handleFollowUp}
               />
             ))}
           </div>
@@ -749,6 +762,7 @@ function StageColumn({
   onDelete,
   onMove,
   onArchive,
+  onFollowUp,
 }: {
   stage: Stage
   apps: Application[]
@@ -756,6 +770,7 @@ function StageColumn({
   onDelete?: (id: string) => void
   onMove?: (id: string, dir: -1 | 1) => void
   onArchive?: (id: string, reason: ClosedReason) => void
+  onFollowUp?: (id: string, day: string | undefined) => void
 }) {
   const t = useT()
   const STAGE_LABEL = useStageLabel()
@@ -782,6 +797,7 @@ function StageColumn({
               onDelete={onDelete && (() => onDelete(app.id))}
               onMove={onMove && ((dir) => onMove(app.id, dir))}
               onArchive={onArchive && ((reason) => onArchive(app.id, reason))}
+              onFollowUp={onFollowUp && ((day) => onFollowUp(app.id, day))}
             />
           ))
         )}
@@ -797,12 +813,14 @@ function ApplicationCard({
   onDelete,
   onMove,
   onArchive,
+  onFollowUp,
 }: {
   app: Application
   onEdit?: () => void
   onDelete?: () => void
   onMove?: (dir: -1 | 1) => void
   onArchive?: (reason: ClosedReason) => void
+  onFollowUp?: (day: string | undefined) => void
 }) {
   const t = useT()
   const { lang } = useLang()
@@ -850,6 +868,8 @@ function ApplicationCard({
           )}
         </p>
       )}
+
+      {onFollowUp && offersFollowUp(app) && <FollowUpLine app={app} today={today} onSet={onFollowUp} />}
 
       {actions.length > 0 && (
         <div className="space-y-1.5 pt-1 text-[12px]">
@@ -973,6 +993,98 @@ function ApplicationCard({
         </div>
       )}
     </Card>
+  )
+}
+
+/**
+ * One line under a card in Applied or Interviewing: the day to chase the
+ * company. Empty until tapped (PRODUCT.md rule 1); "In 7 days" is the one tap,
+ * and the date picker is there for any other day.
+ */
+function FollowUpLine({
+  app,
+  today,
+  onSet,
+}: {
+  app: Application
+  today: string
+  onSet: (day: string | undefined) => void
+}) {
+  const t = useT()
+  const { lang } = useLang()
+  const [picking, setPicking] = useState(false)
+  const day = app.followUpOn
+  const chip = 'min-h-[44px] rounded-xl border border-line bg-card px-3 text-[13px] font-semibold text-ink hover:border-field transition-colors'
+  const link = 'min-h-[44px] px-1 text-[13px] font-semibold text-ink-soft underline hover:text-ink'
+
+  const picker = picking && (
+    <label className="block space-y-1">
+      <span className="text-[12px] font-semibold text-ink-soft">{t('tracker.followUp.dateLabel')}</span>
+      <input
+        type="date"
+        data-follow-up-date
+        min={today}
+        defaultValue={day ?? followUpIn(today)}
+        autoFocus
+        onChange={(e) => {
+          if (e.target.value) {
+            onSet(e.target.value)
+            setPicking(false)
+          }
+        }}
+        className="block min-h-[44px] rounded-xl border border-field bg-card px-3 text-[14px]"
+      />
+    </label>
+  )
+
+  if (day == null) {
+    return (
+      <div data-follow-up="unset" className="space-y-1.5 rounded-xl bg-paper px-3 py-2">
+        <p className="text-[13px] font-semibold leading-snug">
+          {t('tracker.followUp.ask', { date: formatWeekdayDate(followUpIn(today), lang) })}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" data-follow-up-in7 onClick={() => onSet(followUpIn(today))} className={chip}>
+            {t('tracker.followUp.in7')}
+          </button>
+          <button type="button" data-follow-up-other onClick={() => setPicking((v) => !v)} className={link}>
+            {t('tracker.followUp.other')}
+          </button>
+        </div>
+        {picker}
+      </div>
+    )
+  }
+
+  const due = day <= today
+  const text =
+    day < today
+      ? t('tracker.followUp.overdue', { date: formatWeekdayDate(day, lang) })
+      : day === today
+        ? t('tracker.followUp.today')
+        : t('tracker.followUp.set', { date: formatWeekdayDate(day, lang) })
+  return (
+    <div data-follow-up={due ? 'due' : 'set'} className="rounded-xl bg-paper px-3 py-1">
+      <div className="flex flex-wrap items-center gap-x-2">
+        <p className={`mr-auto text-[13px] font-semibold leading-snug ${due ? 'text-alarm' : ''}`}>{text}</p>
+        <button type="button" data-follow-up-change onClick={() => setPicking((v) => !v)} className={link}>
+          {t('tracker.followUp.change')}
+        </button>
+        <button
+          type="button"
+          data-follow-up-clear
+          aria-label={`${t('tracker.followUp.clear')}, ${app.company}`}
+          onClick={() => {
+            setPicking(false)
+            onSet(undefined)
+          }}
+          className={link}
+        >
+          {t('tracker.followUp.clear')}
+        </button>
+      </div>
+      {picker && <div className="pb-2">{picker}</div>}
+    </div>
   )
 }
 
