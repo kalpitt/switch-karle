@@ -1143,3 +1143,19 @@ test('bond check: the case-law caveat does not point at citations that are not t
   await open(page, '/hi/bond-scanner/')
   await expect(page.getByText('दो citations')).toHaveCount(0)
 })
+
+// 2026-12-19: once a letter is checked, the fake-offer page says where to
+// report a scam: 1930 (tap to call) and cybercrime.gov.in. Not before.
+for (const [lang, path, title, call] of [
+  ['en', '/fake-offer/', 'Already paid money or sent documents?', 'Call 1930'],
+  ['hi', '/hi/fake-offer/', 'पैसे दे चुके हैं या documents भेज चुके हैं?', '1930 पर call करें'],
+] as const) {
+  test(`fake offer (${lang}): a checked letter shows where to report, with 1930 to tap`, async ({ page }) => {
+    await open(page, path)
+    await expect(page.locator('[data-if-paid]')).toHaveCount(0)
+    await page.locator('[data-tool="fake-offer"] textarea').fill('Pay a refundable security deposit of Rs 5,000 to confirm your joining.')
+    await expect(page.locator('[data-if-paid]')).toHaveText(title)
+    await expect(page.getByRole('link', { name: call })).toHaveAttribute('href', 'tel:1930')
+    await expect(page.getByRole('link', { name: 'https://cybercrime.gov.in/' })).toHaveAttribute('href', 'https://cybercrime.gov.in/')
+  })
+}

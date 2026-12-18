@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { scanOfferScam } from '../../engine/offerScam'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
+import { buttonClass } from '../../components/buttonClass'
 import { Card, ResultHeading, Disclaimer, TextArea, TextField, VerdictBanner } from '../../components/ui'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, type Lang } from '../../i18n'
@@ -116,6 +117,7 @@ function Body() {
               </p>
             </Card>
           ))}
+        {!isBlank && <IfAlreadyPaid />}
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
         {/* Nothing checked yet, or hard stops on the letter: moving on to resigning
             would be the wrong advice (N3). */}
@@ -146,5 +148,33 @@ function Body() {
       </Card>
       <NextStep className="lg:order-last lg:col-start-2" from="fake-offer" hidden={isBlank || reds.length > 0} />
     </div>
+  )
+}
+
+/**
+ * Where to report once money or documents have gone. Both channels from the
+ * Ministry of Home Affairs (I4C), checked 2026-12-19:
+ * https://i4c.mha.gov.in/ncrp.aspx — complaints "through helpline number 1930
+ * or on National Cybercrime Reporting Portal" (cybercrime.gov.in);
+ * https://www.pib.gov.in/PressReleasePage.aspx?PRID=1814120 — 1930 is "for
+ * immediate reporting of financial frauds".
+ */
+function IfAlreadyPaid() {
+  const t = useT()
+  return (
+    <Card className="space-y-2">
+      <h3 data-if-paid className="text-[15px] font-semibold leading-snug">{t('fake-offer.report.title')}</h3>
+      <p className="text-[14px] leading-relaxed">{t('fake-offer.report.paid')}</p>
+      <a
+        href="tel:1930"
+        className={buttonClass('primary', 'sm')}
+      >
+        {t('fake-offer.report.call')}
+      </a>
+      <p className="text-[14px] leading-relaxed">
+        <HintText text={t('fake-offer.report.docs')} />
+      </p>
+      <p className="text-[13px] leading-relaxed text-ink-soft">{t('fake-offer.report.keep')}</p>
+    </Card>
   )
 }
