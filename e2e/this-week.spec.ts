@@ -265,11 +265,13 @@ test('follow-up: set on Monday with one tap, it is on the next Monday list, and 
   await addApplied(page, 'Acme')
   const line = page.locator('[data-follow-up]')
   await expect(line).toHaveAttribute('data-follow-up', 'unset')
-  await expect(line).toContainText('Follow up on Mon, 21 Dec?')
+  await expect(line).toContainText('Heard nothing? Pick a day to follow up.')
   expect(await followUpOn(page)).toBeNull()
-  await page.getByRole('button', { name: 'In 7 days' }).click()
+  await page.getByRole('button', { name: 'In 7 days (Mon, 21 Dec)' }).click()
   await expect(line).toHaveAttribute('data-follow-up', 'set')
   await expect(line).toContainText('Follow up on Mon, 21 Dec')
+  await expect(line).toContainText('It shows on this card and on your This week list. No email or alert.')
+  await expect(line.getByRole('link', { name: 'This week' })).toHaveAttribute('href', '/this-week/')
   expect(await followUpOn(page)).toBe('2026-12-21')
 
   // Due next week, so this week's list does not show it yet.
@@ -296,7 +298,7 @@ test('follow-up: set on Monday with one tap, it is on the next Monday list, and 
 test('follow-up: overdue shows in red on the card, and it can be changed and cleared', async ({ page }) => {
   await page.clock.setFixedTime(NEXT_MONDAY)
   await addApplied(page, 'Zeta Labs')
-  await page.getByRole('button', { name: 'In 7 days' }).click()
+  await page.getByRole('button', { name: /^In 7 days/ }).click()
   await page.clock.setFixedTime(new Date('2026-12-23T09:00:00+05:30'))
   await open(page, '/tracker/')
   const line = page.locator('[data-follow-up]')

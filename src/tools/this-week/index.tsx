@@ -183,7 +183,11 @@ function FollowUps(props: { items: DueFollowUp[]; today: string; lang: Lang; t: 
           <li key={item.id} data-follow-up-item={item.company} className="rounded-xl border border-line px-3 py-2.5">
             <p className="text-[14px] font-bold leading-snug">
               {t('this-week.followUps.item', { company: item.company })}{' '}
-              <span className={`font-semibold ${item.due <= today ? 'text-alarm' : 'text-ink-soft'}`}>({when(item.due)})</span>
+              <span
+                className={`font-semibold ${item.due < today ? 'text-alarm' : item.due === today ? 'text-saffron-strong' : 'text-ink-soft'}`}
+              >
+                ({when(item.due)})
+              </span>
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <a
@@ -205,7 +209,12 @@ function FollowUps(props: { items: DueFollowUp[]; today: string; lang: Lang; t: 
           </li>
         ))}
       </ul>
-      <p className="text-[13px] leading-relaxed text-ink-soft">{t('this-week.followUps.note')}</p>
+      <p className="text-[13px] leading-relaxed text-ink-soft">
+        {t('this-week.followUps.note')}{' '}
+        <a href={toolHref(lang, 'tracker')} className="font-semibold text-saffron-strong underline">
+          {t('this-week.followUps.tracker')}
+        </a>
+      </p>
     </Card>
     </div>
   )

@@ -1040,17 +1040,16 @@ function FollowUpLine({
   if (day == null) {
     return (
       <div data-follow-up="unset" className="space-y-1.5 rounded-xl bg-paper px-3 py-2">
-        <p className="text-[13px] font-semibold leading-snug">
-          {t('tracker.followUp.ask', { date: formatWeekdayDate(followUpIn(today), lang) })}
-        </p>
+        <p className="text-[13px] font-semibold leading-snug">{t('tracker.followUp.ask')}</p>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" data-follow-up-in7 onClick={() => onSet(followUpIn(today))} className={chip}>
-            {t('tracker.followUp.in7')}
+            {t('tracker.followUp.in7', { date: formatWeekdayDate(followUpIn(today), lang) })}
           </button>
           <button type="button" data-follow-up-other onClick={() => setPicking((v) => !v)} className={link}>
             {t('tracker.followUp.other')}
           </button>
         </div>
+        <WhereNote />
         {picker}
       </div>
     )
@@ -1083,8 +1082,25 @@ function FollowUpLine({
           {t('tracker.followUp.clear')}
         </button>
       </div>
+      <WhereNote />
       {picker && <div className="pb-2">{picker}</div>}
     </div>
+  )
+}
+
+/** Says plainly that the follow-up is shown, never sent, and where it shows. */
+function WhereNote() {
+  const t = useT()
+  const { lang } = useLang()
+  const [before, after = ''] = t('tracker.followUp.where').split('{thisWeek}')
+  return (
+    <p data-follow-up-where className="pb-1 text-[12px] leading-snug text-ink-soft">
+      {before}
+      <a href={toolHref(lang, 'this-week')} className="font-semibold underline">
+        {t('tracker.followUp.thisWeek')}
+      </a>
+      {after}
+    </p>
   )
 }
 
