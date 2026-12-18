@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buyoutQuote } from './noticeBuyout'
+import { buyoutQuote, unservedFromDates } from './noticeBuyout'
 
 describe('buyoutQuote', () => {
   it('basic ₹1L/mo, 30 unserved days → ₹1,00,000', () => {
@@ -68,5 +68,37 @@ describe('buyoutQuote — leave set against unserved notice', () => {
     const without = buyoutQuote(base)
     expect(without.leaveDaysApplied).toBe(0)
     expect(without.amount).toBe(without.amountBeforeLeave)
+  })
+})
+
+// Hand-derived: LWD = resignation date + notice days (calendar). From 1 Dec 2026: 2–31 Dec is
+// 30 days, January 31, February 28, so +89 is 28 Feb 2027 and +90 is 1 Mar 2027.
+describe('unservedFromDates', () => {
+  it('leaving on the resignation date leaves the whole notice unserved', () => {
+    expect(unservedFromDates('2026-12-01', 90, '2026-12-01')).toEqual({ status: 'ok', lastWorkingDay: '2027-03-01', unservedDays: 90 })
+  })
+  it('leaving one day before the notice ends leaves one day', () => {
+    expect(unservedFromDates('2026-12-01', 90, '2027-02-28')).toEqual({ status: 'ok', lastWorkingDay: '2027-03-01', unservedDays: 1 })
+  })
+  it('leaving on 1 Feb: 28 unserved days (2 Feb to 1 Mar); on 31 Jan: 29', () => {
+    expect(unservedFromDates('2026-12-01', 90, '2027-01-31')).toEqual({ status: 'ok', lastWorkingDay: '2027-03-01', unservedDays: 29 })
+    expect(unservedFromDates('2026-12-01', 90, '2027-02-01')).toEqual({ status: 'ok', lastWorkingDay: '2027-03-01', unservedDays: 28 })
+  })
+  it('a leap year: 1 Dec 2027 + 90 days is 29 Feb 2028', () => {
+    expect(unservedFromDates('2027-12-01', 90, '2028-02-01')).toEqual({ status: 'ok', lastWorkingDay: '2028-02-29', unservedDays: 28 })
+  })
+  it('leaving on or after the last working day: nothing to buy out', () => {
+    expect(unservedFromDates('2026-12-01', 30, '2026-12-31')).toEqual({ status: 'after-notice', lastWorkingDay: '2026-12-31' })
+    expect(unservedFromDates('2026-12-01', 30, '2027-01-15')).toEqual({ status: 'after-notice', lastWorkingDay: '2026-12-31' })
+  })
+  it('a day before the resignation date is refused', () => {
+    expect(unservedFromDates('2026-12-01', 30, '2026-11-30')).toEqual({ status: 'before-resignation' })
+  })
+  it('incomplete or impossible input gives no number', () => {
+    expect(unservedFromDates('', 30, '2026-12-10').status).toBe('incomplete')
+    expect(unservedFromDates('2026-12-01', NaN, '2026-12-10').status).toBe('incomplete')
+    expect(unservedFromDates('2026-12-01', 0, '2026-12-10').status).toBe('incomplete')
+    expect(unservedFromDates('2026-12-01', 30.5, '2026-12-10').status).toBe('incomplete')
+    expect(unservedFromDates('2026-02-30', 30, '2026-03-10').status).toBe('incomplete')
   })
 })
