@@ -9,6 +9,8 @@ export interface NoticeBuyoutInput {
    * earned leave is only a request; leave cannot be "unilaterally substituted"
    * for unserved notice (Adarsh Kalhia v. WAPCOS, W.P.(C) 8328/2026, 31 Aug
    * 2026, https://indiankanoon.org/doc/53365697/).
+   * VERIFIED: 2026-12-19 | Source: https://indiankanoon.org/doc/53365697/ para 15
+   * (the holding above; Sanjeev Narula J.) — sources.ts `leave-against-notice`.
    */
   leaveDaysApplied?: number
   monthlyBasic: number

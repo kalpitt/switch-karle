@@ -1114,6 +1114,8 @@ export const hiSuite: Record<string, string> = {
   'sources.status.unchecked': 'Primary source अभी खोला नहीं जा सका',
   'source.form-122': 'Form No. 122, पुराना Form 12B',
   'source.notice-pay-tax': 'Notice pay पर GST और income tax',
+  'source.leave-against-notice': 'Notice के बदले leave: सिर्फ़ तब, जब employer माने',
+  'sourceNote.leave-against-notice': 'बची हुई earned leave को unserved notice में adjust करने की माँग सिर्फ़ एक request है, और सिर्फ़ आपके कहने से leave को notice pay की जगह नहीं रखा जा सकता (judgment का para 15)। इसकी इजाज़त है या नहीं, यह आपका letter और company policy तय करते हैं।',
   'sourceNote.notice-pay-tax': 'Employee जो notice pay देता है उस पर GST नहीं (circular का para 7.5, और Madras High Court)। Salary या F&F से काटा जाए तो सिर्फ़ net salary पर tax लगता है। नया employer इसे लौटाए तो वह taxable salary है (s.18(1)(b)(i))।',
   'corrections.form-12b': 'पिछले employer का statement Form 12B कहा गया था। Income-tax Rules, 2026 में यह Form No. 122 है (Rule 204)।',
   'corrections.advance-tax-interest': 'Form 16 tool ने कहा था कि advance-tax interest chartered accountant का इंतज़ार कर रहा है। नियम साफ़ है: TDS के बाद बचा tax ₹10,000 या ज़्यादा हो तो लगता है (Income-tax Act, 2025 के s.404 और s.424)।',
