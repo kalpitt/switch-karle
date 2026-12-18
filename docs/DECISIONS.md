@@ -23,6 +23,20 @@ the last day. Guidance only, no statutory claim and no figure of ours. Nothing
 typed is saved. Rule 15: a cold read of the page by reviewers who know only the
 site's name, pass mark written in the pull request before they saw it.
 
+## 2026-12-17 — What you leave behind, turned into the joining bonus to ask for
+
+**Asked by Kalpit** (2026-12-17, in chat: "if worth fixing then fix them using
+claude code", about the gaps left from the 2026-12-11 persona review). A
+senior switcher had no one place to add up what moving costs them. New tool
+`/leave-behind/` on the offer step: shares or options vesting after the last
+day, a bonus paid only to people on the rolls, a joining bonus to repay, a
+notice buyout and anything else, all typed by the person, added up and rounded
+up to the next ₹1,000 as the joining bonus to ask for, with an honest message
+that offers documents for each amount (`PRODUCT.md`: we help people negotiate
+honestly). No statute, no figure of ours, nothing saved. Rule 15: a cold read
+of the tool's list row and first screen, pass mark written in the pull request
+before the reviewers saw it.
+
 ## 2026-12-12 — This week's five actions, no stranger review this once, privacy line
 
 **Decided by Kalpit** (2026-12-12, in chat, answering three questions):
