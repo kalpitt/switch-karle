@@ -703,7 +703,7 @@ export const en: Record<string, string> = {
   'fake-offer.report.title': 'Already paid money or sent documents?',
   'fake-offer.report.paid': 'If you paid money, call 1930 as soon as you can. It is the government’s national helpline for financial fraud.',
   'fake-offer.report.call': 'Call 1930',
-  'fake-offer.report.docs': 'If you sent documents but paid nothing, report it on the National Cyber Crime Reporting Portal: https://cybercrime.gov.in/',
+  'fake-offer.report.docs': 'Paid or not, you can report it on the National Cyber Crime Reporting Portal: https://cybercrime.gov.in/',
   'fake-offer.report.keep': 'Keep the emails, chats and payment receipts.',
 
   'notice-buyout.title': 'Notice buyout calculator',

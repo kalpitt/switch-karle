@@ -455,7 +455,7 @@ export const hiSuite: Record<string, string> = {
   'fake-offer.report.title': 'पैसे दे चुके हैं या documents भेज चुके हैं?',
   'fake-offer.report.paid': 'अगर पैसे दिए हैं, तो जितनी जल्दी हो सके 1930 पर call करें। यह financial fraud के लिए सरकार की national helpline है।',
   'fake-offer.report.call': '1930 पर call करें',
-  'fake-offer.report.docs': 'अगर documents भेजे पर पैसे नहीं दिए, तो National Cyber Crime Reporting Portal पर report करें: https://cybercrime.gov.in/',
+  'fake-offer.report.docs': 'पैसे दिए हों या नहीं, आप National Cyber Crime Reporting Portal पर report कर सकते हैं: https://cybercrime.gov.in/',
   'fake-offer.report.keep': 'Emails, chats और payment receipts सँभालकर रखें।',
 
   // ---- Notice buyout ----

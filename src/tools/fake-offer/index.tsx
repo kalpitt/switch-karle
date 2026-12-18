@@ -91,6 +91,8 @@ function Body() {
         ) : (
           <VerdictBanner tone={reds.length ? 'alarm' : ambers.length ? 'amber' : 'leaf'}>{verdict}</VerdictBanner>
         )}
+        {/* A hard stop: someone may already have paid, so where to report comes first. */}
+        {!isBlank && reds.length > 0 && <IfAlreadyPaid />}
         {!isBlank &&
           flags.map((f) => (
             <Card key={f.id} className="space-y-1.5">
@@ -117,7 +119,7 @@ function Body() {
               </p>
             </Card>
           ))}
-        {!isBlank && <IfAlreadyPaid />}
+        {!isBlank && reds.length === 0 && <IfAlreadyPaid />}
         <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
         {/* Nothing checked yet, or hard stops on the letter: moving on to resigning
             would be the wrong advice (N3). */}

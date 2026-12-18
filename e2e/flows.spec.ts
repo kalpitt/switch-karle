@@ -1157,5 +1157,24 @@ for (const [lang, path, title, call] of [
     await expect(page.locator('[data-if-paid]')).toHaveText(title)
     await expect(page.getByRole('link', { name: call })).toHaveAttribute('href', 'tel:1930')
     await expect(page.getByRole('link', { name: 'https://cybercrime.gov.in/' })).toHaveAttribute('href', 'https://cybercrime.gov.in/')
+    // A hard stop puts it straight under the verdict, above the flag cards.
+    const above = await page.evaluate(() => {
+      const card = document.querySelector('[data-if-paid]')!
+      const flag = [...document.querySelectorAll('[data-tool="fake-offer"] p')].find((p) => /upfront|अग्रिम|पहले/i.test(p.textContent ?? ''))
+      return !!flag && !!(card.compareDocumentPosition(flag) & Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+    expect(above).toBe(true)
   })
 }
+
+test('fake offer: with no hard stop the report card stays below the checks', async ({ page }) => {
+  await open(page, '/fake-offer/')
+  await page.locator('[data-tool="fake-offer"] textarea').fill('We are pleased to offer you the role of analyst. Please reply to confirm.')
+  await expect(page.locator('[data-if-paid]')).toBeVisible()
+  const below = await page.evaluate(() => {
+    const card = document.querySelector('[data-if-paid]')!
+    const checks = [...document.querySelectorAll('[data-tool="fake-offer"] p')].filter((p) => /MCA/.test(p.textContent ?? ''))
+    return checks.length > 0 && checks.every((p) => !!(card.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_PRECEDING))
+  })
+  expect(below).toBe(true)
+})
