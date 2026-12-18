@@ -1154,6 +1154,7 @@ for (const [lang, path, toggle, use, result] of [
   test(`notice buyout (${lang}): dates from the notice tracker give the unserved days, and Use fills them`, async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('switchkarle.notice.v1', JSON.stringify({ resignDate: '2026-12-01', noticePeriodDays: 90, done: [] }))
+      localStorage.setItem('switchkarle.current-job.v1', JSON.stringify({ monthlyBasic: 80_000, monthlyGross: 120_000 }))
     })
     await open(page, path)
     const before = await page.evaluate(() => Object.keys(localStorage).sort())
@@ -1165,6 +1166,10 @@ for (const [lang, path, toggle, use, result] of [
     await expect(box).toContainText(result)
     await page.getByRole('button', { name: use }).click()
     await expect(page.locator('[data-tool="notice-buyout"] input[type="number"]').first()).toHaveValue('28')
+    // 80,000 / 30 × 28 = 74,666.67 → ₹74,667
+    await expect(page.locator('[data-tool="notice-buyout"]')).toContainText('₹74,667')
+    // The count is a convention, so the receipt names it while a date is shown.
+    await expect(page.locator('[data-receipt]')).toContainText(lang === 'en' ? 'Last working day' : 'last working day', { ignoreCase: true })
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('switchkarle.notice-buyout.v1') ?? '{}'))
     expect(saved.unservedDays).toBe(28)
     expect(Object.keys(saved).sort()).toEqual(['basis', 'leaveDaysApplied', 'mode', 'monthlyBasic', 'monthlyGross', 'unservedDays'])

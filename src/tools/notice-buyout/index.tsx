@@ -8,6 +8,7 @@ import { Button, Card, DateField, Details, ResultHeading, Disclaimer, MoneyField
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { TOOL_SOURCES } from '../../data/sources'
 import { fillFromCurrentJob, loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
+import { loadPlanDates } from '../../data/planDates'
 import { readJson, writeJson } from '../../lib/storage'
 import { useLang, useT, type Lang } from '../../i18n'
 import { formatLongDate } from '../../lib/formatDate'
@@ -103,6 +104,8 @@ function Body() {
       ? t('notice-buyout.verdict.pay', { amount: formatINR(result.amount) })
       : t('notice-buyout.verdict.recover', { amount: formatINR(result.amount) })
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  // The dates helper shows a last working day, a convention: label it on the receipt (planDates.ts).
+  const [showsLwd, setShowsLwd] = useState(false)
 
   const copyText = [
     verdict,
@@ -122,7 +125,7 @@ function Body() {
           verdict={verdict}
           tone={draft.mode === 'pay' ? 'neutral' : 'amber'}
         >
-          <Receipt ids={TOOL_SOURCES['notice-buyout']} />
+          <Receipt ids={showsLwd ? [...TOOL_SOURCES['notice-buyout'], 'last-working-day'] : TOOL_SOURCES['notice-buyout']} />
         </ResultHero>
         {!waiting && (
         <>
@@ -203,7 +206,7 @@ function Body() {
           value={draft.unservedDays}
           onChange={(v) => set({ unservedDays: v })}
         />
-        <FromDates onUse={(days) => set({ unservedDays: days, leaveDaysApplied: Math.min(draft.leaveDaysApplied, days) })} />
+        <FromDates onLwd={setShowsLwd} onUse={(days) => set({ unservedDays: days, leaveDaysApplied: Math.min(draft.leaveDaysApplied, days) })} />
         <NumberField
           label={t('notice-buyout.leaveDays')}
           hint={t('notice-buyout.leaveDaysHint')}
@@ -239,12 +242,13 @@ function Body() {
 }
 
 /**
- * Works unserved days out from dates, so nobody counts on a calendar. Seeded
- * from the notice tracker's resignation date and the current-job notice
- * period; its own three fields are not saved. Only "Use" writes, and only the
+ * Works unserved days out from dates, so nobody counts on a calendar. The
+ * resignation date seeds from the notice tracker (the date you did resign on),
+ * else the plan's; the notice period from the current-job record, else the
+ * tracker. Its own three fields are not saved. Only "Use" writes, and only the
  * unserved days the tool already keeps.
  */
-function FromDates({ onUse }: { onUse: (days: number) => void }) {
+function FromDates({ onUse, onLwd }: { onUse: (days: number) => void; onLwd: (shown: boolean) => void }) {
   const t = useT()
   const { lang } = useLang()
   const [resignDate, setResignDate] = useState('')
@@ -252,14 +256,16 @@ function FromDates({ onUse }: { onUse: (days: number) => void }) {
   const [leaveOn, setLeaveOn] = useState('')
 
   useEffect(() => {
-    const tracker = readJson<{ resignDate?: string; noticePeriodDays?: number } | null>('switchkarle.notice.v1', null)
-    const job = loadCurrentJob()
-    if (typeof tracker?.resignDate === 'string') setResignDate(tracker.resignDate)
-    const days = tracker?.noticePeriodDays ?? job.noticePeriodDays
-    if (typeof days === 'number' && days > 0) setNoticeDays(days)
+    const tracker = readJson<{ resignDate?: unknown; noticePeriodDays?: unknown } | null>('switchkarle.notice.v1', null)
+    const resign = typeof tracker?.resignDate === 'string' && tracker.resignDate ? tracker.resignDate : loadPlanDates().resignDate
+    if (resign) setResignDate(resign)
+    const days = loadCurrentJob().noticePeriodDays ?? tracker?.noticePeriodDays
+    if (typeof days === 'number' && Number.isInteger(days) && days > 0) setNoticeDays(days)
   }, [])
 
   const r = unservedFromDates(resignDate, noticeDays, leaveOn)
+  const shown = r.status === 'ok' || r.status === 'after-notice'
+  useEffect(() => onLwd(shown), [shown, onLwd])
   const date = (iso: string) => formatLongDate(iso, lang)
 
   return (
