@@ -97,8 +97,11 @@ next visit the page says "A new version is ready. Reload".
 
 ## When the deploy step fails without a code fault
 
-`deploy-pages` sometimes fails with "No artifacts named github-pages were
-found", even though the build passed (seen 2026-12-18). Start a new run:
+`deploy-pages` sometimes failed with "No artifacts named github-pages were
+found", even though the build passed: on 2026-12-18 it asked 0.6 s after the
+upload finalized, before the run's artifact list showed it. Since 2026-12-19
+the "Wait until the artifact is listed" step polls that list for up to 2
+minutes before deploying. If the deploy still fails this way, start a new run:
 Actions → "Deploy to GitHub Pages (switchkarle.fyi)" → "Run workflow" on
 `main`, or `gh workflow run pages.yml --ref main`. Do not use "Re-run failed
 jobs" for this. A re-run inside the same run uploads a second `github-pages`

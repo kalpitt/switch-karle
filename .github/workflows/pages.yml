@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read # the wait step below lists this run's artifacts
 
 concurrency:
   group: pages
@@ -53,6 +54,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # deploy-pages looks the artifact up by name straight after the upload.
+      # On 2026-12-18 it found 0 artifacts 0.6 s after the upload had finalized,
+      # three runs out of four: the run's artifact list lags the upload. Wait
+      # until it lists exactly one github-pages artifact, for up to 2 minutes.
+      - name: Wait until the artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 24); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+                  --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "$n" = "1" ]; then echo "Artifact listed after $(( (i - 1) * 5 )) s."; exit 0; fi
+            echo "Not listed yet ($n found), waiting 5 s."
+            sleep 5
+          done
+          echo "::error::The github-pages artifact was not listed after 2 minutes."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
 
