@@ -120,7 +120,7 @@ function Body() {
             </Card>
           ))}
         {!isBlank && reds.length === 0 && <IfAlreadyPaid />}
-        <Disclaimer>{t('ui.disclaimer.guide')}</Disclaimer>
+        <Disclaimer>{t('fake-offer.disclaimer')}</Disclaimer>
         {/* Nothing checked yet, or hard stops on the letter: moving on to resigning
             would be the wrong advice (N3). */}
       </div>

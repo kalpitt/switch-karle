@@ -452,6 +452,7 @@ export const hiSuite: Record<string, string> = {
     'Ministry of Corporate Affairs portal पर company name look up करें और confirm करें कि यह India में registered company है।',
   'fake-offer.flag.mca-hint.hint': 'MCA company search: https://www.mca.gov.in/',
   'fake-offer.verify': 'Verify करें:',
+  'fake-offer.disclaimer': 'यह सामान्य जानकारी है, कानूनी सलाह नहीं। Offer असली है या नहीं, यह सिर्फ़ company ख़ुद confirm कर सकती है।',
   'fake-offer.report.title': 'पैसे दे चुके हैं या documents भेज चुके हैं?',
   'fake-offer.report.paid': 'अगर पैसे दिए हैं, तो जितनी जल्दी हो सके 1930 पर call करें। यह financial fraud के लिए सरकार की national helpline है।',
   'fake-offer.report.call': '1930 पर call करें',

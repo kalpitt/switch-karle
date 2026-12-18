@@ -700,6 +700,7 @@ export const en: Record<string, string> = {
     'Look up the company name on the Ministry of Corporate Affairs portal to confirm it is a registered company in India.',
   'fake-offer.flag.mca-hint.hint': 'MCA company search: https://www.mca.gov.in/',
   'fake-offer.verify': 'Verify:',
+  'fake-offer.disclaimer': 'General guidance, not legal advice. Only the company itself can confirm an offer is real.',
   'fake-offer.report.title': 'Already paid money or sent documents?',
   'fake-offer.report.paid': 'If you paid money, call 1930 as soon as you can. It is the government’s national helpline for financial fraud.',
   'fake-offer.report.call': 'Call 1930',
