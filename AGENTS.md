@@ -105,9 +105,16 @@ table in the same pull request. Unresolved constants stay `CANDIDATE`.
   records, the service worker or a statutory marker updates
   `docs/ARCHITECTURE.md` in the same pull request. A change to how deploys or
   the smoke test work updates `DEPLOY.md`.
+- **Look at rivals first.** Before building a new tool or a big change to
+  one, write half a page in `docs/rivals/<tool>.md`: the top three rivals for
+  that job, what each does better, the one idea to copy, and how ours wins.
+  Each claim about a rival carries the page it came from and the date it was
+  read. Link the note from the pull request. Rivals are named in these notes
+  only, never on a page of the site (`PRODUCT.md`, "I can just ask ChatGPT
+  this"). Decided 2026-12-18.
 - **Do not add files to the repo root or `docs/`** beyond the ones in the
-  table above plus `README.md` and `DEPLOY.md`. Audit reports, plans and
-  hand-off notes do not belong in this repo.
+  table above, `README.md`, `DEPLOY.md` and the notes in `docs/rivals/`.
+  Audit reports, plans and hand-off notes do not belong in this repo.
 - **Questions for Kalpit:** ask once, in plain words, with a recommendation.
   Keep working on whatever does not depend on the answer.
 - **Pull requests follow `.github/pull_request_template.md`.** Its checklist
