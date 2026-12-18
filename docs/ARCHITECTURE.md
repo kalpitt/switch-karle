@@ -809,7 +809,8 @@ Ship with goldens. A constant's status lives beside its code:
 | Old Form 12B is Form No. 122 (Rule 204(1)) | `src/engine/taxDeclaration.ts`, form16-shock and tax-declaration copy | **VERIFIED 2026-11-28** (Income-tax Rules, 2026) |
 | When money owed on leaving is due: wages within two working days (counted from the last working day, Mon–Fri), gratuity within 30 days, interest if late | `src/engine/noticeTracker.ts` (`moneyDueAfter`) | **VERIFIED 2026-12-03** (Code on Wages 2019 s.17(2), s.45; Code on Social Security 2020 s.56(3)–(5)) |
 | Final month's salary in F&F estimate mode: gross × day of the month of the last working day ÷ days in that month | `src/engine/fnf.ts` (`estimateFnF`) | **Convention** 2026-11-28 (`final-month-salary`): no statute fixes how a part month is paid; separate from the unpaid-leave ÷ 30 |
-| Notice pay: no GST (Circular 178 para 7.5; Madras HC GE T&D 2019); leave against notice needs the employer's agreement (Delhi HC Adarsh Kalhia 2026) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-11-28** |
+| Notice pay: no GST (Circular 178 para 7.5; Madras HC GE T&D 2019) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-11-28** (`notice-pay-tax`) |
+| Leave against notice needs the employer's agreement (Delhi HC, Adarsh Kalhia v. WAPCOS, W.P.(C) 8328/2026, para 15) | `src/engine/noticeBuyout.ts` | **VERIFIED 2026-12-19** (`leave-against-notice`; read on indiankanoon.org, the court's own portal not reached) |
 | Gratuity at 4 years + 190/240 days | `src/engine/gratuity.ts` | **Unsettled in law**: Madras, Kerala and Calcutta High Courts yes; Karnataka no. Shown as `unsettled` |
 | Decoder in-hand (uses the engine) | `/decoder/` | Shipped; inherits row statuses above |
 

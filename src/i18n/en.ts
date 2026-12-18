@@ -1801,6 +1801,7 @@ export const en: Record<string, string> = {
   'source.pt-TN': 'Tamil Nadu professional tax (Chennai’s rate)',
   'source.form-122': 'Form No. 122, the old Form 12B',
   'source.notice-pay-tax': 'GST and income tax on notice pay',
+  'source.leave-against-notice': 'Leave set against notice: only if your employer agrees',
   'source.pt-OD': 'Odisha professional tax (repealed from 1 April 2026)',
   'source.pt-MP': 'Madhya Pradesh professional tax',
   'source.pt-BR': 'Bihar professional tax',
@@ -1937,6 +1938,8 @@ export const en: Record<string, string> = {
     "No statute fixes the basis or the ÷ 30. The Code on Wages proviso covers ten or more employees absent together, not one person resigning. Your contract decides.",
   'sourceNote.notice-pay-tax':
     'No GST on notice pay an employee pays (the circular\'s para 7.5, and the Madras High Court). Recovered from salary or F&F, only the net salary is taxed. Reimbursed by a new employer, it is taxable salary (s.18(1)(b)(i)).',
+  'sourceNote.leave-against-notice':
+    'Asking to set earned leave against unserved notice is a request, and leave cannot be swapped for notice pay on your say-so alone (the judgment\'s para 15). Your letter and company policy decide whether it is allowed.',
   'sourceNote.unpaid-leave-divisor':
     "No statute fixes the ÷ 30. The Code on Wages caps a deduction for absence in proportion to the days absent, and all deductions at 50% of wages.",
   'sourceNote.retrenchment':

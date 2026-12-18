@@ -364,6 +364,17 @@ export const SOURCES: readonly SourceEntry[] = [
     checked: '2026-11-28',
     where: 'src/engine/noticeBuyout.ts',
   },
+  {
+    id: 'leave-against-notice',
+    doc: 'Adarsh Kalhia v. WAPCOS (Delhi HC)',
+    section: 'para 15',
+    citation: 'Adarsh Kalhia v. M/s WAPCOS Ltd, Delhi High Court, W.P.(C) 8328/2026, 31 Aug 2026, para 15',
+    url: 'https://indiankanoon.org/doc/53365697/',
+    note: true,
+    status: 'verified',
+    checked: '2026-12-19',
+    where: 'src/engine/noticeBuyout.ts',
+  },
 
   {
     id: 'wages-on-exit',
@@ -626,7 +637,7 @@ export const TOOL_SOURCES = {
   // Not statutory tools, but each prints a date that rests on a convention.
   'resignation-letter': ['last-working-day'],
   'notice-tracker': ['last-working-day', 'wages-on-exit', 'gratuity-payment-time'],
-  'notice-buyout': ['notice-buyout-divisor', 'notice-pay-tax'],
+  'notice-buyout': ['notice-buyout-divisor', 'notice-pay-tax', 'leave-against-notice'],
 } as const satisfies Record<string, readonly string[]>
 
 /**
