@@ -1143,3 +1143,43 @@ test('bond check: the case-law caveat does not point at citations that are not t
   await open(page, '/hi/bond-scanner/')
   await expect(page.getByText('दो citations')).toHaveCount(0)
 })
+
+// 2026-12-19: notice buyout works unserved days out from dates, seeded from the
+// notice tracker. 1 Dec 2026 + 90 days ends on 1 Mar 2027; leaving on 1 Feb
+// leaves 28 days. Nothing new is saved: only "Use" writes the unserved days.
+for (const [lang, path, toggle, use, result] of [
+  ['en', '/notice-buyout/', 'Work it out from dates', 'Use 28 days', /ends on 1 March 2027\. Leaving on 1 February 2027 leaves 28 days unserved/],
+  ['hi', '/hi/notice-buyout/', 'Dates से निकालें', '28 दिन भरें', /28 दिन unserved रहेंगे/],
+] as const) {
+  test(`notice buyout (${lang}): dates from the notice tracker give the unserved days, and Use fills them`, async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('switchkarle.notice.v1', JSON.stringify({ resignDate: '2026-12-01', noticePeriodDays: 90, done: [] }))
+    })
+    await open(page, path)
+    const before = await page.evaluate(() => Object.keys(localStorage).sort())
+    await page.getByText(toggle, { exact: true }).click()
+    const box = page.locator('[data-from-dates]')
+    await expect(box.locator('input[type="date"]').first()).toHaveValue('2026-12-01')
+    await expect(box.locator('input[type="number"]')).toHaveValue('90')
+    await box.locator('input[type="date"]').nth(1).fill('2027-02-01')
+    await expect(box).toContainText(result)
+    await page.getByRole('button', { name: use }).click()
+    await expect(page.locator('[data-tool="notice-buyout"] input[type="number"]').first()).toHaveValue('28')
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('switchkarle.notice-buyout.v1') ?? '{}'))
+    expect(saved.unservedDays).toBe(28)
+    expect(Object.keys(saved).sort()).toEqual(['basis', 'leaveDaysApplied', 'mode', 'monthlyBasic', 'monthlyGross', 'unservedDays'])
+    const after = await page.evaluate(() => Object.keys(localStorage).sort())
+    expect(after.filter((k) => !before.includes(k))).toEqual(before.includes('switchkarle.notice-buyout.v1') ? [] : ['switchkarle.notice-buyout.v1'])
+  })
+}
+
+test('notice buyout: leaving on or after the notice end says there is nothing to buy out', async ({ page }) => {
+  await open(page, '/notice-buyout/')
+  await page.getByText('Work it out from dates', { exact: true }).click()
+  const box = page.locator('[data-from-dates]')
+  await box.locator('input[type="date"]').first().fill('2026-12-01')
+  await box.locator('input[type="number"]').fill('30')
+  await box.locator('input[type="date"]').nth(1).fill('2027-01-05')
+  await expect(box).toContainText('Your full notice ends on 31 December 2026, so leaving then or later leaves nothing to buy out.')
+  await expect(box.getByRole('button')).toHaveCount(0)
+})

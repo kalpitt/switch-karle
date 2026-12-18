@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buyoutQuote } from '../../engine/noticeBuyout'
+import { buyoutQuote, unservedFromDates } from '../../engine/noticeBuyout'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { SeeAlso } from '../../components/SeeAlso'
-import { Card, ResultHeading, Disclaimer, MoneyField, NumberField, Receipt, ResultHero, Select, ShareRow, useAsking } from '../../components/ui'
+import { Button, Card, DateField, Details, ResultHeading, Disclaimer, MoneyField, NumberField, Receipt, ResultHero, Select, ShareRow, useAsking } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { TOOL_SOURCES } from '../../data/sources'
 import { fillFromCurrentJob, loadCurrentJob, rememberCurrentJob } from '../../data/currentJob'
 import { readJson, writeJson } from '../../lib/storage'
-import { useT, type Lang } from '../../i18n'
+import { useLang, useT, type Lang } from '../../i18n'
+import { formatLongDate } from '../../lib/formatDate'
 
 const STORAGE_KEY = 'switchkarle.notice-buyout.v1' as const
 
@@ -202,6 +203,7 @@ function Body() {
           value={draft.unservedDays}
           onChange={(v) => set({ unservedDays: v })}
         />
+        <FromDates onUse={(days) => set({ unservedDays: days, leaveDaysApplied: Math.min(draft.leaveDaysApplied, days) })} />
         <NumberField
           label={t('notice-buyout.leaveDays')}
           hint={t('notice-buyout.leaveDaysHint')}
@@ -233,5 +235,72 @@ function Body() {
       <SeeAlso from="notice-buyout" to="buyout-ask" className="lg:order-last lg:col-start-2" />
       <NextStep className="lg:order-last lg:col-start-2" from="notice-buyout" />
     </div>
+  )
+}
+
+/**
+ * Works unserved days out from dates, so nobody counts on a calendar. Seeded
+ * from the notice tracker's resignation date and the current-job notice
+ * period; its own three fields are not saved. Only "Use" writes, and only the
+ * unserved days the tool already keeps.
+ */
+function FromDates({ onUse }: { onUse: (days: number) => void }) {
+  const t = useT()
+  const { lang } = useLang()
+  const [resignDate, setResignDate] = useState('')
+  const [noticeDays, setNoticeDays] = useState(NaN)
+  const [leaveOn, setLeaveOn] = useState('')
+
+  useEffect(() => {
+    const tracker = readJson<{ resignDate?: string; noticePeriodDays?: number } | null>('switchkarle.notice.v1', null)
+    const job = loadCurrentJob()
+    if (typeof tracker?.resignDate === 'string') setResignDate(tracker.resignDate)
+    const days = tracker?.noticePeriodDays ?? job.noticePeriodDays
+    if (typeof days === 'number' && days > 0) setNoticeDays(days)
+  }, [])
+
+  const r = unservedFromDates(resignDate, noticeDays, leaveOn)
+  const date = (iso: string) => formatLongDate(iso, lang)
+
+  return (
+    <Details summary={t('notice-buyout.fromDates.toggle')}>
+      <div data-from-dates className="space-y-3">
+        <DateField label={t('notice-buyout.fromDates.resign')} value={resignDate} onChange={setResignDate} />
+        <NumberField
+          integer
+          allowBlank
+          label={t('notice-buyout.fromDates.notice')}
+          suffix={t('unit.days')}
+          value={noticeDays}
+          onChange={setNoticeDays}
+        />
+        <DateField label={t('notice-buyout.fromDates.leaveOn')} value={leaveOn} onChange={setLeaveOn} />
+        {r.status === 'ok' && (
+          <div className="space-y-2">
+            <p className="tnum text-[14px] leading-relaxed" aria-live="polite">
+              {t(r.unservedDays === 1 ? 'notice-buyout.fromDates.resultOne' : 'notice-buyout.fromDates.result', {
+                lwd: date(r.lastWorkingDay),
+                leave: date(leaveOn),
+                days: r.unservedDays,
+              })}
+            </p>
+            <Button size="sm" onClick={() => onUse(r.unservedDays)}>
+              {t(r.unservedDays === 1 ? 'notice-buyout.fromDates.useOne' : 'notice-buyout.fromDates.use', { days: r.unservedDays })}
+            </Button>
+          </div>
+        )}
+        {r.status === 'after-notice' && (
+          <p className="text-[14px] leading-relaxed" aria-live="polite">
+            {t('notice-buyout.fromDates.afterNotice', { lwd: date(r.lastWorkingDay) })}
+          </p>
+        )}
+        {r.status === 'before-resignation' && (
+          <p className="text-[14px] leading-relaxed text-amberflag" aria-live="polite">
+            {t('notice-buyout.fromDates.beforeResign')}
+          </p>
+        )}
+        <p className="text-xs leading-snug text-ink-faint">{t('notice-buyout.fromDates.howCounted')}</p>
+      </div>
+    </Details>
   )
 }

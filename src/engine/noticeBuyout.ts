@@ -1,3 +1,5 @@
+import { daysBetween, isIsoDate, lastWorkingDay } from './dates'
+
 export interface NoticeBuyoutInput {
   basis: 'basic' | 'gross'
   unservedDays: number
@@ -62,4 +64,29 @@ export function buyoutQuote(input: NoticeBuyoutInput): NoticeBuyoutResult {
     basis: input.basis,
     calendarDaysInMonth: DAYS_IN_MONTH,
   }
+}
+
+export type UnservedFromDates =
+  | { status: 'ok'; lastWorkingDay: string; unservedDays: number }
+  | { status: 'after-notice'; lastWorkingDay: string }
+  | { status: 'before-resignation' }
+  | { status: 'incomplete' }
+
+/**
+ * Unserved notice days when you stop working on `leaveOn` instead of serving
+ * the full notice. The full notice ends on `lastWorkingDay(resignDate,
+ * noticePeriodDays)`, the same convention the notice tracker uses (sources.ts
+ * `last-working-day`), so the two tools never disagree. Every day after
+ * `leaveOn` up to and including that day is unserved: leaving one day early is
+ * one unserved day, leaving on the resignation date is the whole notice.
+ */
+export function unservedFromDates(resignDate: string, noticePeriodDays: number, leaveOn: string): UnservedFromDates {
+  if (!isIsoDate(resignDate) || !isIsoDate(leaveOn) || !Number.isInteger(noticePeriodDays) || noticePeriodDays < 1) {
+    return { status: 'incomplete' }
+  }
+  if (daysBetween(resignDate, leaveOn) < 0) return { status: 'before-resignation' }
+  const lwd = lastWorkingDay(resignDate, noticePeriodDays)
+  const unserved = daysBetween(leaveOn, lwd)
+  if (unserved <= 0) return { status: 'after-notice', lastWorkingDay: lwd }
+  return { status: 'ok', lastWorkingDay: lwd, unservedDays: unserved }
 }
