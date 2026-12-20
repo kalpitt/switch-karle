@@ -674,8 +674,8 @@ export const RENDER_TIME_SOURCES = {
     'form16-shock',
     'tax-declaration',
   ],
-  /** Where the last-working-day convention is added because the date came from the plan. */
-  'last-working-day': ['home', 'gratuity', 'fnf-checker'],
+  /** Where the last-working-day convention is added because a date shown rests on it. */
+  'last-working-day': ['home', 'gratuity', 'fnf-checker', 'notice-buyout'],
 } as const satisfies Record<string, readonly string[]>
 
 /**

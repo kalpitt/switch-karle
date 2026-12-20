@@ -650,6 +650,15 @@ one. Gratuity shows the "From your plan" line with its form, so it is there
 before the answer; the answer waits for basic + DA as well as both dates.
 `src/data/planDates.test.ts` and `src/tools/journeyLinks.test.ts` pin this.
 
+**Notice buyout's "Work it out from dates"** (2026-12-19) is a reader too, and
+writes nothing new. Its resignation date seeds from the notice tracker's own
+draft (`switchkarle.notice.v1`, the date the person did resign on), else the
+plan's through `loadPlanDates`; the notice period from the current-job record,
+else the tracker. `unservedFromDates()` in `src/engine/noticeBuyout.ts` counts
+from `lastWorkingDay()`, so the two tools never disagree, and the receipt adds
+`last-working-day` while a date is shown. "Use" fills the existing
+`unservedDays`; the helper's three fields are not saved.
+
 Erase needs no change for the new key: `src/lib/erase.ts` sweeps the
 `switchkarle.` prefix. `erasePlan()` is the narrower door behind "start over",
 which must not take six other tools' saved pay figures with it.
