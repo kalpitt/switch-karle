@@ -4,7 +4,8 @@ const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 export function formatINR(amount: number): string {
   // The sign belongs outside the symbol. `₹-5,000` reads as a typo; `-₹5,000`
   // reads as money owed.
-  const rounded = Math.round(amount)
+  // `|| 0` turns -0 (from -0.4, or 0 negated) into 0: otherwise it prints "₹-0".
+  const rounded = Math.round(amount) || 0
   return rounded < 0 ? `-₹${inr.format(Math.abs(rounded))}` : `₹${inr.format(rounded)}`
 }
 
