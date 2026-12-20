@@ -183,7 +183,8 @@ function Body() {
         repay: formatINR(result.repaymentIfLeaveAtPlanned),
       })
   const servedLine = t('bonus-clawback.served', {
-    months: served.toFixed(1),
+    // Rounded down: 11.97 months must not read as "12.0" beside a full repayment.
+    months: (Math.floor(served * 10) / 10).toFixed(1),
     window: draft.clawbackMonths,
   })
 
