@@ -152,9 +152,9 @@ function Body() {
       <Card className="space-y-3 lg:row-span-2 lg:sticky lg:top-20">
         <h2 className="text-[18px] font-semibold leading-snug">{t('form16-shock.formTitle')}</h2>
         <PrivacyLine />
-        <MoneyField label={t('form16-shock.e1gross')} placeholder={t('ui.money.placeholder')} value={draft.employer1Gross} onChange={(v) => set({ employer1Gross: v })} />
+        <MoneyField label={t('form16-shock.e1gross')} hint={t('form16-shock.grossHint')} placeholder={t('ui.money.placeholder')} value={draft.employer1Gross} onChange={(v) => set({ employer1Gross: v })} />
         <MoneyField label={t('form16-shock.e1tds')} placeholder={t('ui.money.placeholder')} value={draft.employer1Tds} onChange={(v) => set({ employer1Tds: v })} />
-        <MoneyField label={t('form16-shock.e2gross')} placeholder={t('ui.money.placeholder')} value={draft.employer2Gross} onChange={(v) => set({ employer2Gross: v })} />
+        <MoneyField label={t('form16-shock.e2gross')} hint={t('form16-shock.grossHint')} placeholder={t('ui.money.placeholder')} value={draft.employer2Gross} onChange={(v) => set({ employer2Gross: v })} />
         <MoneyField label={t('form16-shock.e2tds')} placeholder={t('ui.money.placeholder')} value={draft.employer2Tds} onChange={(v) => set({ employer2Tds: v })} />
       </Card>
       <NextStep className="lg:order-last lg:col-start-2" from="form16-shock" />
