@@ -1223,3 +1223,16 @@ test('notice buyout: leaving on or after the notice end says there is nothing to
   await expect(box).toContainText('Your full notice ends on 31 December 2026, so leaving then or later leaves nothing to buy out.')
   await expect(box.getByRole('button')).toHaveCount(0)
 })
+
+test('offer comparison names no winner while an offer is still blank', async ({ page }) => {
+  await open(page, '/offer-comparison/')
+  const ctc = page.getByLabel('Total CTC')
+  await ctc.nth(0).fill('18L')
+  await ctc.nth(1).fill('17L')
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('pays more each month')
+  await page.getByRole('button', { name: 'Add a third offer' }).click()
+  // Offer C has no CTC yet: no answer, so no winner either.
+  await expect(hero).not.toContainText('pays more each month')
+  await expect(hero).toContainText('Side by side')
+})
