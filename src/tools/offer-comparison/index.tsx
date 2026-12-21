@@ -142,7 +142,11 @@ function CompareBody() {
         <ResultHero
           waiting={waiting ? t('wait.offer-comparison') : undefined}
           label={
-            winner === null ? t('offer-comparison.delta') : t('hero.offer-comparison', { label: slots[winner]!.label })
+            // While an offer is still blank the winner is worked out on placeholder figures:
+            // naming it ("Offer C pays more") would be an answer the visitor never gave facts for.
+            waiting || winner === null
+              ? t('offer-comparison.delta')
+              : t('hero.offer-comparison', { label: slots[winner]!.label })
           }
           value={winner === null ? undefined : `+${formatINR(lead)}`}
           unit={t('unit.perMonth')}

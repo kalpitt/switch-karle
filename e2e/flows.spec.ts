@@ -1224,6 +1224,19 @@ test('notice buyout: leaving on or after the notice end says there is nothing to
   await expect(box.getByRole('button')).toHaveCount(0)
 })
 
+test('offer comparison names no winner while an offer is still blank', async ({ page }) => {
+  await open(page, '/offer-comparison/')
+  const ctc = page.getByLabel('Total CTC')
+  await ctc.nth(0).fill('18L')
+  await ctc.nth(1).fill('17L')
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('pays more each month')
+  await page.getByRole('button', { name: 'Add a third offer' }).click()
+  // Offer C has no CTC yet: no answer, so no winner either.
+  await expect(hero).not.toContainText('pays more each month')
+  await expect(hero).toContainText('Side by side')
+})
+
 test.describe('keyboard on a desktop', () => {
   // A desktop browser selects a field's whole value when Tab lands on it; a phone puts the caret at the end.
   test.use({ isMobile: false, hasTouch: false })
