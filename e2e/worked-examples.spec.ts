@@ -42,3 +42,126 @@ test('city move: with nothing saved, no bonus is assumed', async ({ page }) => {
   await expect(hero(page)).toContainText('+₹208/month')
   await expect(page.locator('main')).toContainText('₹1,24,323 → ₹1,24,531/month')
 })
+
+// 12L + 12L gross. One standard deduction: 23,25,000 taxable. Tax 2,81,250 (20,000 + 40,000 +
+// 60,000 + 80,000 + 25% of 3,25,000) + 4% = 2,92,500. Less 1,20,000 TDS = 1,72,500.
+// The label once said "taxable salary": 11,25,000 typed in each box gave 1,33,500, 39,000 too low.
+const TWO_JOBS = [
+  { path: '/form16-shock/', gross: ['First employer: gross salary', 'Second employer: gross salary'], tds: ['First employer: TDS', 'Second employer: TDS'], hint: 'Before the standard deduction.' },
+  { path: '/hi/form16-shock/', gross: ['पहला employer: gross salary', 'दूसरा employer: gross salary'], tds: ['पहला employer: TDS', 'दूसरा employer: TDS'], hint: 'Standard deduction से पहले की salary।' },
+]
+for (const { path, gross, tds, hint } of TWO_JOBS) {
+  test(`two-job tax check (${path}): asks for gross salary, and the tax due matches`, async ({ page }) => {
+    await open(page, path)
+    await expect(page.getByText(hint).first()).toBeVisible()
+    await type(page, { [gross[0]!]: '1200000', [gross[1]!]: '1200000', [tds[0]!]: '60000', [tds[1]!]: '60000' })
+    await expect(hero(page)).toContainText('₹1,72,500')
+    await expect(hero(page)).toContainText('₹2,92,500')
+  })
+}
+
+test('in-hand salary: 18L CTC in Karnataka', async ({ page }) => {
+  await open(page, '/decoder/')
+  await type(page, { 'Total CTC': '18' })
+  await expect(hero(page)).toContainText('₹1,24,323/month')
+  await expect(page.locator('main')).toContainText('₹1,32,829')
+})
+
+// A: 18L with 2L bonus: fixed 16L, gross 15,23,200, taxable 14,48,200, tax 1,01,119, in hand
+// 1,11,898. B: 20L with 2L bonus: fixed 18L, in hand 1,24,323.
+test('offer comparison: the bonus is left out of what reaches the bank', async ({ page }) => {
+  await open(page, '/offer-comparison/')
+  const ctc = page.getByLabel('Total CTC', { exact: true })
+  const bonus = page.getByLabel('Variable in CTC', { exact: true })
+  await ctc.nth(0).fill('1800000')
+  await bonus.nth(0).fill('200000')
+  await ctc.nth(1).fill('2000000')
+  await bonus.nth(1).fill('200000')
+  await expect(hero(page)).toContainText(/Offer A\s*₹1,11,898\/month/)
+  await expect(hero(page)).toContainText(/Offer B\s*₹1,24,323\/month/)
+})
+
+// 15L: gross 14,28,000, taxable 13,53,000, tax 86,268, in hand 1,05,603. 20L: 1,36,089.
+test('in-hand hike: 15L to 20L', async ({ page }) => {
+  await open(page, '/real-hike/')
+  await type(page, { 'Current CTC': '1500000', 'Current variable': '0', 'New CTC': '2000000', 'New variable': '0' })
+  await expect(hero(page)).toContainText('+₹30,486')
+})
+
+// Fixed 18L is sure. The 2L bonus is taxed at 20% + 4% cess = 41,600, so 1,58,400 is kept:
+// 13,200 a month in full, 6,600 at half.
+test('variable pay: sure, half and full', async ({ page }) => {
+  await open(page, '/variable-reality/')
+  await type(page, { 'Total CTC': '2000000', 'Variable in CTC': '200000' })
+  await expect(hero(page)).toContainText('₹1,24,323/month')
+  await expect(hero(page)).toContainText('₹1,37,523/month')
+  await expect(page.locator('main')).toContainText('₹1,30,923/month')
+  await expect(page.locator('main')).toContainText('₹1,58,400')
+})
+
+// 1 May 2019 to 15 December 2026 is 7 years 7 months, so 8 years are paid:
+// 15/26 x 78,000 x 8 = 3,60,000.
+test('gratuity: a part year over six months counts as a year', async ({ page }) => {
+  await open(page, '/gratuity/')
+  await type(page, { 'Monthly basic + DA': '78000', 'Join date': '2019-05-01', 'Last working day': '2026-12-15' })
+  await expect(hero(page)).toContainText('₹3,60,000')
+})
+
+// 30 days x 78,000 / 26 = 90,000. On a 30-day month, 78,000.
+test('leave encashment: both ways of counting a month', async ({ page }) => {
+  await open(page, '/leave-encashment/')
+  await type(page, { 'Leave days': '30', 'Monthly basic': '78000' })
+  await expect(hero(page)).toContainText('₹90,000')
+  await page.getByLabel('Daily rate', { exact: true }).selectOption('30')
+  await expect(hero(page)).toContainText('₹78,000')
+})
+
+// 30 days short, 10 set against leave: 20 x 60,000 / 30 = 40,000 on basic.
+// On gross, 20 x 1,20,000 / 30 = 80,000.
+test('notice buyout: basic or gross, less leave', async ({ page }) => {
+  await open(page, '/notice-buyout/')
+  await type(page, { 'Unserved days': '30', 'Leave days set against notice': '10', 'Monthly basic': '60000', 'Monthly gross': '120000' })
+  await expect(hero(page)).toContainText('₹40,000')
+  await page.getByLabel('Letter uses', { exact: true }).selectOption('gross')
+  await expect(hero(page)).toContainText('₹80,000')
+})
+
+// Tax on 18L taxable is 1,66,400 and on 15L is 1,09,200, so the bonus costs 57,200 in tax and
+// 2,42,800 is kept. Leaving inside the 12 months returns the full 3,00,000.
+test('joining bonus payback: the gross goes back, the tax does not', async ({ page }) => {
+  await open(page, '/bonus-clawback/')
+  await type(page, {
+    'Joining bonus (gross)': '300000',
+    'Must stay': '12',
+    'Bonus credited on': '2026-04-01',
+    'Planned last working day': '2026-12-31',
+    'Notice period': '60',
+    'Taxable income without the bonus': '1500000',
+  })
+  await expect(hero(page)).toContainText('₹3,00,000')
+  await expect(hero(page)).toContainText('You kept ₹2,42,800 after tax.')
+  await expect(hero(page)).toContainText('₹57,200')
+})
+
+// 1,000 shares at a 100 strike cost 1,00,000. Gain at a 500 value: 4,00,000, taxed as salary on
+// top of a 24L offer (taxable 22,09,800): tax goes from 2,62,548 to 3,77,458, so 1,14,910 more.
+// Cash needed 2,14,910.
+test('ESOP: strike price plus tax on the gain', async ({ page }) => {
+  await open(page, '/decoder/')
+  await type(page, { 'Total CTC': '24' })
+  await expect(hero(page)).toContainText('₹1,58,713/month')
+  await open(page, '/esop-reality/')
+  await type(page, { Shares: '1000', 'Strike price': '100', 'FMV at exercise': '500', Cliff: '12', 'Fully vests by': '48' })
+  await expect(hero(page)).toContainText('₹2,14,910')
+})
+
+// 18L, 60,000 rent, Uttar Pradesh (no metro city). HRA exemption is the least of HRA received
+// 3,60,000, rent less 10% of basic 6,48,000, and 40% of basic 2,88,000.
+// Old regime then costs 2,07,230 against 1,32,829, so the new one is cheaper.
+test('tax declaration: HRA exemption outside the metros, and the cheaper regime', async ({ page }) => {
+  await open(page, '/tax-declaration/')
+  await type(page, { 'CTC driving these numbers': '1800000', 'Monthly rent (old-regime HRA)': '60000' })
+  await page.getByLabel('Work state', { exact: true }).selectOption('UP')
+  await expect(hero(page)).toContainText('New regime')
+  await expect(page.locator('main')).toContainText('₹2,88,000/year')
+})
