@@ -89,6 +89,10 @@ function vestedAtMonth(
   if (stillCliffed) return { vestedShares: 0, stillCliffed }
   if (vestMonths <= 0) return { vestedShares: shares, stillCliffed }
   if (cadence === 'annual') {
+    // "Fully vests by" is the end of the schedule, whatever the tranche arithmetic:
+    // an 18-month grant rounds to two yearly tranches and only one anniversary has
+    // passed at month 18, which read as half the grant at the date it is all yours.
+    if (month >= vestMonths) return { vestedShares: shares, stillCliffed }
     const tranches = trancheCount(vestMonths)
     const landed = Math.floor(month / 12)
     const vested = Math.min(tranches, Math.max(0, landed))

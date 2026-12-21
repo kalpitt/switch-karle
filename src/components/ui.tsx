@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { quietGlyphs } from './quietGlyphs'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { formatINR } from '../engine/format'
 import { useLang, useT } from '../i18n'
 import { sourceById, type SourceEntry } from '../data/sources'
@@ -490,11 +490,19 @@ export function MoneyField(props: {
   const grouped = (v: number) => (v ? formatINR(v).replace('₹', '') : '')
   const [text, setText] = useState(() => grouped(props.value))
   const [focused, setFocused] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const reselect = useRef(false)
 
   useEffect(() => {
     if (focused) return
     setText(grouped(props.value))
   }, [props.value, focused])
+
+  useLayoutEffect(() => {
+    if (!reselect.current) return
+    reselect.current = false
+    input.current?.select()
+  }, [text, focused])
 
   const commit = (raw: string) => {
     const parsed = parseINRInput(raw)
@@ -527,6 +535,7 @@ export function MoneyField(props: {
         </span>
         <input
           {...aria}
+          ref={input}
           type="text"
           inputMode="decimal"
           enterKeyHint="done"
@@ -535,8 +544,16 @@ export function MoneyField(props: {
           value={text}
           onFocus={(e) => {
             setFocused(true)
+            const el = e.currentTarget
+            // Tabbing in selects the whole figure. Swapping "12,00,000" for "1200000"
+            // below drops that selection, and what was typed next joined the old figure
+            // ("12,00,000" then "8" read as ₹1,20,00,008). Keep the whole figure selected.
+            const wholeSelected = el.value !== '' && el.selectionStart === 0 && el.selectionEnd === el.value.length
             if (props.value) setText(String(props.value))
-            selectIfExample(e.currentTarget)
+            // Re-selected in the layout effect, straight after the new text is written,
+            // so no keystroke can land in between.
+            if (wholeSelected) reselect.current = true
+            else selectIfExample(el)
           }}
           onBlur={() => {
             setFocused(false)

@@ -1236,3 +1236,21 @@ test('offer comparison names no winner while an offer is still blank', async ({ 
   await expect(hero).not.toContainText('pays more each month')
   await expect(hero).toContainText('Side by side')
 })
+
+test.describe('keyboard on a desktop', () => {
+  // A desktop browser selects a field's whole value when Tab lands on it; a phone puts the caret at the end.
+  test.use({ isMobile: false, hasTouch: false })
+
+  test('a money box tabbed into replaces its figure, not appends to it', async ({ page }) => {
+    await open(page, '/form16-shock/')
+    const first = page.getByLabel(/^First employer: (taxable|gross) salary/)
+    await first.click()
+    await page.keyboard.type('1200000')
+    await page.getByLabel('First employer: TDS').click()
+    // Shift+Tab selects the whole figure; typing must replace it.
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.type('800000')
+    await page.keyboard.press('Tab')
+    await expect(first).toHaveValue('8,00,000')
+  })
+})
