@@ -107,13 +107,14 @@ test('gratuity: a part year over six months counts as a year', async ({ page }) 
   await expect(hero(page)).toContainText('₹3,60,000')
 })
 
-// 30 days x 78,000 / 26 = 90,000. On a 30-day month, 78,000.
+// 20 days x 78,000 / 26 = 60,000. On a 30-day month, 52,000. (Not 30 days: that pays the monthly
+// basic itself, which the page prints anyway.)
 test('leave encashment: both ways of counting a month', async ({ page }) => {
   await open(page, '/leave-encashment/')
-  await type(page, { 'Leave days': '30', 'Monthly basic': '78000' })
-  await expect(hero(page)).toContainText('₹90,000')
+  await type(page, { 'Leave days': '20', 'Monthly basic': '78000' })
+  await expect(hero(page)).toContainText('₹60,000')
   await page.getByLabel('Daily rate', { exact: true }).selectOption('30')
-  await expect(hero(page)).toContainText('₹78,000')
+  await expect(hero(page)).toContainText('₹52,000')
 })
 
 // 30 days short, 10 set against leave: 20 x 60,000 / 30 = 40,000 on basic.
@@ -157,7 +158,6 @@ test('ESOP: strike price plus tax on the gain', async ({ page }) => {
 
 // 18L, 60,000 rent, Uttar Pradesh (no metro city). HRA exemption is the least of HRA received
 // 3,60,000, rent less 10% of basic 6,48,000, and 40% of basic 2,88,000.
-// Old regime then costs 2,07,230 against 1,32,829, so the new one is cheaper.
 test('tax declaration: HRA exemption outside the metros, and the cheaper regime', async ({ page }) => {
   await open(page, '/tax-declaration/')
   await type(page, { 'CTC driving these numbers': '1800000', 'Monthly rent (old-regime HRA)': '60000' })
