@@ -5,7 +5,7 @@ import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { Card, ResultHeading, Disclaimer, InheritNote, MoneyField, ResultHero, ShareRow, Toggle, useAsking } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
-import { DEFAULT_OFFER, loadOffer, hasSavedOffer } from '../../data/defaults'
+import { BLANK_OFFER, loadOffer, hasSavedOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -42,10 +42,11 @@ function Body() {
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(FIXTURE)
   const [hydrated, setHydrated] = useState(false)
-  const [template, setTemplate] = useState(DEFAULT_OFFER)
+  const [template, setTemplate] = useState(BLANK_OFFER)
 
   useEffect(() => {
-    const o = loadOffer()
+    // Nothing saved: no bonus, never the sample offer's (it took a bonus nobody typed off the pay).
+    const o = hasSavedOffer() ? loadOffer() : BLANK_OFFER
     setTemplate(o)
     const saved = readJson<Draft | null>(STORAGE_KEY, null)
     // An offer saved in the Decoder is the visitor's own outside offer; nothing else is invented.
