@@ -91,6 +91,12 @@ describe('a negative amount puts the sign outside the rupee symbol', () => {
     expect(formatINR(0)).toBe('₹0')
   })
 
+  it('formatINR never prints a negative zero', () => {
+    // Form 16 check: no tax and no TDS gave "with ₹-0 of slack".
+    expect(formatINR(-0)).toBe('₹0')
+    expect(formatINR(-0.4)).toBe('₹0')
+  })
+
   it('formatCompact falls through to the same rule', () => {
     expect(formatCompact(-500)).toBe('-₹500')
   })

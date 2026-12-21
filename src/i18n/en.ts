@@ -903,9 +903,10 @@ export const en: Record<string, string> = {
   'form16-shock.title': 'Two-job tax check',
   'form16-shock.desc': 'See if two employers in one year leave you owing tax, before March.',
   'form16-shock.formTitle': 'This FY, two Form-16s',
-  'form16-shock.e1gross': 'First employer: taxable salary',
+  'form16-shock.e1gross': 'First employer: gross salary',
   'form16-shock.e1tds': 'First employer: TDS',
-  'form16-shock.e2gross': 'Second employer: taxable salary',
+  'form16-shock.e2gross': 'Second employer: gross salary',
+  'form16-shock.grossHint': 'Before the standard deduction. This tool takes off one standard deduction itself.',
   'form16-shock.e2tds': 'Second employer: TDS',
   'form16-shock.verdict.owe':
     'After combining, about {amount} may still be due. Hand Form No. 122 (old Form 12B) to employer 2 in month 1.',

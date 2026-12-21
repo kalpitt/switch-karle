@@ -113,6 +113,15 @@ describe('esopReality — annual vest cadence', () => {
     expect(monthly.vestTable.find((row) => row.month === 24)?.vestedShares).toBe(1_000)
   })
 
+  it('is fully vested at the end month even when that is not a whole number of years', () => {
+    // Hand check: "fully vests by 18 months" means all 1,000 shares at month 18.
+    // Two rounded tranches with one anniversary passed had shown 500.
+    const r = esopReality({ ...base, cliffMonths: 6, vestMonths: 18, vestCadence: 'annual' })
+    const at = (month: number) => r.vestTable.find((row) => row.month === month)?.vestedShares
+    expect(at(12)).toBe(500)
+    expect(at(18)).toBe(1_000)
+  })
+
   it('defaults to the monthly reading when no cadence is given', () => {
     const implicit = esopReality(base)
     const explicit = esopReality({ ...base, vestCadence: 'monthly' })
