@@ -21,7 +21,7 @@ import {
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
+import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -108,12 +108,12 @@ function Body() {
   const t = useT()
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(FIXTURE)
-  const [template, setTemplate] = useState<OfferInput>(DEFAULT_OFFER)
+  const [template, setTemplate] = useState<OfferInput>(BLANK_OFFER)
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    const offer = loadOffer()
-    setTemplate(offer)
+    // Nothing saved: no bonus, never the sample offer's (it took a bonus nobody typed off the pay).
+    setTemplate(hasSavedOffer() ? loadOffer() : BLANK_OFFER)
     const saved = readJson<SavedDraft | null>(STORAGE_KEY, null)
     setDraft(migrateDraft(saved) ?? fromDecoder())
     setHydrated(true)
