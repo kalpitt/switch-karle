@@ -1,6 +1,7 @@
 # Gates pull requests. pages.yml runs the same checks again before deploying,
 # which is deliberate: this one stops a bad PR from being merged, that one stops
-# a bad merge from reaching production. Keep the two step lists in sync.
+# a bad merge from reaching production. Both run scripts/check.sh. The job names "check" and
+# "e2e" are required checks on GitHub: renaming one makes every merge wait forever.
 name: CI
 
 on:
@@ -24,26 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: npm run check:base
-      - run: npm run check:seo
-      - run: npm run check:csp
-      - name: No private machine paths in tracked files
-        # This repo is public. A home-directory path discloses the macOS
-        # username, the machine layout, and the names of private repos.
-        # AGENTS.md carried one for months before an audit caught it on
-        # 2026-08-29. Voice has the same gate in its publish script; this
-        # repo had nothing.
-        run: |
-          if git grep -nE '(^|[[:space:]"'"'"'`(=])/(Users|home)/[A-Za-z0-9._-]+/' \
-               -- . ':(exclude).github/workflows/ci.yml'; then
-            echo "::error::Private machine path in a tracked file. Remove it."
-            exit 1
-          fi
-          echo "No private machine paths found."
+      - run: scripts/check.sh fast
 
   # Browser tests (e2e/): every page in both languages loads with no errors,
   # plus the main journeys. A separate job so a failure says which kind it is.
@@ -59,8 +41,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e
+      - run: scripts/check.sh e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

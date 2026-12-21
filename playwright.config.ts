@@ -7,6 +7,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4321
+// Only for sandboxes whose Chromium doesn't match this Playwright; scripts/check.sh sets it.
+const executablePath = process.env.PW_CHROMIUM_EXECUTABLE
 
 export default defineConfig({
   testDir: 'e2e',
@@ -18,6 +20,7 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
+    launchOptions: executablePath ? { executablePath } : {},
   },
   projects: [
     {

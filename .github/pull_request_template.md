@@ -9,6 +9,6 @@
 - [ ] `PRODUCT.md`, `ROADMAP.md` and `PRIVACY.md` untouched (if touched: this is a direction pull request and nothing else is in it; a change to what data is stored or sent, or to `PRIVACY.md`'s rule, waits for Kalpit)
 - [ ] An owner decision this acts on is recorded in `docs/DECISIONS.md`
 - [ ] `docs/ARCHITECTURE.md` or `DEPLOY.md` updated if routes, storage, the service worker or deploys changed
-- [ ] All checks in `AGENTS.md` ("Commands") pass
+- [ ] `scripts/check.sh` passes
 
 ## Checks run
