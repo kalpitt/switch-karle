@@ -10,6 +10,20 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-18 — Look at rivals first, and five next steps reviewed with Gemini
+
+**Asked by Kalpit** (2026-12-18, in chat: "Just make sure UX is paramount we do
+not just want to build features blindly. We will use gemini on my Macbook to
+review every updated feature as for the actual user experience."). Five
+next steps, built in order, one draft pull request each, each waiting for his
+Gemini review of the last: this rule, follow-up dates in the tracker, a whole
+offer letter check, an interview practice round, and plainer search wording on
+the in-hand pages. The list and each pass mark are in `ROADMAP.md`. The first
+step is a working rule in `AGENTS.md`: before a new tool or a big change to
+one, a half-page note in `docs/rivals/<tool>.md` on the top three rivals, what
+each does better, the idea to copy and how ours wins. Rivals are named in those
+notes only, never on the site. The first note is the tracker's.
+
 ## 2026-12-17 — Resigning before an offer gets an answer on the leaving step
 
 **Asked by Kalpit** (2026-12-17, in chat, about the gaps left from the
