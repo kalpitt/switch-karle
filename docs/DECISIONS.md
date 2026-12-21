@@ -10,6 +10,17 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-22 — One check command, core rules in the repo, a worked example per money tool
+
+Kalpit approved the setup plan for Opus 5.6 and Sonnet 5.6. Here it means:
+
+- `scripts/check.sh` is the one home for the gates. CI and the deploy run it.
+- `AGENTS.md` carries the five core rules, because cloud sessions can't read
+  the owner's own rules file. The start-up script that tried to is gone.
+- Each tax or money tool gets a browser test that types a worked example and
+  checks the rupee figure. The 20 December mistakes had passed every test.
+- The cold read runs on the current Sonnet at medium effort.
+
 ## 2026-12-17 — Resigning before an offer gets an answer on the leaving step
 
 **Asked by Kalpit** (2026-12-17, in chat, about the gaps left from the

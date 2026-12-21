@@ -6,9 +6,9 @@
 ## How a deploy happens
 
 Merging to `main` deploys. `.github/workflows/pages.yml` ("Deploy to GitHub
-Pages (switchkarle.fyi)") runs on every push to `main`: it re-runs every check
-from `ci.yml` (lint, typecheck, tests, build, `check:base`, `check:seo`,
-`check:csp`, the private-path scan), uploads `dist/` and deploys it. Then its
+Pages (switchkarle.fyi)") runs on every push to `main`: it runs
+`scripts/check.sh fast` (every check from `ci.yml` except the browser tests),
+uploads `dist/` and deploys it. Then its
 `smoke` job opens the live site (see below). It can also be started by hand:
 Actions → "Deploy to GitHub Pages (switchkarle.fyi)" → Run workflow.
 

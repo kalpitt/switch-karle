@@ -5,7 +5,7 @@
 # a reviewer started inside the repo inherits AGENTS.md and already knows what
 # the site is. Project memory is switched off for the same reason.
 set -euo pipefail
-SHOTS="$(cd "$1" && pwd)"; MODEL="${2:-claude-sonnet-5-5}"; EFFORT="${EFFORT:-low}"
+SHOTS="$(cd "$1" && pwd)"; MODEL="${2:-sonnet}"; EFFORT="${EFFORT:-medium}"
 KIT="$(cd "$(dirname "$0")" && pwd)"; OUT="$SHOTS/verdicts"; mkdir -p "$OUT"
 case "$SHOTS" in *switch-karle*) echo "Shots folder is inside the repo. Use a folder outside it."; exit 1;; esac
 if [ -e "$SHOTS/CLAUDE.md" ] || [ -e "$SHOTS/AGENTS.md" ]; then echo "Remove CLAUDE.md / AGENTS.md from the shots folder."; exit 1; fi
