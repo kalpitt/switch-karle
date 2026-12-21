@@ -1224,6 +1224,18 @@ test('notice buyout: leaving on or after the notice end says there is nothing to
   await expect(box.getByRole('button')).toHaveCount(0)
 })
 
+test('bonus clawback: a day short of the window does not read as the full window', async ({ page }) => {
+  await open(page, '/bonus-clawback/')
+  await page.getByLabel('Joining bonus').fill('200000')
+  await page.getByLabel('Must stay').fill('12')
+  await page.getByLabel('Bonus credited on').fill('2026-01-31')
+  await page.getByLabel('Planned last working day').fill('2027-01-30')
+  await page.getByLabel('Notice period').fill('60')
+  await page.getByLabel('Taxable income without the bonus').fill('1500000')
+  // 11.97 months served: the full bonus is repaid, so the line must not say 12.0.
+  await expect(page.getByText('11.9 months served against a 12-month window.')).toBeVisible()
+})
+
 test('offer comparison names no winner while an offer is still blank', async ({ page }) => {
   await open(page, '/offer-comparison/')
   const ctc = page.getByLabel('Total CTC')
