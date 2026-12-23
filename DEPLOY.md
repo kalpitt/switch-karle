@@ -27,8 +27,11 @@ Settings that make this work (already done):
    - **Always Use HTTPS** on.
    - Browser Cache TTL **Respect Existing Headers**, so a deploy is not hidden
      behind a four-hour cache.
-   - A cache rule for paths starting `/_astro/`: edge and browser TTL one
-     year. Those file names change whenever their content does.
+   - A cache rule for paths starting `/_astro/` (field URI Path): browser TTL
+     one year, overriding the origin. Those file names change whenever their
+     content does. Edge TTL follows the origin's cache-control header, with
+     Cloudflare's default when there is none, so an error answer for a file
+     missing during a deploy is not kept at the edge for a year.
    - **Off, and they stay off:** Web Analytics (it adds a script to every
      page; `AGENTS.md` rule 5 and `PRIVACY.md` rule out analytics), Rocket
      Loader, Zaraz, Email Address Obfuscation. Each one injects a script the
