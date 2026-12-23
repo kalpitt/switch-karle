@@ -48,6 +48,7 @@ contradicting roadmaps in a single day.
 | What is this, who is it for, what does it do at each stage | `PRODUCT.md` |
 | What do we build next | `ROADMAP.md` |
 | How do agents work here | `AGENTS.md` |
+| How does it look (colours, type, spacing, components) | `DESIGN.md` |
 | How does the code work | `docs/ARCHITECTURE.md` |
 | What was decided, when, and why | `docs/DECISIONS.md` |
 | What do we promise about data | `PRIVACY.md` |
