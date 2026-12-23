@@ -5,6 +5,7 @@ import {
   HANDOFF_STORAGE_KEY,
   consumeHandoff,
   loadOffer,
+  offerAtCtc,
   saveOffer,
   writeHandoff,
 } from './defaults'
@@ -172,5 +173,22 @@ describe('defaults and handoff', () => {
     writeHandoff({ to: 'decoder', at: fiveMinOneSecAgo, ctcAnnual: 4_200_000 })
     expect(consumeHandoff('decoder')).toBeNull()
     expect(mem.getItem(HANDOFF_STORAGE_KEY)).toBeNull()
+  })
+})
+
+describe('offerAtCtc', () => {
+  const saved = { ...DEFAULT_OFFER, ctcAnnual: 2_400_000, variableAnnual: 400_000, basicPercent: 45 }
+
+  it('keeps the saved offer whole at its own CTC', () => {
+    expect(offerAtCtc(saved, 2_400_000)).toBe(saved)
+  })
+
+  it('keeps the structure but not the bonus at any other CTC', () => {
+    const counter = offerAtCtc(saved, 2_000_000)
+    expect(counter.ctcAnnual).toBe(2_000_000)
+    expect(counter.variableAnnual).toBe(0)
+    expect(counter.basicPercent).toBe(45)
+    expect(counter.esop).toBeUndefined()
+    expect(counter.joiningBonus).toBeUndefined()
   })
 })

@@ -34,6 +34,17 @@ export const DEFAULT_OFFER: OfferInput = {
  */
 export const BLANK_OFFER: OfferInput = { ...DEFAULT_OFFER, ctcAnnual: 0, variableAnnual: 0 }
 
+/**
+ * The saved offer's structure (basic %, HRA, PF, state) applied to another CTC.
+ * Its bonus, ESOP value and joining bonus belong to that offer's CTC alone: a counter-offer
+ * or any other figure typed beside it keeps none of them. Taking the saved offer's ₹4L
+ * bonus off a ₹20L counter read the counter ₹24,191 a month short (2026-12-24).
+ */
+export function offerAtCtc(template: OfferInput, ctcAnnual: number): OfferInput {
+  if (ctcAnnual === template.ctcAnnual) return template
+  return { ...template, ctcAnnual, variableAnnual: 0, esop: undefined, joiningBonus: undefined }
+}
+
 /** True when the visitor has saved an offer in the Decoder. Reads only; arms nothing. */
 export function hasSavedOffer(): boolean {
   try {
