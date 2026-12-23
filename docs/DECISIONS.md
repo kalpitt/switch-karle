@@ -17,7 +17,7 @@ product, learning from the big public design guides but with our own rules. Here
 it is `DESIGN.md` at the root, added to the "One home per fact" table. It writes
 down the passbook look as it already is and adds a block of house rules that is
 the same in all his products. `PRODUCT.md` still wins where the two differ. No
-page changed. What doesn't meet the rules yet is listed at the end of the file.
+page changed. The gaps found so far are listed at the end of the file.
 
 ## 2026-12-22 — One check command, core rules in the repo, a worked example per money tool
 

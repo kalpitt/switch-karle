@@ -11,7 +11,7 @@ Read this before you change anything a visitor sees. It is the one home for how 
 <!-- Same block in every product's design file. Source: governance/design/house-rules.md in Kalpit's rules repo. Change it there first, then copy it here word for word. -->
 Our own rules, learned from Apple, Google, Microsoft, IBM, Atlassian and Ant Design. Sizes are px on the web, dp on Android and pt on the Mac.
 
-1. **This product's look comes first.** Follow the rest of this file. Never bring in another company's components, colours or style.
+1. **This product's look comes first.** Follow the rest of this file. Never bring in another company's components, colours or style, unless this file names them as the base.
 2. **Use the values that exist.** A new size, colour, corner or shadow needs a reason in the PR. If two places need it, add it to this file.
 3. **Spacing comes from one scale:** 4, 8, 12, 16, 20, 24, 32, 48, 64. Use 2 only for fine alignment inside a control. Go for 4 to 8 inside a control, 12 to 16 between items in a group, 24 to 32 between groups, and 48 to 64 between page sections. Related things sit closer together than unrelated things.
 4. **Few text sizes.** Use only the sizes listed in this file. Text people need to read is never below 12 on the web, 14 on Android or 11 on the Mac.
@@ -47,8 +47,8 @@ Light only.
 | `card`, `paper` | White for the page and cards. `paper` for table heads, bands and switched-off parts |
 | `line`, `line-strong` | Hairlines and the edge of a secondary button. Never the only edge of a field |
 | `field` | The border of a field or a switched-off switch |
-| `saffron`, `saffron-strong` | Active link, focus ring, chart marker, the end date |
-| `saffron-bright` | Marks with no text. Never under text or as text |
+| `saffron`, `saffron-strong` | Text links, focus ring, the chosen option |
+| `saffron-bright` | Marks with no text: the line under the active tab, the end-date marker. Never under text or as text |
 | `leaf` | Money gained |
 | `alarm` | Money lost, and errors |
 | `amberflag` | A real caution, not a tip |
@@ -58,7 +58,7 @@ Gain, loss and caution always carry a word or an icon as well.
 
 ## Text
 
-Bricolage for page titles and the wordmark, Inter for the rest, Noto Sans Devanagari for Hindi. Figures use `tnum`, so digits line up.
+Bricolage for page titles, section titles and the wordmark, Inter for the rest, Noto Sans Devanagari for Hindi. Figures use `tnum`, so digits line up.
 
 | Use | Size |
 |---|---|
@@ -70,16 +70,16 @@ Bricolage for page titles and the wordmark, Inter for the rest, Noto Sans Devana
 | Buttons, dense body text | 15px |
 | Labels, links in lists | 14px |
 | Hints and notes | 13px |
-| Tags only | 12px |
+| Tags, the receipt, chart labels | 12px |
 
-**Hindi is the same design.** Hindi runs longer and taller, so check every screen in both languages before it ships. No fixed heights, no text cut off, and no letter-spacing on Hindi.
+**Hindi is the same design.** Hindi runs longer and taller, so check every screen in both languages before it ships. No fixed heights, no text cut off, and no letter-spacing on Hindi. Small text is a step larger in Hindi: 12px shows as 13px, and 13px as 14px. `index.css` does this by class name.
 
 ## Layout and corners
 
 - The page is at most `max-w-6xl` wide, with 16px side margins on a phone and 24px from `sm` up. Reading text stays under 65 characters a line.
 - On a phone: question first, then the answer, then the details. On a wide screen the form and the answer sit side by side.
 - Corners: 6px for controls (`rounded-xl`), 10px for cards (`rounded-2xl`), pills for status tags only.
-- Cards in the page have a `line` border and no shadow. Shadows are for menus and the search palette.
+- Cards in the page have a `line` border and no shadow. Shadows are for things that float over the page: menus, dialogs, notices and the search palette.
 
 ## Components
 
@@ -96,5 +96,8 @@ They are in `src/components/ui.tsx` and `buttonClass.ts`. Use them before you wr
 
 Fix these when you touch the part, or when Kalpit asks. Delete the line once it is done.
 
-- `index.css` defines named text sizes (`text-title`, `text-body` and so on) and no page uses them. Pages write sizes by hand, such as `text-[14px]`, and there are more than 20 different ones. The table above lists the sizes to keep. Next time the type is touched, set the named sizes to this table and use the names.
+- `index.css` defines named text sizes (`text-title`, `text-body` and so on) and no page uses them. Pages write sizes by hand, such as `text-[14px]`, and there are more than 20 different ones. The table above lists the sizes to keep. Next time the type is touched, set the named sizes to this table and use the names. Move the Hindi size rules at the bottom of `index.css` to the new names in the same change, or Hindi text shrinks.
 - The tag in `ToolRow.tsx` is 11px. The floor is 12px.
+- Several small buttons in `Tracker.tsx` are only 24px tall, against 44px, and some corners there are not 6 or 10px.
+- The update notice in `Base.astro` has a saffron button. Main buttons are ink.
+- `fix-my-profile` has pill-shaped buttons. Pills are for status tags.
