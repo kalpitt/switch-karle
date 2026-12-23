@@ -162,14 +162,14 @@ Shipped, kept here so they are not proposed again:
 - **When an offer goes cold.** The `offer-goes-cold` tool.
 - **Surviving the first 90 days.** PF transfer, BGV prep, tax declaration and
   the two-Form-16 shock all ship.
+- **Cloudflare in front of the site.** Required checks on `main` and
+  Cloudflare are on since 2026-11-13, Web Analytics is off, and `/_astro/`
+  files carry a one-year browser cache (live headers checked 2026-12-23).
 
 ## Waiting on Kalpit
 
 - **The ten-person test**: picking the ten people and sending the link. His
   own review of the site runs alongside it. See Now.
-- **Two Cloudflare settings.** Required checks on `main` and Cloudflare in
-  front of the site are on since 2026-11-13. Still to fix: Web Analytics must
-  be off, and the `/_astro/` cache rule needs a one-year browser TTL.
 
 ## Not doing
 
