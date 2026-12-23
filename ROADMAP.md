@@ -167,9 +167,10 @@ Shipped, kept here so they are not proposed again:
 
 - **The ten-person test**: picking the ten people and sending the link. His
   own review of the site runs alongside it. See Now.
-- **Two Cloudflare settings.** Required checks on `main` and Cloudflare in
-  front of the site are on since 2026-11-13. Still to fix: Web Analytics must
-  be off, and the `/_astro/` cache rule needs a one-year browser TTL.
+- **One Cloudflare setting.** Required checks on `main` and Cloudflare in
+  front of the site are on since 2026-11-13, and Web Analytics is off (the live
+  pages carry no analytics script, checked 2026-12-23). Still to fix: the
+  `/_astro/` cache rule needs a one-year browser TTL.
 
 ## Not doing
 
