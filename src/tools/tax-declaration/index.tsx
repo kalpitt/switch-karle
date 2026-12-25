@@ -22,6 +22,7 @@ import { STATE_NAMES } from '../../engine/professionalTax'
 import type { OfferInput, StateCode } from '../../engine/types'
 import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
+import { cityChoicesFor, cityFromLegacyMetro, cityOnStateChange, isHraMetro, normaliseCity, type CityChoice } from '../../engine/city'
 import { withLang } from '../../lib/langPath'
 import { useLang, useT, type Lang } from '../../i18n'
 
@@ -75,6 +76,10 @@ function Body() {
   const verdict = t(result.recommendedRegime === 'new' ? 'tax-declaration.verdict.new' : 'tax-declaration.verdict.old')
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const old = offer.old ?? EMPTY_OLD
+  // Offers saved before the city field only carry the metro on/off answer.
+  const city = offer.city !== undefined ? normaliseCity(offer.state, offer.city) : cityFromLegacyMetro(offer.state, old.metro)
+  const setCity = (state: StateCode, next: CityChoice) =>
+    setOffer((o) => ({ ...o, state, city: next, old: { ...(o.old ?? EMPTY_OLD), metro: isHraMetro(state, next) } }))
   const states = (Object.keys(STATE_NAMES) as StateCode[]).map((s) => ({ value: s, label: t(`state.${s}`) }))
 
   const copyText = [
@@ -151,8 +156,19 @@ function Body() {
         <Select
           label={t('tax-declaration.state')}
           value={offer.state}
-          onChange={(v) => setOffer((o) => ({ ...o, state: v }))}
+          onChange={(v) => setCity(v, cityOnStateChange(v, city))}
           options={states}
+        />
+        {/* Without a city the rent limb was always 40% of basic, Bengaluru included (Rule 279(1)(c)). */}
+        <Select
+          label={t('city.label')}
+          hint={t('city.hint')}
+          value={city}
+          onChange={(v) => setCity(offer.state, v)}
+          options={cityChoicesFor(offer.state).map((c) => ({
+            value: c,
+            label: c === 'other' ? t('city.other', { state: t(`state.${offer.state}`) }) : t(`city.${c}`),
+          }))}
         />
         <Toggle
           label={t('tax-declaration.hra')}

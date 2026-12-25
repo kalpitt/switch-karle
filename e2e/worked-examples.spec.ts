@@ -165,3 +165,18 @@ test('tax declaration: HRA exemption outside the metros, and the cheaper regime'
   await expect(hero(page)).toContainText('New regime')
   await expect(page.locator('main')).toContainText('₹2,88,000/year')
 })
+
+// Old-regime rent exemption, Rule 279(1)(c): least of HRA received, rent less 10% of basic, and
+// 50% of basic in the eight cities (40% elsewhere). 18L CTC, no bonus: basic 40% = 7,20,000; HRA
+// 50% of basic = 3,60,000. Rent 40,000 a month = 4,80,000, less 72,000 = 4,08,000. Bengaluru:
+// least is 3,60,000. Elsewhere in Karnataka: 40% of basic, 2,88,000. With no city box the tool
+// always used the 40% figure.
+test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => {
+  await open(page, '/tax-declaration/')
+  await type(page, { 'CTC driving these numbers': '1800000', 'Monthly rent (old-regime HRA)': '40000' })
+  const city = page.getByLabel('Work city', { exact: true })
+  await city.selectOption('other')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹2,88,000/year.')).toBeVisible()
+  await city.selectOption('bengaluru')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
+})
