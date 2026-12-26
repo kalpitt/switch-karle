@@ -903,9 +903,9 @@ export const hiSuite: Record<string, string> = {
     'Original degrees रखना आमतौर पर unlawful restraint माना जाता है। Originals न दें। (यह किसी lawyer का substitute नहीं है।)',
   'bond-scanner.flag.post-exit-noncompete':
     'Post-employment non-competes आमतौर पर Contract Act s.27 के तहत void होते हैं। Employment के दौरान वाला सवाल अलग है।',
-  'bond-scanner.flag.training-bond': 'Bond की रक़म एक ceiling है, price नहीं: employer को फिर भी असली training और actual loss दिखाना होता है। *Sicpa India v. Manas Pratim Deb* (Delhi HC, 2011) में “training” trips असल में business trips थीं, और bond की रक़म enforce नहीं हुई। Letter में लिखा number अपने-आप बकाया नहीं हो जाता। Minimum-service bond सिर्फ़ इसलिए void नहीं होता कि वह resign करने की आज़ादी सीमित करता है: Supreme Court ने *Vijaya Bank v. Prashant Narnaware* (2025) में 3 साल, ₹2 lakh का bond सही माना। पूरी रक़म देनी है या नहीं, यह अब भी actual loss पर टिका है — किसी lawyer से confirm करें।',
+  'bond-scanner.flag.training-bond': 'Bond की रक़म एक ceiling है, price नहीं: employer को फिर भी असली training और actual loss दिखाना होता है। Sicpa India v. Manas Pratim Deb (Delhi HC, 2011) में “training” trips असल में business trips थीं, और bond की रक़म enforce नहीं हुई। Letter में लिखा number अपने-आप बकाया नहीं हो जाता। Minimum-service bond सिर्फ़ इसलिए void नहीं होता कि वह resign करने की आज़ादी सीमित करता है: Supreme Court ने Vijaya Bank v. Prashant Narnaware (2025) में 3 साल, ₹2 lakh का bond सही माना। पूरी रक़म देनी है या नहीं, यह अब भी actual loss पर टिका है — किसी lawyer से confirm करें।',
   'bond-scanner.flag.liquidated-damages':
-    'Liquidated damages एक ceiling हैं; जहाँ loss साबित किया जा सकता है, वहाँ actual loss का proof फिर भी चाहिए (*Kailash Nath Associates v. DDA*, Supreme Court, 2015)। यह fact-specific है — किसी lawyer से confirm करें।',
+    'Liquidated damages एक ceiling हैं; जहाँ loss साबित किया जा सकता है, वहाँ actual loss का proof फिर भी चाहिए (Kailash Nath Associates v. DDA, Supreme Court, 2015)। यह fact-specific है — किसी lawyer से confirm करें।',
   'bond-scanner.flag.probation-extend':
     'Discretion पर extendable probation का मतलब है confirmation कोई पक्की date नहीं है। Max extension writing में लें।',
   'bond-scanner.disclaimer':

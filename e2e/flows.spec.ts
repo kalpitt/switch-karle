@@ -1267,6 +1267,20 @@ test.describe('keyboard on a desktop', () => {
   })
 })
 
+// Case names were wrapped in markdown asterisks that nothing renders: "(*Kailash Nath ... v. DDA*".
+for (const path of ['/bond-scanner/', '/hi/bond-scanner/']) {
+  test(`bond scanner (${path}): case names show without asterisks`, async ({ page }) => {
+    await open(page, path)
+    await page.locator('textarea').fill(
+      'You must serve 24 months. A training bond of Rs. 2,00,000 applies if you leave earlier, payable as liquidated damages.',
+    )
+    const result = page.locator('[data-tool]')
+    await expect(result).toContainText('Kailash Nath Associates v. DDA')
+    await expect(result).toContainText('Sicpa India v. Manas Pratim Deb')
+    await expect(result).not.toContainText('*')
+  })
+}
+
 // A rupee CTC typed into the decoder's lakhs box read as "1800000 LPA": crores a month.
 for (const [path, label, warning] of [
   ['/decoder/', 'Total CTC', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.'],
