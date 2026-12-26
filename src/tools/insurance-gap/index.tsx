@@ -79,7 +79,9 @@ function Body() {
         <ResultHero
           waiting={waiting ? t('wait.insurance-gap') : undefined}
           label={t('hero.insurance-gap')}
-          value={String(result?.uncovered ? result.uncoveredDays : 0)}
+          // The days without group cover are the same with a personal floater; the floater changes
+          // the colour and the verdict, not the count (it read 0 for a 14-day gap, 2026-12-26).
+          value={String(result?.uncoveredDays ?? 0)}
           unit={` ${t('unit.days')}`}
           verdict={verdict}
           tone={result?.uncovered ? 'alarm' : 'leaf'}

@@ -1311,3 +1311,16 @@ for (const [path, label, warning] of [
     await expect(page.getByText(warning)).toHaveCount(0)
   })
 }
+
+// With a personal floater the gap still has its days without group cover; it read 0 (2026-12-26).
+test('insurance gap: a personal floater does not turn a 14-day gap into 0 days', async ({ page }) => {
+  await open(page, '/insurance-gap/')
+  const dates = page.locator('[data-tool] input[type=date]')
+  await dates.nth(0).fill('2027-01-31')
+  await dates.nth(1).fill('2027-02-15')
+  const hero = page.locator('[data-result-hero]')
+  await expect(hero).toContainText('14 days without cover after')
+  await page.getByRole('switch', { name: /personal/ }).click()
+  await expect(hero).toContainText('14 days between jobs, but you already have personal cover.')
+  await expect(hero.getByText(/^0 days$/)).toHaveCount(0)
+})
