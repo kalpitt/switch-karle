@@ -1278,5 +1278,17 @@ for (const path of ['/bond-scanner/', '/hi/bond-scanner/']) {
     await expect(result).toContainText('Kailash Nath Associates v. DDA')
     await expect(result).toContainText('Sicpa India v. Manas Pratim Deb')
     await expect(result).not.toContainText('*')
+// A rupee CTC typed into the decoder's lakhs box read as "1800000 LPA": crores a month.
+for (const [path, label, warning] of [
+  ['/decoder/', 'Total CTC', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.'],
+  ['/hi/decoder/', null, 'यह box lakh (LPA) में है। ₹18,00,000 सालाना के लिए 18 लिखें।'],
+] as const) {
+  test(`decoder (${path}): a rupee figure in the lakhs box is pointed out`, async ({ page }) => {
+    await open(page, path)
+    const ctc = label ? page.getByLabel(label, { exact: true }) : page.locator('[data-tool] input[type=number]').first()
+    await ctc.fill('1800000')
+    await expect(page.getByText(warning)).toBeVisible()
+    await ctc.fill('18')
+    await expect(page.getByText(warning)).toHaveCount(0)
   })
 }
