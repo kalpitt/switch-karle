@@ -138,6 +138,27 @@ describe('estimateFnF', () => {
     expect(r.retrenchment).toEqual({ eligible: true, years: 7, compensation: 122_500, noticePay: 35_000 })
   })
 
+  it('adds leave at basic / 30 a day and takes off unpaid leave and recoveries', () => {
+    // Leave: 18 x 35,000 / 30 = 21,000 exactly.
+    // Unpaid leave: 2 x 85,000 / 30 = 5,666.67 -> 5,667, taken off.
+    // Recovery: 5,000, taken off.
+    // Total: 32,903 + 1,41,346 + 21,000 - 5,667 - 5,000 = 1,84,582.
+    const r = estimateFnF({
+      ...NEHA,
+      leaveDays: 18,
+      unpaidLeaveDays: 2,
+      recoveries: [{ id: 'laptop', label: 'Laptop', amount: 5_000, kind: 'deduction' as const }],
+    })
+    expect(r.lines).toEqual([
+      { id: 'salary-final-month', amount: 32_903 },
+      { id: 'gratuity', amount: 141_346 },
+      { id: 'leave-encashment', amount: 21_000 },
+      { id: 'unpaid-leave', amount: -5_667 },
+      { id: 'laptop', amount: -5_000 },
+    ])
+    expect(r.total).toBe(184_582)
+  })
+
   it('under five years: gratuity is ₹0 and the total is the final month alone', () => {
     // Joined 16 Jan 2023, last day 12 Dec 2026: 3 completed years, short of
     // 4 years plus 190 working days. Gratuity 0, payable years 0.

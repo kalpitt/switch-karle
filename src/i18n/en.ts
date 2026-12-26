@@ -1214,6 +1214,7 @@ export const en: Record<string, string> = {
   'insurance-gap.join': 'New join date',
   'insurance-gap.personal': 'I already have a personal / parent floater',
   'insurance-gap.verdict.none': 'Next-day join. Group cover hands off with no calendar gap.',
+  'insurance-gap.verdict.overlap': 'No gap in cover: you join on or before your last working day. Read the PF note below.',
   'insurance-gap.verdict.gap': '{days} days without cover after {lwd}. Group mediclaim stops that evening.',
   'insurance-gap.verdict.gapOne': '1 day without cover after {lwd}. Group mediclaim stops that evening.',
   'insurance-gap.verdict.covered': '{days} days between jobs, but you already have personal cover.',

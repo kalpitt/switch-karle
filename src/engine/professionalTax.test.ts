@@ -17,4 +17,20 @@ describe('professional tax table', () => {
     expect(PROFESSIONAL_TAX_ANNUAL.KA).toBe(2_500)
     expect(PT_AMOUNT_UNVERIFIED).not.toContain('KA')
   })
+
+  // Hand-derived from the primary schedules cited in professionalTax.ts (checked 2026-10-24).
+  it('Tamil Nadu is Chennai’s top slab: ₹1,250 per half-year × 2 = ₹2,500 (not the pre-2018 ₹2,190)', () => {
+    expect(PROFESSIONAL_TAX_ANNUAL.TN).toBe(1_250 * 2)
+  })
+
+  // Checked 2026-11-28 against the primary texts cited in professionalTax.ts.
+  it('Odisha has no professional tax from 1 April 2026 (Ordinance 02 of 2026)', () => {
+    expect(PROFESSIONAL_TAX_ANNUAL.OD).toBe(0)
+    expect(PT_AMOUNT_UNVERIFIED).not.toContain('OD')
+  })
+
+  it('Bihar top slab (income above ₹10 lakh) is ₹2,500 and is no longer unverified', () => {
+    expect(PROFESSIONAL_TAX_ANNUAL.BR).toBe(2_500)
+    expect(PT_AMOUNT_UNVERIFIED).not.toContain('BR')
+  })
 })

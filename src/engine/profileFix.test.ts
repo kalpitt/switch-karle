@@ -82,3 +82,14 @@ Plant Operations Lead, an auto parts maker (2019 - 2025)
     expect(removed.find((r) => r.kind === 'address')).toBeTruthy()
   })
 })
+
+describe('cleanResume: names that are not on the first line alone', () => {
+  const WORK = `Technology Analyst, an IT services company (2020 - 2025)
+- Built 12 Power BI dashboards used by the risk team.`
+
+  it('finds the name after a heading, using the email address', () => {
+    const { text, removed } = cleanResume(`RESUME\nPriya Nair\npriyanair88@example.com\n${WORK}\n\n(Priya Nair)`)
+    expect(text).not.toMatch(/priya|nair/i)
+    expect(removed[0]).toEqual({ kind: 'name', count: 1 })
+  })
+})

@@ -83,6 +83,13 @@ describe('updateApplication', () => {
     expect(updated[0]).toMatchObject({ id: orig.id, company: 'Acme', role: 'Staff SDE', stage: 'interviewing' })
     expect(updated[0].updatedAt >= orig.updatedAt).toBe(true)
   })
+
+  it('leaves other applications untouched', () => {
+    let list = addApplication([], { company: 'A', role: 'Dev' })
+    list = addApplication(list, { company: 'B', role: 'PM' })
+    const updated = updateApplication(list, list[0].id, { company: 'A Prime' })
+    expect(updated[1]).toEqual(list[1])
+  })
 })
 
 describe('removeApplication', () => {
@@ -135,6 +142,16 @@ describe('mergeApplications (pure list transform)', () => {
     expect(merged).toHaveLength(2)
     expect(merged[0]).toEqual(newerAppA)
     expect(merged[1]).toEqual(appB)
+  })
+
+  it('an id only in the incoming list is appended', () => {
+    const current = [appA, appB]
+    const incoming = [appC]
+    const merged = mergeApplications(current, incoming)
+    expect(merged).toHaveLength(3)
+    expect(merged[0]).toEqual(appA)
+    expect(merged[1]).toEqual(appB)
+    expect(merged[2]).toEqual(appC)
   })
 
   it('an id only in the current list survives', () => {

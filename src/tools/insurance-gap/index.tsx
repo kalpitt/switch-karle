@@ -59,16 +59,18 @@ function Body() {
   const verdict =
     !result
       ? t('insurance-gap.verdict.none')
-      : result.uncoveredDays === 0
-        ? t('insurance-gap.verdict.none')
-        : result.uncovered
-          ? t(result.uncoveredDays === 1 ? 'insurance-gap.verdict.gapOne' : 'insurance-gap.verdict.gap', {
-              days: result.uncoveredDays,
-              lwd: formatLongDate(result.groupCoverEndsOn, lang),
-            })
-          : t(result.uncoveredDays === 1 ? 'insurance-gap.verdict.coveredOne' : 'insurance-gap.verdict.covered', {
-              days: result.uncoveredDays,
-            })
+      : result.joinOverlapsLwd
+        ? t('insurance-gap.verdict.overlap')
+        : result.uncoveredDays === 0
+          ? t('insurance-gap.verdict.none')
+          : result.uncovered
+            ? t(result.uncoveredDays === 1 ? 'insurance-gap.verdict.gapOne' : 'insurance-gap.verdict.gap', {
+                days: result.uncoveredDays,
+                lwd: formatLongDate(result.groupCoverEndsOn, lang),
+              })
+            : t(result.uncoveredDays === 1 ? 'insurance-gap.verdict.coveredOne' : 'insurance-gap.verdict.covered', {
+                days: result.uncoveredDays,
+              })
 
   return (
     <div data-tool="insurance-gap" data-asking={asking ? '' : undefined} className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr] lg:grid-rows-[auto_1fr] lg:items-start">
