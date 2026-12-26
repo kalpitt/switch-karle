@@ -1380,6 +1380,7 @@ export const en: Record<string, string> = {
     'CTC and notice period carried from a tracker card. Everything else is from the offer you last saved here, so check it before you trust the result.',
   'decoder.field.ctc.label': 'Total CTC',
   'decoder.field.ctc.labelHint': 'Yearly CTC from your offer or appraisal letter, variable included.',
+  'decoder.field.ctc.inLakhs': 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.',
   'decoder.field.variable.label': 'Variable in CTC',
   'decoder.field.variable.labelHint': 'Performance bonus inside CTC, not the joining bonus. 0 if none.',
   'decoder.field.basic.label': 'Basic',
