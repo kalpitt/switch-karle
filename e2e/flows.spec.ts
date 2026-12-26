@@ -1311,3 +1311,13 @@ for (const [path, label, warning] of [
     await expect(page.getByText(warning)).toHaveCount(0)
   })
 }
+
+// Picking Delhi as the new state chose "Elsewhere in Delhi" (40% of basic, not 50%), unlike the
+// in-hand calculator and the tax page (2026-12-26).
+test('city move: a state with one of the eight cities picks that city', async ({ page }) => {
+  await open(page, '/relocation/')
+  await page.getByLabel('To state', { exact: true }).selectOption('DL')
+  await expect(page.getByLabel('To city', { exact: true })).toHaveValue('delhi')
+  await page.getByLabel('To state', { exact: true }).selectOption('MH')
+  await expect(page.getByLabel('To city', { exact: true })).toHaveValue('other')
+})
