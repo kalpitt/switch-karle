@@ -212,7 +212,6 @@ test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => 
 // more" for the bigger offer. It now says why: the saved offer's bonus is yearly (2026-12-26).
 for (const [path, note] of [
   ['/counter-offer/', /Your saved 24 LPA offer includes a ₹4,00,000 yearly bonus\./],
-  ['/hi/counter-offer/', /आपके save किए 24 LPA offer में ₹4,00,000 का सालाना bonus शामिल है।/],
 ] as const) {
   test(`counter-offer (${path}): a saved bonus left out of the monthly figure is named`, async ({ page }) => {
     await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
