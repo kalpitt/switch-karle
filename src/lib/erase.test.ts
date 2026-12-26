@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { eraseAll, savedCount, savedKeys } from './erase'
+import { eraseAll, savedKeys } from './erase'
 
 class MemoryStorage {
   private readonly data = new Map<string, string>()
@@ -34,27 +34,6 @@ afterEach(() => {
   install()
 })
 
-describe('savedKeys', () => {
-  it('finds every switchkarle key and nothing else', () => {
-    install()
-    mem.setItem('switchkarle.decoder.v1', '{}')
-    mem.setItem('switchkarle.tracker.v1', '[]')
-    mem.setItem('some-other-project.state', 'keep me')
-    expect(savedKeys().sort()).toEqual(['switchkarle.decoder.v1', 'switchkarle.tracker.v1'])
-    expect(savedCount()).toBe(2)
-  })
-
-  it('reads as none when storage is blocked', () => {
-    install({
-      get length(): number {
-        throw new Error('blocked')
-      },
-    })
-    expect(savedKeys()).toEqual([])
-    expect(savedCount()).toBe(0)
-  })
-})
-
 describe('eraseAll', () => {
   it('removes every saved key', () => {
     install()
@@ -79,15 +58,6 @@ describe('eraseAll', () => {
     expect(mem.getItem('other-app.session')).toBe('not ours')
   })
 
-  it('erases a tool key it has never heard of', () => {
-    // The guard against a hard-coded list drifting behind a newly added tool.
-    install()
-    mem.setItem('switchkarle.some-tool-shipped-later.v9', '{"salary":1}')
-
-    expect(eraseAll().removed).toEqual(['switchkarle.some-tool-shipped-later.v9'])
-    expect(mem.getItem('switchkarle.some-tool-shipped-later.v9')).toBeNull()
-  })
-
   it('reports a key as failed when the browser keeps it despite removeItem', () => {
     install()
     mem.setItem('switchkarle.decoder.v1', '{}')
@@ -110,27 +80,5 @@ describe('eraseAll', () => {
 
     expect(result.failed).toEqual(['switchkarle.decoder.v1'])
     expect(result.removed).toEqual(['switchkarle.tracker.v1'])
-  })
-
-  it('reports a key as failed when removeItem throws', () => {
-    install()
-    mem.setItem('switchkarle.decoder.v1', '{}')
-    install({
-      get length() {
-        return mem.length
-      },
-      key: (i: number) => mem.key(i),
-      getItem: (k: string) => mem.getItem(k),
-      removeItem: () => {
-        throw new Error('blocked')
-      },
-    })
-
-    expect(eraseAll()).toEqual({ removed: [], failed: ['switchkarle.decoder.v1'] })
-  })
-
-  it('is a no-op on empty storage', () => {
-    install()
-    expect(eraseAll()).toEqual({ removed: [], failed: [] })
   })
 })

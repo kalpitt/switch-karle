@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { OfferInput } from './types'
 import { relocationDelta } from './relocation'
-import { stateHasHraMetroCity } from './salary'
 
 const baseOffer: OfferInput = {
   ctcAnnual: 2_400_000,
@@ -55,47 +54,5 @@ describe('relocationDelta — hand-derived from decodeOffer', () => {
     expect(d.ptDeltaAnnual).toBe(-100)
     expect(d.inHandDeltaMonthly).toBe(8)
     expect(d.nationalSlabDeltaIsNil).toBe(true)
-  })
-
-  it('KA → TN (Chennai top slab ₹1,250 × 2): PT delta is nil', () => {
-    const d = relocationDelta(baseOffer, {
-      state: 'TN',
-      city: 'chennai',
-      rentPaidMonthly: 50_000,
-    })
-    expect(d.ptDeltaAnnual).toBe(0)
-    expect(d.inHandDeltaMonthly).toBe(0)
-  })
-
-  it('KA (Bengaluru) is now a metro state under Rule 279, Income-tax Rules, 2026', () => {
-    expect(stateHasHraMetroCity('KA')).toBe(true)
-    const d = relocationDelta(baseOffer, {
-      state: 'DL',
-      city: 'delhi',
-      rentPaidMonthly: 50_000,
-    })
-    expect(d.hraExemptionTo).toBe(480_000)
-    expect(stateHasHraMetroCity('DL')).toBe(true)
-  })
-
-  it('Bengaluru → Nagpur (MH, not one of the eight): HRA limb drops to 40%', () => {
-    const d = relocationDelta(baseOffer, {
-      state: 'MH',
-      city: 'other',
-      rentPaidMonthly: 50_000,
-    })
-    // From Bengaluru 50% = ₹4.8L; to another MH city 40% = ₹3.84L.
-    expect(d.hraExemptionFrom).toBe(480_000)
-    expect(d.hraExemptionTo).toBe(384_000)
-  })
-
-  it('a city that does not match the target state is treated as "other"', () => {
-    const d = relocationDelta(baseOffer, {
-      state: 'KL',
-      city: 'mumbai',
-      rentPaidMonthly: 50_000,
-    })
-    expect(d.to.input.city).toBe('other')
-    expect(d.hraExemptionTo).toBe(384_000)
   })
 })

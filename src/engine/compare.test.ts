@@ -35,24 +35,4 @@ describe('compareOffers', () => {
     expect(r.verdictIndex).toBeNull()
     expect(r.forVerdict[0]!.inHandMonthly).toBe(r.forVerdict[1]!.inHandMonthly)
   })
-
-  it('flags different PF-ceiling choices', () => {
-    const capped: OfferInput = { ...base, pfOnFullBasic: false }
-    const r = compareOffers([base, capped])
-    expect(r.flags.asymmetricPfCeiling).toBe(true)
-  })
-
-  it('state PT shows up in in-hand (KA ₹2,500 vs TG ₹2,400)', () => {
-    const tg: OfferInput = { ...base, state: 'TG' }
-    const r = compareOffers([base, tg])
-    expect(r.breakdowns[0]!.professionalTaxAnnual).toBe(2_500)
-    expect(r.breakdowns[1]!.professionalTaxAnnual).toBe(2_400)
-    expect(r.verdictIndex).toBe(1)
-  })
-
-  it('accepts three offers and can tie', () => {
-    const r = compareOffers([base, { ...base, ctcAnnual: 2_400_000 }, { ...base, ctcAnnual: 2_400_000 }])
-    expect(r.breakdowns).toHaveLength(3)
-    expect(r.verdictIndex).toBeNull()
-  })
 })

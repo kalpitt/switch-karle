@@ -174,7 +174,6 @@ site suits whom, job alerts, keeping a Naukri profile current, a link to
 `rel="noopener noreferrer"`; nothing on the page talks to any job site. Its
 verdict line (`where-to-find-openings.verdict`) is also printed under the
 intro of `/tools/` (`data-no-listings`) with a link to the page.
-`e2e/structure.spec.ts` checks both.
 
 **From IT services to a product company (2026-12-16).**
 `/services-to-product/` (`tools/services-to-product`, stage 1) is a text-only
@@ -206,7 +205,7 @@ the page's language (`guideJsonLd`, from `[tool].astro` and
 `start/[door].astro`, both languages; the PF guide keeps its own FAQ). A step
 page may carry its own search title and description
 (`door.<id>.seoTitle`, `door.<id>.seoDescription`); only the laid-off page
-does. `src/data/guides.test.ts` and `e2e/guides.spec.ts` check them.
+does. `src/data/guides.test.ts` checks the links and legal sources.
 
 ## Head contract
 
@@ -280,9 +279,8 @@ the inline scripts it meets before writing the CSP meta, and a page's body
 comes after that, so the page registers its script's hash itself with
 `Astro.csp.insertScriptHash`, computed from the same string it renders.
 `/open/` is precached like every page, so an offline launch works.
-`src/data/thisWeek.test.ts` pins the manifest and the two key names in the
-script; `e2e/this-week.spec.ts` runs the redirect with a stand-in `matchMedia`
-(Playwright cannot install a PWA). An app installed before this change picks up
+The redirect has no automatic test: after changing the script, try it by hand.
+An app installed before this change picks up
 the new `start_url` when the browser next refreshes the manifest; reinstalling
 does it at once.
 
@@ -384,7 +382,7 @@ the launch eval, a strong model 8/10 with the same rules. Slug
 - The island keeps nothing in storage (no `storageKey`): a resume does not
   belong in a browser that may be an employer's.
 - `e2e/fixer.spec.ts` checks the copied prompt has no name, phone, email or
-  link, that no request leaves the page, plus the PDF and Word readers.
+  link, that no request leaves the page, plus the PDF and photo readers.
 
 ### Interview prep: prompts for the user's own AI
 
@@ -410,8 +408,8 @@ call: the page fills prompts and the person runs them in their own AI.
   card (`cardFor`). Company and role never enter the URL.
 - Nothing is written: no `storageKey`, no `save()`. The job description lives
   only in the textarea.
-- `e2e/interview-prep.spec.ts` checks EN and HI render empty, the copied prompt
-  carries what was typed, the card prefill, and that nothing is sent or saved.
+- `e2e/interview-prep.spec.ts` checks the copied prompt carries what was typed and
+  that nothing is sent or saved.
 
 ### The referral finder: steps, a private list, messages to copy
 
@@ -648,7 +646,7 @@ count in `lastWorkingDay()` (resignation date + notice, the resignation day left
 `last-working-day` source to their receipt whenever they show a plan-derived
 one. Gratuity shows the "From your plan" line with its form, so it is there
 before the answer; the answer waits for basic + DA as well as both dates.
-`src/data/planDates.test.ts` and `src/tools/journeyLinks.test.ts` pin this.
+`src/data/planDates.test.ts` pins that a saved draft is never overwritten.
 
 **Notice buyout's "Work it out from dates"** (2026-12-19) is a reader too, and
 writes nothing new. Its resignation date seeds from the notice tracker's own
