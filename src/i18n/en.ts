@@ -1325,9 +1325,9 @@ export const en: Record<string, string> = {
   'bond-scanner.flag.post-exit-noncompete':
     'Post-employment non-competes are generally void under Contract Act s.27. During employment is a different question.',
   'bond-scanner.flag.training-bond':
-    'A bond sum is a ceiling, not a price: the employer still has to show real training and actual loss. In *Sicpa India v. Manas Pratim Deb* (Delhi HC, 2011) the “training” trips were business trips, and the bond sums were not enforced. A number in the letter is not automatically owed. A minimum-service bond is not void just because it limits resigning: the Supreme Court upheld a 3-year, ₹2 lakh bond in *Vijaya Bank v. Prashant Narnaware* (2025). Whether the full sum is owed still depends on actual loss — confirm with a lawyer.',
+    'A bond sum is a ceiling, not a price: the employer still has to show real training and actual loss. In Sicpa India v. Manas Pratim Deb (Delhi HC, 2011) the “training” trips were business trips, and the bond sums were not enforced. A number in the letter is not automatically owed. A minimum-service bond is not void just because it limits resigning: the Supreme Court upheld a 3-year, ₹2 lakh bond in Vijaya Bank v. Prashant Narnaware (2025). Whether the full sum is owed still depends on actual loss — confirm with a lawyer.',
   'bond-scanner.flag.liquidated-damages':
-    'Liquidated damages are a ceiling that still needs proof of actual loss where loss can be proved (*Kailash Nath Associates v. DDA*, Supreme Court, 2015). Fact-specific — confirm with a lawyer.',
+    'Liquidated damages are a ceiling that still needs proof of actual loss where loss can be proved (Kailash Nath Associates v. DDA, Supreme Court, 2015). Fact-specific — confirm with a lawyer.',
   'bond-scanner.flag.probation-extend': 'Probation extendable at discretion means confirmation is not a date you can bank on. Get the max extension in writing.',
   'bond-scanner.disclaimer':
     'This is a pattern scan, not legal advice. Indian case law is fact-specific. A court case named in a flag shows a principle courts have applied; it is not a ruling on your letter.',
