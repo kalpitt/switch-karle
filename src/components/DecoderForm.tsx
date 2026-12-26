@@ -44,6 +44,15 @@ export function DecoderForm({
           label={t('decoder.field.variable.label')} hint={t('decoder.field.variable.labelHint')}
           suffix="LPA"
           step={0.5}
+          // A rupee figure in this lakhs box, or a bonus bigger than the whole CTC, read ₹0 a month
+          // with no word why (2026-12-26).
+          error={
+            value.variableAnnual >= 1000 * L
+              ? t('decoder.field.ctc.inLakhs')
+              : value.ctcAnnual > 0 && value.variableAnnual > value.ctcAnnual
+                ? t('decoder.field.variable.overCtc')
+                : undefined
+          }
           value={value.variableAnnual / L}
           onChange={(v) => set({ variableAnnual: v * L })}
         />

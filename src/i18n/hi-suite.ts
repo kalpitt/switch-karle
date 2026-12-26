@@ -1271,6 +1271,7 @@ export const hiSuite: Record<string, string> = {
   'decoder.field.ctc.labelHint': 'Offer या appraisal letter का सालाना कुल salary package (CTC), बदलने वाली pay (variable) समेत।',
   'decoder.field.ctc.inLakhs': 'यह box lakh (LPA) में है। ₹18,00,000 सालाना के लिए 18 लिखें।',
   'decoder.field.variable.labelHint': 'CTC में शामिल performance bonus यानी बदलने वाली pay (variable), joining bonus नहीं। नहीं है तो 0।',
+  'decoder.field.variable.overCtc': 'यह Total CTC से ज़्यादा है। Variable pay CTC का ही हिस्सा है, इसलिए उससे बड़ी नहीं हो सकती।',
   'fnf-checker.basicHint': 'आपकी pay का fixed हिस्सा, यानी मूल salary (basic), पिछली payslip से। CTC नहीं।',
   'fnf-checker.grossHint': 'कटौती से पहले की महीने की pay, payslip से।',
   'fnf-checker.lwdHint': 'काम का आपका आख़िरी दिन, जैसा HR के acceptance mail या relieving letter में है।',
