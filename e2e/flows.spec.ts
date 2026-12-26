@@ -1278,6 +1278,9 @@ for (const path of ['/bond-scanner/', '/hi/bond-scanner/']) {
     await expect(result).toContainText('Kailash Nath Associates v. DDA')
     await expect(result).toContainText('Sicpa India v. Manas Pratim Deb')
     await expect(result).not.toContainText('*')
+  })
+}
+
 // A rupee CTC typed into the decoder's lakhs box read as "1800000 LPA": crores a month.
 for (const [path, label, warning] of [
   ['/decoder/', 'Total CTC', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.'],
