@@ -17,21 +17,38 @@ interface Rule {
 }
 
 /**
- * A bond worded without the word "bond": leaving before a set time costs money.
- * Needs both halves, an early exit and a payment, in the same paste
+ * A bond worded without the word "bond": leaving before a set time costs money
  * (2026-12-26: "If you resign within two years of joining, you will pay the
- * company Rs. 3,00,000" got the green tick). A joining or sign-on bonus paid
- * back is a clawback, which has its own tool, unless training is named too.
+ * company Rs. 3,00,000" got the green tick). The payment, the leaving and the
+ * time must sit in one sentence, or the payment's sentence and the one before
+ * it, so a CTC figure and an unrelated "within 12 months" elsewhere do not
+ * add up to a bond. "Leave" counts only as something a person does ("if you
+ * leave"), never as days off. A joining, sign-on, relocation or retention
+ * amount paid back is a clawback, which has its own tool, unless training is
+ * named.
  */
-const EARLY_EXIT =
-  /(?:minimum\s+(?:service|period\s+of\s+service|tenure)|lock[\s-]?in\s+period|(?:resign|leave|quit|separat\w*|exit)\w*.{0,60}(?:within|before|prior\s+to)\s+(?:completing\s+|completion\s+of\s+)?(?:\w+\s+)?(?:months?|years?))/i
-const EXIT_PAYMENT =
-  /(?:pay|reimburse|refund|repay|compensate|liable)\w*.{0,60}(?:rs\.?|₹|inr|rupees|training\s+cost)|(?:rs\.?|₹|inr)\s?[\d,]+/i
-const CLAWBACK = /(?:joining|sign[\s-]?on)\s+bonus/i
+const EXIT =
+  /\b(?:resign\w*|quit\w*|separat\w*|exit\w*\s+(?:the\s+)?(?:company|organi[sz]ation|employment)|(?:you|employees?|he|she|they)\s+(?:(?:shall|will|may|should|must|do|does|choose\s+to|decide\s+to)\s+)?leav(?:e|es|ing)\b)/i
+const BY_A_TIME =
+  /(?:within|before|prior\s+to)\s+(?:completing\s+|completion\s+of\s+|the\s+end\s+of\s+)?(?:\w+\s+)?(?:months?|years?)|before\s+that|minimum\s+(?:service|period\s+of\s+service|tenure)|lock[\s-]?in|bond\s+period/i
+const PAYMENT =
+  /\b(?:pay|pays|paying|reimburse\w*|refund\w*|repay\w*|compensate\w*|liable)\b.{0,60}(?:\brs\b|₹|\binr\b|rupees|training\s+costs?)|(?:\brs\b|₹|\binr\b)\s?[\d,]+.{0,30}\b(?:shall|will)\s+be\s+(?:payable|recovered|recoverable)\b/i
+const CLAWBACK = /(?:joining|sign[\s-]?on|relocation|retention)\s+(?:bonus|amount|allowance)/i
+
+function sentences(text: string): string[] {
+  return text
+    .replace(/\b(rs|no|mr|ms|dr)\./gi, '$1')
+    .split(/(?<=[.;!?])\s+|\n+/)
+    .filter((x) => x.trim() !== '')
+}
 
 function minimumServiceClause(t: string): boolean {
-  if (!EARLY_EXIT.test(t) || !EXIT_PAYMENT.test(t)) return false
-  return !CLAWBACK.test(t) || /train/i.test(t)
+  const all = sentences(t)
+  return all.some((cur, i) => {
+    if (!PAYMENT.test(cur) || (CLAWBACK.test(cur) && !/train/i.test(cur))) return false
+    const near = `${all[i - 1] ?? ''} ${cur}`
+    return EXIT.test(near) && BY_A_TIME.test(near)
+  })
 }
 
 const RULES: Rule[] = [
