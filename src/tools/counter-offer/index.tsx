@@ -5,7 +5,7 @@ import { IslandRoot } from '../../components/IslandRoot'
 import { NextStep } from '../../components/NextStep'
 import { Card, ResultHeading, Disclaimer, InheritNote, MoneyField, ResultHero, ShareRow, Toggle, useAsking } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
-import { BLANK_OFFER, loadOffer, hasSavedOffer } from '../../data/defaults'
+import { BLANK_OFFER, loadOffer, hasSavedOffer, offerAtCtc } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -59,8 +59,9 @@ function Body() {
     writeJson(STORAGE_KEY, draft)
   }, [draft, hydrated])
 
-  const counter = useMemo(() => decodeOffer({ ...template, ctcAnnual: draft.counterCtc }), [template, draft.counterCtc])
-  const outside = useMemo(() => decodeOffer({ ...template, ctcAnnual: draft.outsideCtc }), [template, draft.outsideCtc])
+  // Each CTC keeps the saved offer's structure; only the saved offer's own CTC keeps its bonus.
+  const counter = useMemo(() => decodeOffer(offerAtCtc(template, draft.counterCtc)), [template, draft.counterCtc])
+  const outside = useMemo(() => decodeOffer(offerAtCtc(template, draft.outsideCtc)), [template, draft.outsideCtc])
   // PRODUCT rule 1 (2026-12-03): no answer until the visitor's own facts are in.
   const waiting = !(draft.counterCtc > 0 && draft.outsideCtc > 0)
   const asking = useAsking(waiting, hydrated)

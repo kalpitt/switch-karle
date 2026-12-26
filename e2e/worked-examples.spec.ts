@@ -43,6 +43,33 @@ test('city move: with nothing saved, no bonus is assumed', async ({ page }) => {
   await expect(page.locator('main')).toContainText('₹1,24,323 → ₹1,24,531/month')
 })
 
+// A saved 24L offer with a 4L bonus: its own CTC keeps the bonus (fixed 20L, so the same 1,36,089
+// as 20L above); a 20L counter typed beside it has no bonus anyone typed, so also 1,36,089. The
+// saved bonus once came off the counter too: 1,11,898, and a 24,191 gap that is not there.
+const SAVED_24L = JSON.stringify({ ctcAnnual: 2_400_000, variableAnnual: 400_000 })
+/** Types over a prefilled box the way a person does: select it all, then type. */
+async function retype(page: Page, label: string, value: string) {
+  await page.getByLabel(label, { exact: true }).click()
+  await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.type(value)
+  await page.keyboard.press('Tab')
+}
+test('counter-offer: the bonus of a saved offer stays with that offer', async ({ page }) => {
+  await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
+  await open(page, '/counter-offer/')
+  for (const [label, v] of [['Current CTC', '1600000'], ['Counter they offered', '2000000'], ['Outside offer', '2400000']]) await retype(page, label!, v!)
+  await expect(hero(page)).toContainText('In-hand each month: ₹1,36,089 from the outside offer, ₹1,36,089 from the counter.')
+})
+
+// The same saved offer moved city at another CTC: 18L with no bonus, Delhi, as in the test above.
+test('city move: a CTC other than the saved one keeps no bonus', async ({ page }) => {
+  await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
+  await open(page, '/relocation/')
+  await retype(page, 'Total CTC', '1800000')
+  await page.getByLabel('To state', { exact: true }).selectOption('DL')
+  await expect(page.locator('main')).toContainText('₹1,24,323 → ₹1,24,531/month')
+})
+
 // 12L + 12L gross. One standard deduction: 23,25,000 taxable. Tax 2,81,250 (20,000 + 40,000 +
 // 60,000 + 80,000 + 25% of 3,25,000) + 4% = 2,92,500. Less 1,20,000 TDS = 1,72,500.
 // The label once said "taxable salary": 11,25,000 typed in each box gave 1,33,500, 39,000 too low.

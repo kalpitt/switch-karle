@@ -21,7 +21,7 @@ import {
 } from '../../components/ui'
 import { PrivacyLine } from '../../components/PrivacyLine'
 import { ptSourceId, TOOL_SOURCES } from '../../data/sources'
-import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
+import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer, offerAtCtc } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { useT, useLang, type Lang } from '../../i18n'
 import { withLang } from '../../lib/langPath'
@@ -126,9 +126,9 @@ function Body() {
 
   const fromOffer: OfferInput = useMemo(
     () => ({
-      ...template,
       // Nothing typed yet: computed on the placeholder offer so the code below has numbers, but none is shown.
-      ctcAnnual: draft.ctc > 0 ? draft.ctc : DEFAULT_OFFER.ctcAnnual,
+      // A CTC other than the saved offer's keeps its structure, not its bonus.
+      ...offerAtCtc(template, draft.ctc > 0 ? draft.ctc : DEFAULT_OFFER.ctcAnnual),
       state: draft.fromState,
       city: draft.fromCity,
       old: {
