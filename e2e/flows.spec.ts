@@ -293,6 +293,14 @@ test('decoder on a phone: a thin bar keeps the in-hand figure while the result c
   await page.getByLabel('Total CTC').fill('24')
   await expect(bar).toBeVisible()
   await expect(bar).toHaveText(/^In your bank ₹[\d,]+\/month$/)
+  // Drawn on top, not under the site header, with the page still at the top (2026-12-26).
+  await page.evaluate(() => window.scrollTo(0, 0))
+  expect(
+    await bar.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2))
+    }),
+  ).toBe(true)
   await page.locator('[data-result-hero]').scrollIntoViewIfNeeded()
   await expect(bar).toHaveCount(0)
 
