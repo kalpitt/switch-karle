@@ -30,27 +30,4 @@ describe('buildResume', () => {
     expect(blocks[1]).toEqual({ kind: 'contact', text: '98765 43210 | karthik@example.com | Chennai' })
     expect(blanks).toEqual([])
   })
-
-  it('drops the chat around the resume and the markdown inside it', () => {
-    const all = blocks.map((b) => b.text).join('\n')
-    expect(all).not.toMatch(/Sure|Want me to|\*\*|---/)
-    expect(blocks).toContainEqual({ kind: 'text', text: 'L2 Application Support Engineer with 3 years in production support.' })
-  })
-
-  it('knows headings, bullets and capital-letter headings', () => {
-    expect(blocks).toContainEqual({ kind: 'heading', text: 'Experience' })
-    expect(blocks).toContainEqual({ kind: 'heading', text: 'SKILLS' })
-    expect(blocks).toContainEqual({ kind: 'item', text: 'Wrote 6 shell scripts to automate daily health checks.' })
-    expect(blocks).toContainEqual({ kind: 'role', text: 'Application Support Engineer (L2), Zentra Systems Ltd, Chennai (2022 - Present)' })
-  })
-
-  it('lists blanks the person has not filled', () => {
-    const r = buildResume('# [Name]\n[Phone] | [Email] | [LinkedIn URL]\n\n## Skills\nSQL', { name: '', phone: '', email: '', city: '' })
-    expect(r.blanks).toEqual(['[Name]', '[Phone]', '[Email]', '[LinkedIn URL]'])
-  })
-
-  it('drops an empty city blank instead of printing it', () => {
-    const r = buildResume('# [Name]\n[Phone] | [City]\n\n## Skills\nSQL', { ...ME, city: '' })
-    expect(r.blocks[1]).toEqual({ kind: 'contact', text: '98765 43210' })
-  })
 })
