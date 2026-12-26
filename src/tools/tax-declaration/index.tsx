@@ -20,7 +20,7 @@ import { taxDeclaration } from '../../engine/taxDeclaration'
 import { formatINR } from '../../engine/format'
 import { STATE_NAMES } from '../../engine/professionalTax'
 import type { OfferInput, StateCode } from '../../engine/types'
-import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
+import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer, offerAtCtc } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { cityChoicesFor, cityFromLegacyMetro, cityOnStateChange, isHraMetro, normaliseCity, type CityChoice } from '../../engine/city'
 import { withLang } from '../../lib/langPath'
@@ -50,11 +50,15 @@ function Body() {
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT)
   const [offer, setOffer] = useState<OfferInput>(BLANK_OFFER)
+  // The offer saved in the Decoder, as loaded: its bonus belongs to its own CTC only.
+  const [savedCtc, setSavedCtc] = useState(0)
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     // Only an offer the visitor saved in the Decoder fills in (PRODUCT rule 1, 2026-12-03).
-    setOffer(hasSavedOffer() ? loadOffer() : BLANK_OFFER)
+    const saved = hasSavedOffer() ? loadOffer() : BLANK_OFFER
+    setOffer(saved)
+    setSavedCtc(saved.ctcAnnual)
     setDraft(readJson<Draft>(STORAGE_KEY, DEFAULT))
     setHydrated(true)
   }, [])
@@ -65,8 +69,9 @@ function Body() {
 
   // Nothing typed yet: computed on the default offer so the code below has numbers, but none is shown.
   const result = useMemo(
-    () => taxDeclaration({ offer: offer.ctcAnnual > 0 ? offer : DEFAULT_OFFER, ...draft }),
-    [offer, draft],
+    // A CTC typed here other than the saved one keeps none of the saved bonus (as in #228).
+    () => taxDeclaration({ offer: offer.ctcAnnual > 0 ? offerAtCtc({ ...offer, ctcAnnual: savedCtc }, offer.ctcAnnual) : DEFAULT_OFFER, ...draft }),
+    [offer, draft, savedCtc],
   )
   /** Untouched fixture on first paint = worked example. The money comes from
    *  the Decoder's offer, so both it and the toggles have to be untouched. */
