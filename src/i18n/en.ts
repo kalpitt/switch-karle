@@ -1037,6 +1037,7 @@ export const en: Record<string, string> = {
   'counter-offer.verdict.out': 'About {bank}/month more in-hand from the outside offer. On paper it is {paper} higher.',
   'counter-offer.verdict.in': 'The counter matches or beats the outside CTC on this simplified structure. The non-rupee reasons still matter.',
   'counter-offer.why': 'In-hand each month: {out} from the outside offer, {counter} from the counter. Both use the same salary structure.',
+  'counter-offer.bonusNote': 'Your saved {ctc} offer includes a {bonus} yearly bonus. It is left out of that offer\'s monthly in-hand, because a bonus is not paid each month.',
   'counter-offer.honest': 'People who take a counter-offer often leave within a year anyway, because the trust is already cracked. We know of no reliable figure for how often, so we do not give one. Treat a counter as a stay-or-go decision, not a bidding war.',
   'counter-offer.nonRupee': 'You turned on a non-rupee reason. If you stay, get the promotion or team change in writing with a date.',
 

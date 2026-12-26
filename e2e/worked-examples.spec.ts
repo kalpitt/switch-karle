@@ -207,3 +207,23 @@ test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => 
   await city.selectOption('bengaluru')
   await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
 })
+
+// Saved 24L with a 4L bonus, counter 20L: both read ₹1,36,089 a month, so the page says "₹0/month
+// more" for the bigger offer. It now says why: the saved offer's bonus is yearly (2026-12-26).
+for (const [path, note] of [
+  ['/counter-offer/', /Your saved 24 LPA offer includes a ₹4,00,000 yearly bonus\./],
+  ['/hi/counter-offer/', /आपके save किए 24 LPA offer में ₹4,00,000 का सालाना bonus शामिल है।/],
+] as const) {
+  test(`counter-offer (${path}): a saved bonus left out of the monthly figure is named`, async ({ page }) => {
+    await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
+    await open(page, path)
+    const boxes = page.locator('[data-tool] input[inputmode=decimal]')
+    for (const [i, v] of [[0, '1600000'], [1, '2000000'], [2, '2400000']] as const) {
+      await boxes.nth(i).click()
+      await page.keyboard.press('ControlOrMeta+A')
+      await page.keyboard.type(v)
+      await page.keyboard.press('Tab')
+    }
+    await expect(page.getByText(note)).toBeVisible()
+  })
+}
