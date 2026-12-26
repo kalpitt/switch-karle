@@ -7,6 +7,14 @@ import { PrivacyLine } from './PrivacyLine'
 
 const L = 100_000
 
+/**
+ * 1,000 LPA is ₹100 crore a year: almost always a rupee figure typed into the lakhs box, which
+ * other CTC boxes on the site take in rupees. The box says so, and the answer waits.
+ */
+export function ctcLooksLikeRupees(ctcAnnual: number): boolean {
+  return ctcAnnual >= 1000 * L
+}
+
 export function DecoderForm({
   value,
   onChange,
@@ -34,9 +42,7 @@ export function DecoderForm({
           step={0.5}
           placeholder={t('ui.eg', { v: 24 })}
           blank={value.ctcAnnual <= 0}
-          // 1,000 LPA is ₹100 crore a year: almost always a rupee figure typed into this lakhs box,
-          // which other CTC boxes on the site take in rupees.
-          error={value.ctcAnnual >= 1000 * L ? t('decoder.field.ctc.inLakhs') : undefined}
+          error={ctcLooksLikeRupees(value.ctcAnnual) ? t('decoder.field.ctc.inLakhs') : undefined}
           value={value.ctcAnnual / L}
           onChange={(v) => set({ ctcAnnual: v * L })}
         />

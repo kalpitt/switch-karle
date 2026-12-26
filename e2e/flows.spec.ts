@@ -1307,7 +1307,11 @@ for (const [path, label, warning] of [
     const ctc = label ? page.getByLabel(label, { exact: true }) : page.locator('[data-tool] input[type=number]').first()
     await ctc.fill('1800000')
     await expect(page.getByText(warning)).toBeVisible()
+    // No answer in the crores beside the warning: the answer waits, and so does the phone bar.
+    await expect(page.locator('[data-result-hero]')).not.toContainText('/month')
+    await expect(page.locator('[data-sticky-inhand]')).toHaveCount(0)
     await ctc.fill('18')
+    await expect(page.locator('[data-result-hero]')).toContainText('₹')
     await expect(page.getByText(warning)).toHaveCount(0)
   })
 }
