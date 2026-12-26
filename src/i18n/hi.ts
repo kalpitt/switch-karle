@@ -109,6 +109,7 @@ export const hi: Record<string, string> = {
   'ui.disclaimer.guide': 'यह सामान्य जानकारी है, कानूनी सलाह नहीं। आपका अपना letter और policy ही तय करते हैं।',
   'ui.money.hint': '12L, 12,00,000 या 1200000',
   'ui.money.placeholder': 'जैसे 12L या 12,00,000',
+  'ui.money.lakhsHint': '{amount} पढ़ा गया। {n} lakh के लिए {n}L लिखें।',
   'ui.money.placeholderMonthly': 'हर महीने, जैसे 80,000',
   'ui.eg': 'जैसे {v}',
   'wait.notice-tracker': 'आपने जिस दिन resign किया (या करेंगे) और notice के कितने दिन हैं, यह भरें। आपका last working day और काम की list यहाँ दिखेगी।',

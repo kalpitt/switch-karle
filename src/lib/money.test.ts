@@ -21,6 +21,16 @@ describe('parseINRInput', () => {
     expect(parseINRInput('2 crore')).toBe(20_000_000)
   })
 
+  // 2026-12-26: "24 LPA" in a rupee box read as nothing, and the page kept the old figure.
+  it('accepts LPA and lac as lakhs', () => {
+    expect(parseINRInput('24 LPA')).toBe(2_400_000)
+    expect(parseINRInput('24lpa')).toBe(2_400_000)
+    expect(parseINRInput('18.5 LPA')).toBe(1_850_000)
+    expect(parseINRInput('12 lac')).toBe(1_200_000)
+    expect(parseINRInput('12 lacs')).toBe(1_200_000)
+    expect(parseINRInput('LPA')).toBeNaN()
+  })
+
   it('rejects junk rather than guessing', () => {
     expect(parseINRInput('foo')).toBeNaN()
     expect(parseINRInput('L')).toBeNaN()
