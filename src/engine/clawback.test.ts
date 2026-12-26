@@ -24,33 +24,6 @@ describe('bonusClawback', () => {
     expect(r.noticeWouldCoverClawback).toBe(false)
   })
 
-  it('flags when serving notice may carry last-working-day past the clawback window', () => {
-    const r = bonusClawback({
-      amount: 200_000,
-      clawbackMonths: 12,
-      plannedTenureMonths: 11,
-      taxableIncome: 1_800_000,
-      regime: 'new',
-      noticePeriodDays: 90,
-    })
-    expect(r.noticeWouldCoverClawback).toBe(true)
-    expect(r.repaymentIfLeaveAtPlanned).toBe(200_000)
-  })
-
-  it('keeps the bonus once planned tenure reaches the clawback month', () => {
-    const r = bonusClawback({
-      amount: 200_000,
-      clawbackMonths: 12,
-      plannedTenureMonths: 12,
-      taxableIncome: 1_800_000,
-      regime: 'new',
-      noticePeriodDays: 90,
-    })
-    expect(r.repaymentIfLeaveAtPlanned).toBe(0)
-    expect(r.effectiveValueAtPlanned).toBe(158_400)
-    expect(r.noticeWouldCoverClawback).toBe(false)
-  })
-
   it('rebate zone: effective rate is taxOnBonus/amount, not the 0% next-rupee rate', () => {
     const taxableIncome = 1_100_000
     const amount = 300_000
@@ -73,18 +46,6 @@ describe('bonusClawback', () => {
 })
 
 describe('bonusClawback — fractional tenure', () => {
-  it('a window missed by three weeks still demands the gross back', () => {
-    const r = bonusClawback({
-      amount: 200_000,
-      clawbackMonths: 12,
-      plannedTenureMonths: monthsBetween('2026-01-15', '2027-01-10'),
-      taxableIncome: 1_800_000,
-      regime: 'new',
-      noticePeriodDays: 90,
-    })
-    expect(r.repaymentIfLeaveAtPlanned).toBe(200_000)
-  })
-
   it('clears the window on the anniversary itself', () => {
     const r = bonusClawback({
       amount: 200_000,

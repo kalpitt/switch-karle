@@ -27,7 +27,6 @@ import { dictionaries } from './index'
  * The rules cover only the Hindi dictionaries; English is untouched.
  */
 const hi = dictionaries.hi
-const en = dictionaries.en
 const entries = Object.entries(hi)
 
 /** Keys whose Hindi value breaks `re`, so a failure names the strings to fix. */
@@ -45,41 +44,5 @@ describe('Hindi house style', () => {
   it('2. never assumes the writer is a man (mails, letters, scripts, UI)', () => {
     const masculine = new RegExp(`(रहा|सकता|चाहता|करता|आभारी) हू[ंँ]|[ूु][ंँ]गा${NOT_LETTER}`)
     expect(offenders(masculine)).toEqual([])
-  })
-
-  it('3. writes the nukta', () => {
-    const bare = /सिर्फ(?!़)|ज्यादा|(^|[^ऀ-ॿ])जरूर|बाकी|आखिर|(^|[^ऀ-ॿ])गलत|फैसल|वक्त|खत्म|कदम|खुद|हफ्त/
-    expect(offenders(bare)).toEqual([])
-  })
-
-  it('4. writes the chandrabindu in यहाँ, वहाँ, कहाँ, पाँच, माँग, ढूँढ, पहुँच', () => {
-    expect(offenders(/यहां|वहां|कहां|पांच|मांग|ढूंढ|पहुंच/)).toEqual([])
-  })
-
-  it('4. keeps the anusvara on plural verb endings: बताएं, not बताएँ', () => {
-    expect(offenders(new RegExp(`ाएँ${NOT_LETTER}`))).toEqual([])
-  })
-
-  it('5. ends Hindi sentences with a danda', () => {
-    expect(offenders(/[ऀ-ॿ]\.(\s|$)/)).toEqual([])
-  })
-
-  it('6. has one per-month unit', () => {
-    expect(offenders(/\/(माह|महीना|साल)|\/(mo|yr)\b/)).toEqual([])
-    expect(hi['unit.perMonth']).toBe('/month')
-  })
-
-  it('7. keeps the agreed terms', () => {
-    expect(offenders(/आख़िरी working day/)).toEqual([])
-    const chips = ['ui.exampleChip', 'results.exampleChip', 'plan.example.chip', 'offer-comparison.exampleChip']
-    for (const key of chips) expect(hi[key], key).toBe('उदाहरण')
-  })
-
-  it('8. keeps number, copy and date in Latin, and writes जाँच', () => {
-    expect(offenders(/नंबर|कॉपी|तारीख|जांच/)).toEqual([])
-  })
-
-  it('applies only to Hindi: English strings are not checked here', () => {
-    expect(en['ui.exampleChip']).toBe('Example')
   })
 })

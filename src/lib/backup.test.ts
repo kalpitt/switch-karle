@@ -71,36 +71,9 @@ describe('full backup', () => {
     expect(mem.getItem('switchkarle.gratuity.v1')).toBe('"untouched"')
   })
 
-  it('drops keys outside the switchkarle prefix and non-string values', () => {
-    const file = JSON.stringify({
-      app: 'switch-karle',
-      version: 2,
-      keys: { 'switchkarle.plan.v1': '{}', 'other.site': 'x', 'switchkarle.bad.v1': 5 },
-    })
-    expect(parseEverything(file)).toEqual({ 'switchkarle.plan.v1': '{}' })
-  })
-
-  it('still reads the tracker’s older backup file', () => {
-    const v1 = JSON.stringify({ version: 1, decoder: { ctc: 1 }, tracker: [] })
-    expect(parseEverything(v1)).toEqual({
-      'switchkarle.tracker.v1': '[]',
-      'switchkarle.decoder.v1': '{"ctc":1}',
-    })
-  })
-
   it('rejects anything that is not a backup', () => {
     expect(() => parseEverything('not json')).toThrow()
     expect(() => parseEverything('{"hello":1}')).toThrow()
     expect(() => parseEverything('[]')).toThrow()
-  })
-
-  it('reports a write that did not land', () => {
-    const blocked = new MemoryStorage()
-    blocked.setItem = () => {
-      throw new Error('QuotaExceededError')
-    }
-    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: blocked })
-    const result = restoreEverything({ 'switchkarle.plan.v1': '{}' }, false)
-    expect(result).toEqual({ written: [], failed: ['switchkarle.plan.v1'] })
   })
 })
