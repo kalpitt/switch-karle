@@ -16,6 +16,24 @@ interface Rule {
   test: (text: string) => boolean
 }
 
+/**
+ * A bond worded without the word "bond": leaving before a set time costs money.
+ * Needs both halves, an early exit and a payment, in the same paste
+ * (2026-12-26: "If you resign within two years of joining, you will pay the
+ * company Rs. 3,00,000" got the green tick). A joining or sign-on bonus paid
+ * back is a clawback, which has its own tool, unless training is named too.
+ */
+const EARLY_EXIT =
+  /(?:minimum\s+(?:service|period\s+of\s+service|tenure)|lock[\s-]?in\s+period|(?:resign|leave|quit|separat\w*|exit)\w*.{0,60}(?:within|before|prior\s+to)\s+(?:completing\s+|completion\s+of\s+)?(?:\w+\s+)?(?:months?|years?))/i
+const EXIT_PAYMENT =
+  /(?:pay|reimburse|refund|repay|compensate|liable)\w*.{0,60}(?:rs\.?|₹|inr|rupees|training\s+cost)|(?:rs\.?|₹|inr)\s?[\d,]+/i
+const CLAWBACK = /(?:joining|sign[\s-]?on)\s+bonus/i
+
+function minimumServiceClause(t: string): boolean {
+  if (!EARLY_EXIT.test(t) || !EXIT_PAYMENT.test(t)) return false
+  return !CLAWBACK.test(t) || /train/i.test(t)
+}
+
 const RULES: Rule[] = [
   {
     id: 'original-certificates',
@@ -34,7 +52,8 @@ const RULES: Rule[] = [
   {
     id: 'training-bond',
     severity: 'amber',
-    test: (t) => /(?:service\s+bond|training\s+bond|bond\s+amount|liquidated\s+damages.{0,40}train)/i.test(t),
+    test: (t) =>
+      /(?:service\s+bond|training\s+bond|bond\s+amount|liquidated\s+damages.{0,40}train)/i.test(t) || minimumServiceClause(t),
   },
   {
     id: 'liquidated-damages',

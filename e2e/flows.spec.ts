@@ -1311,3 +1311,11 @@ for (const [path, label, warning] of [
     await expect(page.getByText(warning)).toHaveCount(0)
   })
 }
+
+// A real bond without the word "bond" read "No bond ... pattern in this paste" (2026-12-26).
+test('bond scanner: a minimum-service clause is not given the all-clear', async ({ page }) => {
+  await open(page, '/bond-scanner/')
+  await page.locator('textarea').fill('If you resign within two years of joining, you will pay the company Rs. 3,00,000.')
+  await expect(page.locator('[data-tool]')).toContainText('A bond sum is a ceiling, not a price')
+  await expect(page.locator('[data-tool]')).not.toContainText('No bond, certificate-deposit or post-exit restraint pattern')
+})
