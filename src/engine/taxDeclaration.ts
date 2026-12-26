@@ -36,14 +36,17 @@ export interface TaxDeclarationResult {
  * VERIFIED: 2026-11-28 | Source: Income-tax Rules, 2026 (G.S.R. 198(E)) Rule 204(1), Form No. 122 | FY: 2026-27
  */
 export function taxDeclaration(input: TaxDeclarationInput): TaxDeclarationResult {
-  const breakdown = decodeOffer(input.offer)
+  // Not claiming HRA is the same as paying no rent: no exemption in the old-regime sum.
+  const offer: OfferInput =
+    input.claimingHra || !input.offer.old ? input.offer : { ...input.offer, old: { ...input.offer.old, rentPaidMonthly: 0 } }
+  const breakdown = decodeOffer(offer)
   const hraExemptionAnnual = breakdown.hraExemptionAnnual
   const hraUseful = breakdown.recommendedRegime === 'old' && hraExemptionAnnual > 0 && input.claimingHra
 
   const proofIds: ProofId[] = ['form12b', 'form16-prev']
   if (hraUseful) proofIds.push('hra')
   if (input.extra80C) proofIds.push('80c')
-  if ((input.offer.old?.deduction80D ?? 0) > 0) proofIds.push('80d')
+  if ((offer.old?.deduction80D ?? 0) > 0) proofIds.push('80d')
 
   return {
     breakdown,

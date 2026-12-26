@@ -207,3 +207,14 @@ test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => 
   await city.selectOption('bengaluru')
   await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
 })
+
+// Same sum: 18L CTC, ₹40,000 rent in Bengaluru, ₹3,60,000 exempt. Turning off "I will claim HRA"
+// takes the rent out of the old-regime sum, so the exemption is ₹0 (it stayed ₹3,60,000, 2026-12-26).
+test('tax declaration: not claiming HRA leaves no exemption', async ({ page }) => {
+  await open(page, '/tax-declaration/')
+  await type(page, { 'CTC driving these numbers': '1800000', 'Monthly rent (old-regime HRA)': '40000' })
+  await page.getByLabel('Work city', { exact: true }).selectOption('bengaluru')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
+  await page.getByRole('switch', { name: /claim HRA/ }).click()
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹0/year.')).toBeVisible()
+})

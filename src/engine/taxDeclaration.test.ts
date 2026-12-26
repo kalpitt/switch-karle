@@ -63,4 +63,19 @@ describe('taxDeclaration', () => {
     expect(off.proofIds).not.toContain('80c')
     expect(on.proofIds).toContain('80c')
   })
+
+  // 2026-12-26 hand check: with "I will claim HRA" off, the page still showed ₹4,80,000 exempt and
+  // compared the regimes as if it would be claimed. Not claiming it is the same as paying no rent.
+  it('not claiming HRA: no exemption, and the old regime is worked out without rent', () => {
+    const renting = { ...base, old: { rentPaidMonthly: 50_000, metro: true, deduction80CExtra: 0, deduction80D: 0 } }
+    const noRent = { ...base, old: { rentPaidMonthly: 0, metro: true, deduction80CExtra: 0, deduction80D: 0 } }
+    const off = taxDeclaration({ offer: renting, claimingHra: false, extra80C: false })
+    expect(off.hraExemptionAnnual).toBe(0)
+    expect(off.proofIds).not.toContain('hra')
+    const without = taxDeclaration({ offer: noRent, claimingHra: true, extra80C: false })
+    expect(off.breakdown.oldRegime).toEqual(without.breakdown.oldRegime)
+    expect(off.recommendedRegime).toBe(without.recommendedRegime)
+    // Claimed, the same offer keeps its exemption: min(4,80,000 HRA, 6,00,000 − 96,000, 50% of 9,60,000).
+    expect(taxDeclaration({ offer: renting, claimingHra: true, extra80C: false }).hraExemptionAnnual).toBe(480_000)
+  })
 })
