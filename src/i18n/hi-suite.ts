@@ -1268,6 +1268,7 @@ export const hiSuite: Record<string, string> = {
   'real-hike.nextCtcHint': 'नए offer letter की सालाना CTC। अभी apply कर रहे हैं? जो CTC माँगने वाले हैं, वह भरें।',
   'real-hike.nextVariableHint': 'नई CTC में शामिल performance bonus। नहीं है तो 0।',
   'decoder.field.ctc.labelHint': 'Offer या appraisal letter का सालाना कुल salary package (CTC), बदलने वाली pay (variable) समेत।',
+  'decoder.field.ctc.inLakhs': 'यह box lakh (LPA) में है। ₹18,00,000 सालाना के लिए 18 लिखें।',
   'decoder.field.variable.labelHint': 'CTC में शामिल performance bonus यानी बदलने वाली pay (variable), joining bonus नहीं। नहीं है तो 0।',
   'fnf-checker.basicHint': 'आपकी pay का fixed हिस्सा, यानी मूल salary (basic), पिछली payslip से। CTC नहीं।',
   'fnf-checker.grossHint': 'कटौती से पहले की महीने की pay, payslip से।',
