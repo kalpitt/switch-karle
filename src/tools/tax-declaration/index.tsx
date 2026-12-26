@@ -28,14 +28,41 @@ import { useLang, useT, type Lang } from '../../i18n'
 
 const STORAGE_KEY = 'switchkarle.tax-declaration.v1' as const
 
+/** What the visitor typed on this page, kept once they change any of it here (2026-12-26). */
+interface Entries {
+  ctcAnnual: number
+  basicPercent: number
+  rentPaidMonthly: number
+  state: StateCode
+  city: CityChoice
+}
+
 interface Draft {
   claimingHra: boolean
   extra80C: boolean
+  /** Absent until something is changed on this page: until then the Decoder's saved offer fills in. */
+  entries?: Entries
 }
 
 const DEFAULT: Draft = { claimingHra: true, extra80C: false }
 
 const EMPTY_OLD = { rentPaidMonthly: 0, metro: false, deduction80CExtra: 0, deduction80D: 0 }
+
+function validEntries(e: Entries | undefined): e is Entries {
+  return !!e && Number.isFinite(e.ctcAnnual) && Number.isFinite(e.basicPercent) && Number.isFinite(e.rentPaidMonthly) && e.state in STATE_NAMES
+}
+
+function withEntries(o: OfferInput, e: Entries): OfferInput {
+  const city = normaliseCity(e.state, e.city)
+  return {
+    ...o,
+    ctcAnnual: e.ctcAnnual,
+    basicPercent: e.basicPercent,
+    state: e.state,
+    city,
+    old: { ...(o.old ?? EMPTY_OLD), rentPaidMonthly: e.rentPaidMonthly, metro: isHraMetro(e.state, city) },
+  }
+}
 
 export default function TaxDeclarationTool({ lang = 'en' }: { lang?: Lang }) {
   return (
@@ -51,17 +78,24 @@ function Body() {
   const [draft, setDraft] = useState<Draft>(DEFAULT)
   const [offer, setOffer] = useState<OfferInput>(BLANK_OFFER)
   const [hydrated, setHydrated] = useState(false)
+  // True once the visitor changes a figure here (or did on an earlier visit): only then are this
+  // page's own entries saved, so opening it never copies the Decoder's offer into a second key.
+  const [touched, setTouched] = useState(false)
 
   useEffect(() => {
-    // Only an offer the visitor saved in the Decoder fills in (PRODUCT rule 1, 2026-12-03).
-    setOffer(hasSavedOffer() ? loadOffer() : BLANK_OFFER)
-    setDraft(readJson<Draft>(STORAGE_KEY, DEFAULT))
+    // Only an offer the visitor saved in the Decoder, or what they typed here, fills in (PRODUCT rule 1, 2026-12-03).
+    const base = hasSavedOffer() ? loadOffer() : BLANK_OFFER
+    const saved = readJson<Draft>(STORAGE_KEY, DEFAULT)
+    const entries = validEntries(saved.entries) ? saved.entries : undefined
+    setOffer(entries ? withEntries(base, entries) : base)
+    setDraft({ claimingHra: saved.claimingHra ?? DEFAULT.claimingHra, extra80C: saved.extra80C ?? DEFAULT.extra80C })
+    setTouched(!!entries)
     setHydrated(true)
   }, [])
-  useEffect(() => {
-    if (!hydrated) return
-    writeJson(STORAGE_KEY, draft)
-  }, [draft, hydrated])
+  const editOffer = (next: (o: OfferInput) => OfferInput) => {
+    setTouched(true)
+    setOffer(next)
+  }
 
   // Nothing typed yet: computed on the default offer so the code below has numbers, but none is shown.
   const result = useMemo(
@@ -79,7 +113,15 @@ function Body() {
   // Offers saved before the city field only carry the metro on/off answer.
   const city = offer.city !== undefined ? normaliseCity(offer.state, offer.city) : cityFromLegacyMetro(offer.state, old.metro)
   const setCity = (state: StateCode, next: CityChoice) =>
-    setOffer((o) => ({ ...o, state, city: next, old: { ...(o.old ?? EMPTY_OLD), metro: isHraMetro(state, next) } }))
+    editOffer((o) => ({ ...o, state, city: next, old: { ...(o.old ?? EMPTY_OLD), metro: isHraMetro(state, next) } }))
+  useEffect(() => {
+    if (!hydrated) return
+    // The page said it saves what is typed; until 2026-12-26 only the two switches were kept.
+    const entries: Entries | undefined = touched
+      ? { ctcAnnual: offer.ctcAnnual, basicPercent: offer.basicPercent, rentPaidMonthly: old.rentPaidMonthly, state: offer.state, city }
+      : undefined
+    writeJson(STORAGE_KEY, entries ? { ...draft, entries } : draft)
+  }, [draft, hydrated, touched, offer.ctcAnnual, offer.basicPercent, old.rentPaidMonthly, offer.state, city])
   const states = (Object.keys(STATE_NAMES) as StateCode[]).map((s) => ({ value: s, label: t(`state.${s}`) }))
 
   const copyText = [
@@ -139,19 +181,19 @@ function Body() {
           label={t('tax-declaration.ctc')}
           placeholder={t('ui.money.placeholder')}
           value={offer.ctcAnnual}
-          onChange={(v) => setOffer((o) => ({ ...o, ctcAnnual: v }))}
+          onChange={(v) => editOffer((o) => ({ ...o, ctcAnnual: v }))}
         />
         <NumberField
           label={t('tax-declaration.basic')}
           value={offer.basicPercent}
           suffix="%"
           max={100}
-          onChange={(v) => setOffer((o) => ({ ...o, basicPercent: v }))}
+          onChange={(v) => editOffer((o) => ({ ...o, basicPercent: v }))}
         />
         <MoneyField
           label={t('tax-declaration.rent')}
           value={old.rentPaidMonthly}
-          onChange={(v) => setOffer((o) => ({ ...o, old: { ...old, rentPaidMonthly: v } }))}
+          onChange={(v) => editOffer((o) => ({ ...o, old: { ...(o.old ?? EMPTY_OLD), rentPaidMonthly: v } }))}
         />
         <Select
           label={t('tax-declaration.state')}

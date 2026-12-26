@@ -207,3 +207,26 @@ test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => 
   await city.selectOption('bengaluru')
   await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
 })
+
+// The page said "saved in this browser", but only its two switches came back after a reload
+// (2026-12-26). What is typed here now stays; a visit that changes nothing saves no copy of the
+// Decoder's offer.
+test('tax declaration: what is typed here is still there after a reload', async ({ page }) => {
+  await page.addInitScript((v) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('switchkarle.decoder.v1', v)
+      sessionStorage.setItem('seeded', '1')
+    }
+  }, SAVED_24L)
+  await open(page, '/tax-declaration/')
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('switchkarle.tax-declaration.v1') ?? '{}'))
+  expect((await stored()).entries).toBeUndefined()
+  await retype(page, 'CTC driving these numbers', '1800000')
+  await retype(page, 'Monthly rent (old-regime HRA)', '40000')
+  await page.getByLabel('Work state', { exact: true }).selectOption('DL')
+  await page.reload()
+  await expect(page.getByLabel('CTC driving these numbers')).toHaveValue('18,00,000')
+  await expect(page.getByLabel('Monthly rent (old-regime HRA)')).toHaveValue('40,000')
+  await expect(page.getByLabel('Work state', { exact: true })).toHaveValue('DL')
+  await expect(page.getByLabel('Work city', { exact: true })).toHaveValue('delhi')
+})
