@@ -1383,6 +1383,7 @@ export const en: Record<string, string> = {
   'decoder.field.ctc.inLakhs': 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.',
   'decoder.field.variable.label': 'Variable in CTC',
   'decoder.field.variable.labelHint': 'Performance bonus inside CTC, not the joining bonus. 0 if none.',
+  'decoder.field.variable.overCtc': 'More than the Total CTC. Variable pay is part of the CTC, so it cannot be bigger.',
   'decoder.field.basic.label': 'Basic',
   'decoder.field.basic.hint': '% of fixed pay (CTC minus variable)',
   'decoder.field.notice.label': 'Notice period',
