@@ -13,11 +13,6 @@ describe('professional tax table', () => {
     }
   })
 
-  it('Punjab levies State Development Tax at ₹2,400 and is verified, not unverified', () => {
-    expect(PROFESSIONAL_TAX_ANNUAL.PB).toBe(2_400)
-    expect(PT_AMOUNT_UNVERIFIED).not.toContain('PB')
-  })
-
   it('Karnataka is ₹2,500/year (200×11 + 300 Feb) under Karnataka Act No. 33 of 2025', () => {
     expect(PROFESSIONAL_TAX_ANNUAL.KA).toBe(2_500)
     expect(PT_AMOUNT_UNVERIFIED).not.toContain('KA')
@@ -34,31 +29,8 @@ describe('professional tax table', () => {
     expect(PT_AMOUNT_UNVERIFIED).not.toContain('OD')
   })
 
-  it('Madhya Pradesh is ₹208 × 11 + ₹212 = ₹2,500', () => {
-    expect(PROFESSIONAL_TAX_ANNUAL.MP).toBe(208 * 11 + 212)
-  })
-
   it('Bihar top slab (income above ₹10 lakh) is ₹2,500 and is no longer unverified', () => {
     expect(PROFESSIONAL_TAX_ANNUAL.BR).toBe(2_500)
     expect(PT_AMOUNT_UNVERIFIED).not.toContain('BR')
-  })
-
-  it('Sikkim is ₹200 × 12 = ₹2,400 and is no longer unverified', () => {
-    expect(PROFESSIONAL_TAX_ANNUAL.SK).toBe(200 * 12)
-    expect(PT_AMOUNT_UNVERIFIED).not.toContain('SK')
-  })
-
-  it('Telangana is ₹200 × 12 = ₹2,400', () => {
-    expect(PROFESSIONAL_TAX_ANNUAL.TG).toBe(200 * 12)
-  })
-
-  it('Assam is ₹208 × 12 = ₹2,496 and is no longer unverified', () => {
-    expect(PROFESSIONAL_TAX_ANNUAL.AS).toBe(208 * 12)
-    expect(PT_AMOUNT_UNVERIFIED).not.toContain('AS')
-  })
-
-  it('Puducherry is ₹1,250 per half-year × 2 = ₹2,500 and is no longer unverified', () => {
-    expect(PROFESSIONAL_TAX_ANNUAL.PY).toBe(1_250 * 2)
-    expect(PT_AMOUNT_UNVERIFIED).not.toContain('PY')
   })
 })

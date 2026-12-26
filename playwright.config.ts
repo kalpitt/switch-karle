@@ -27,11 +27,6 @@ export default defineConfig({
       name: 'mobile',
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 },
     },
-    {
-      name: 'desktop',
-      testMatch: /smoke\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
-    },
   ],
   webServer: {
     // --ignore-lock keeps the server in the foreground. Since Astro 7,

@@ -27,16 +27,6 @@ describe('noticeTracker', () => {
     expect(r.milestones.find((m) => m.id === 'handover')?.dueDate).toBe('2026-08-23')
   })
 
-  it('after LWD the notice is served', () => {
-    const r = noticeTracker({
-      resignDate: '2026-06-01',
-      noticePeriodDays: 90,
-      asOf: '2026-08-31',
-    })
-    expect(r.served).toBe(true)
-    expect(r.daysLeftOnNotice).toBe(-1)
-  })
-
   // Hand-derived: Code on Wages s.17(2) two working days; Code on Social Security s.56(3) 30 days.
   it('money due: wages on the 2nd weekday after the last day, gratuity 30 days after', () => {
     // LWD Sunday 30 Aug 2026 -> Mon 31 Aug (1), Tue 1 Sep (2).

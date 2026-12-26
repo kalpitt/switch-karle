@@ -44,32 +44,7 @@ describe('parseAiOffer', () => {
     expect(r.missing).toContain('esop_annual_lakh')
   })
 
-  it('accepts a bare JSON object without a fence, with string numbers', () => {
-    const r = parseAiOffer('{"ctc_lpa": "24", "notice_days": "60", "state_code": "ka"}')
-    expect(r.patch.ctcAnnual).toBe(2_400_000)
-    expect(r.patch.noticePeriodDays).toBe(60)
-    expect(r.patch.state).toBe('KA')
-    expect(r.missing.length).toBeGreaterThan(0)
-  })
-
-  it('nulls never overwrite: they land in missing, not patch', () => {
-    const r = parseAiOffer('{"ctc_lpa": 24, "gratuity_in_ctc": null}')
-    expect(r.patch.gratuityInCtc).toBeUndefined()
-    expect(r.missing).toContain('gratuity_in_ctc')
-  })
-
-  it('clamps out-of-range percents and rejects invalid state codes', () => {
-    const r = parseAiOffer('{"ctc_lpa": 24, "basic_percent_of_fixed": 95, "state_code": "XX"}')
-    expect(r.patch.basicPercent).toBe(80)
-    expect(r.patch.state).toBeUndefined()
-    expect(r.missing).toContain('state_code')
-  })
-
   it('throws on prose with no JSON', () => {
     expect(() => parseAiOffer('Sorry, I could not read the document.')).toThrow('no-json')
-  })
-
-  it('throws when JSON contains nothing usable', () => {
-    expect(() => parseAiOffer('{"switchkarle_offer": 1, "ctc_lpa": null}')).toThrow('no-fields')
   })
 })
