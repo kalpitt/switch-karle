@@ -1280,6 +1280,9 @@ for (const [path, verdict] of [
     await expect(page.getByText(verdict)).toBeVisible()
     await dates.nth(1).fill('2027-02-01')
     await expect(page.getByText(verdict)).toHaveCount(0)
+  })
+}
+
 // A rupee CTC typed into the decoder's lakhs box read as "1800000 LPA": crores a month.
 for (const [path, label, warning] of [
   ['/decoder/', 'Total CTC', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.'],
