@@ -823,6 +823,7 @@ export const hiSuite: Record<string, string> = {
   'insurance-gap.join': 'नई join date',
   'insurance-gap.personal': 'मेरे पास पहले से personal / parent floater है',
   'insurance-gap.verdict.none': 'Next-day join। Group cover बिना किसी calendar gap के hand off होता है।',
+  'insurance-gap.verdict.overlap': 'Cover में कोई gap नहीं: आप अपने last working day पर या उससे पहले join कर रहे हैं। नीचे PF वाली बात पढ़ें।',
   'insurance-gap.verdict.gap': '{lwd} के बाद {days} दिन बिना cover के। Group mediclaim उस शाम रुक जाता है।',
   'insurance-gap.verdict.gapOne': '{lwd} के बाद 1 दिन बिना cover के। Group mediclaim उस शाम रुक जाता है।',
   'insurance-gap.verdict.covered': 'Jobs के बीच {days} दिन, लेकिन आपके पास पहले से personal cover है।',

@@ -1266,3 +1266,19 @@ test.describe('keyboard on a desktop', () => {
     await expect(first).toHaveValue('8,00,000')
   })
 })
+
+// Joining on or before the last working day read "Next-day join" above the PF overlap warning.
+for (const [path, verdict] of [
+  ['/insurance-gap/', 'No gap in cover: you join on or before your last working day. Read the PF note below.'],
+  ['/hi/insurance-gap/', 'Cover में कोई gap नहीं: आप अपने last working day पर या उससे पहले join कर रहे हैं। नीचे PF वाली बात पढ़ें।'],
+] as const) {
+  test(`insurance gap (${path}): an early join is not called a next-day join`, async ({ page }) => {
+    await open(page, path)
+    const dates = page.locator('[data-tool] input[type=date]')
+    await dates.nth(0).fill('2027-01-31')
+    await dates.nth(1).fill('2027-01-15')
+    await expect(page.getByText(verdict)).toBeVisible()
+    await dates.nth(1).fill('2027-02-01')
+    await expect(page.getByText(verdict)).toHaveCount(0)
+  })
+}
