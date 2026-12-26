@@ -2,6 +2,10 @@
 // Every page in the sitemap, in both languages: it loads, hydrates without a
 // page error or a console error (CSP violations are console errors), names
 // itself with an <h1>, and does not scroll sideways on a phone.
+//
+// The clock is set 100 days after the build. A first render that reads today's
+// date must use the build day (src/lib/useToday.ts), or React throws #418. The
+// daily production smoke test opens the live pages on the real date.
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
@@ -33,6 +37,7 @@ for (const route of routes) {
       if (m.type() === 'error') problems.push(`console.error: ${m.text()}`)
     })
 
+    await page.clock.setFixedTime(new Date(Date.now() + 100 * 86_400_000))
     const response = await page.goto(route)
     expect(response?.status(), 'HTTP status').toBe(200)
     // Hydrated: Astro drops the `ssr` attribute once an island is live.
@@ -42,24 +47,6 @@ for (const route of routes) {
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, 'horizontal scroll in px').toBeLessThanOrEqual(1)
-    expect(problems).toEqual([])
-  })
-}
-
-// The same pages opened 100 days after the build. A first render that reads
-// today's date must use the build day (src/lib/useToday.ts), or the browser
-// renders different text from the HTML and React throws #418. The daily
-// production smoke test failed this way on every day but deploy day.
-for (const route of routes) {
-  test(`hydrates cleanly on a later day: ${route}`, async ({ page }) => {
-    const problems: string[] = []
-    page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
-    page.on('console', (m) => {
-      if (m.type() === 'error') problems.push(`console.error: ${m.text()}`)
-    })
-    await page.clock.setFixedTime(new Date(Date.now() + 100 * 86_400_000))
-    await page.goto(route)
-    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
     expect(problems).toEqual([])
   })
 }
