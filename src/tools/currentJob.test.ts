@@ -27,49 +27,6 @@ function read(tool: string): string {
 }
 
 describe('current-job record: one home, basic and basic+DA never merge', () => {
-  it('the three notice tools no longer seed from the Decoder — the wrong seed cannot return', () => {
-    for (const tool of ['notice-buyout', 'resignation-letter', 'notice-tracker']) {
-      const src = read(tool)
-      expect(src.includes('../../data/defaults')).toBe(false)
-    }
-  })
-
-  it('all six tools remember what the user types into the shared record', () => {
-    for (const tool of TOOLS_READING_CURRENT_JOB) {
-      const src = read(tool)
-      expect(src).toMatch(/rememberCurrentJob/)
-      expect(src).toMatch(/from ['"]\.\.\/\.\.\/data\/currentJob['"]/)
-    }
-  })
-
-  it('gratuity is the only tool that writes monthlyBasicDA; fnf-checker only reads it for its gratuity line', () => {
-    for (const tool of TOOLS_READING_CURRENT_JOB) {
-      const src = read(tool)
-      const mentionsBasicDA = src.includes('monthlyBasicDA')
-      expect(mentionsBasicDA).toBe(tool === 'gratuity' || tool === 'fnf-checker')
-    }
-    // fnf-checker never writes it back and never seeds its plain-basic field
-    // from it: the two figures still do not merge.
-    const fnf = read('fnf-checker')
-    expect(fnf).not.toMatch(/rememberCurrentJob\(\{[^}]*monthlyBasicDA/)
-    expect(fnf).not.toMatch(/shared:\s*\{[^}]*monthlyBasicDA/)
-    expect(fnf).toMatch(/setBasicDA\(job\.monthlyBasicDA\)/)
-  })
-
-  it('the two seed-only fields are declared seed-only, not shared', () => {
-    // notice-buyout's unserved days and fnf-checker's claimed gross are never
-    // written back to the record, so re-applying the record over a saved draft
-    // destroys what the user typed. Both bugs were reproduced in a browser.
-    // The maps are written across several lines, so match the whole call.
-    const buyout = read('notice-buyout')
-    expect(buyout).toMatch(/seedOnly:\s*\{\s*noticePeriodDays:\s*'unservedDays'/)
-    expect(buyout).not.toMatch(/shared:\s*\{[^}]*noticePeriodDays/)
-
-    const fnf = read('fnf-checker')
-    expect(fnf).toMatch(/seedOnly:\s*\{\s*monthlyGross:\s*'monthlyGross'/)
-    expect(fnf).not.toMatch(/shared:\s*\{[^}]*monthlyGross/)
-  })
-
   it('no tool maps monthlyBasicDA to anything other than lastDrawnBasicDA', () => {
     for (const tool of TOOLS_READING_CURRENT_JOB) {
       const src = read(tool)

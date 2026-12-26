@@ -10,6 +10,15 @@ code disagree, believe the code and fix this file.
 
 ---
 
+## 2026-12-26 — Far fewer automatic tests
+
+- Kalpit asked for about 80% fewer CI tests across all projects.
+- A test stays when it protects a rupee figure, a legal date, saved data,
+  privacy, or a page opening at all. Wording, layout and variations go.
+- Each page opens once in the browser tests, on a phone screen with a later
+  date. It was four times.
+- Add a test for a bug you fix or a new money figure, not for each variation.
+
 ## 2026-12-23 — One home for how the site looks
 
 **Asked by Kalpit** (2026-12-23, in chat): a robust design file for every

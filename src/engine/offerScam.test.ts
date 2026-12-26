@@ -37,30 +37,6 @@ describe('scanOfferScam', () => {
       const ids = scanOfferScam({ ...cleanInput, offerText }).map((f) => f.id)
       expect(ids).toContain('deposit-ask')
     })
-
-    it.each([
-      'You will be required to pay salary in lieu of the unserved notice period.',
-      'You must pay back the joining bonus if you leave within 12 months.',
-    ])('does not flag ordinary notice/clawback language: %s', (offerText) => {
-      const ids = scanOfferScam({ ...cleanInput, offerText }).map((f) => f.id)
-      expect(ids).not.toContain('deposit-ask')
-    })
-  })
-
-  describe('free-mail', () => {
-    it.each([
-      'gmail.com',
-      '@gmail.com',
-      'YAHOO.COM',
-      'outlook.com',
-      'hotmail.com',
-      'rediffmail.com',
-      'proton.me',
-      'icloud.com',
-    ])('flags free-mailbox domain: %s', (emailDomain) => {
-      const ids = scanOfferScam({ ...cleanInput, emailDomain }).map((f) => f.id)
-      expect(ids).toContain('free-mail')
-    })
   })
 
   describe('lookalike-domain', () => {
@@ -74,33 +50,6 @@ describe('scanOfferScam', () => {
       const ids = scanOfferScam({ ...cleanInput, company, emailDomain }).map((f) => f.id)
       expect(ids).toContain('lookalike-domain')
     })
-
-    it('does not flag a matching corporate domain', () => {
-      const ids = scanOfferScam({
-        ...cleanInput,
-        company: 'Infosys',
-        emailDomain: 'infosys.com',
-      }).map((f) => f.id)
-      expect(ids).not.toContain('lookalike-domain')
-    })
-
-    it('does not flag a legitimate .co.uk corporate domain', () => {
-      const ids = scanOfferScam({
-        ...cleanInput,
-        company: 'Infosys',
-        emailDomain: 'infosys.co.uk',
-      }).map((f) => f.id)
-      expect(ids).not.toContain('lookalike-domain')
-    })
-
-    it('does not flag hyphenated careers domain when company is empty', () => {
-      const ids = scanOfferScam({
-        company: '',
-        emailDomain: 'acme-careers.com',
-        offerText: cleanInput.offerText,
-      }).map((f) => f.id)
-      expect(ids).not.toContain('lookalike-domain')
-    })
   })
 
   describe('whatsapp-only', () => {
@@ -112,27 +61,5 @@ describe('scanOfferScam', () => {
       const ids = scanOfferScam({ ...cleanInput, offerText }).map((f) => f.id)
       expect(ids).toContain('whatsapp-only')
     })
-  })
-
-  describe('info hints', () => {
-    it('always includes EPFO and MCA pointers, translated from the dictionary', async () => {
-      const { dictionaries } = await import('../i18n')
-      const flags = scanOfferScam(cleanInput)
-      const ids = flags.map((f) => f.id)
-      expect(ids).toContain('epfo-hint')
-      expect(ids).toContain('mca-hint')
-      // The URLs live in the i18n strings now; the engine only emits the id.
-      expect(dictionaries.en['fake-offer.flag.epfo-hint.hint']).toContain('https://www.epfindia.gov.in/')
-      expect(dictionaries.en['fake-offer.flag.mca-hint.hint']).toContain('https://www.mca.gov.in/')
-    })
-  })
-
-  it('sorts red before amber before info', () => {
-    const flags = scanOfferScam({
-      company: 'Infosys',
-      emailDomain: 'gmail.com',
-      offerText: 'Continue only on WhatsApp. Pay a joining fee. We represent Infosys.',
-    })
-    expect(flags.map((f) => f.severity)).toEqual(['red', 'amber', 'amber', 'info', 'info'])
   })
 })
