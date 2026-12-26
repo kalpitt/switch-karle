@@ -58,9 +58,11 @@ function StickyInHand({
   }, [within, below, off])
   if (!show || off) return null
   return (
+    // Above the site header (z-30), which sits at the top of a phone screen until the page scrolls:
+    // on a first visit the form is at the top, so at z-20 the bar was drawn under the header.
     <div
       data-sticky-inhand
-      className="no-print fixed inset-x-0 top-0 z-20 border-b border-line bg-card px-4 py-2 text-[14px] font-semibold leading-snug text-ink shadow-sm md:hidden"
+      className="no-print fixed inset-x-0 top-0 z-40 border-b border-line bg-card px-4 py-2 text-[14px] font-semibold leading-snug text-ink shadow-sm md:hidden"
     >
       <span className="tnum">{t('decoder.stickyLabel', { amount })}</span>
     </div>
