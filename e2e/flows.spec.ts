@@ -1311,3 +1311,21 @@ for (const [path, label, warning] of [
     await expect(page.getByText(warning)).toHaveCount(0)
   })
 }
+
+// "24" in a rupee box read as ₹24, and "24 LPA" as nothing (2026-12-26).
+for (const [path, hint] of [
+  ['/counter-offer/', 'Read as ₹24. For 24 lakh, type 24L.'],
+  ['/hi/counter-offer/', '₹24 पढ़ा गया। 24 lakh के लिए 24L लिखें।'],
+] as const) {
+  test(`money box (${path}): a figure that looks like lakhs says how to type lakhs`, async ({ page }) => {
+    await open(page, path)
+    const box = page.locator('[data-tool] input[inputmode=decimal]').first()
+    await box.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type('24')
+    await expect(page.getByText(hint)).toBeVisible()
+    await page.keyboard.type(' LPA')
+    await expect(page.getByText(hint)).toHaveCount(0)
+    await expect(page.getByText('₹24,00,000', { exact: true })).toBeVisible()
+  })
+}
