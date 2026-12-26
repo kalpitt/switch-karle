@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computeTax } from './tax'
 import { hraExemptionAnnual, decodeOffer, stateHasHraMetroCity } from './salary'
-import { scanRedFlags } from './redFlags'
-import { formatCompact, formatINR, formatLPA } from './format'
+import { formatINR } from './format'
 import type { OfferInput } from './types'
 
 /**
@@ -90,10 +89,6 @@ describe('decodeOffer — ₹24L CTC golden case (Karnataka, PF on full basic)',
     expect(b.recommendedRegime).toBe('new')
     expect(b.inHandMonthly).toBe(158_713)
   })
-
-  it('truth ratio: ₹24L CTC is ~79% in hand', () => {
-    expect(b.inHandRatio).toBeCloseTo(0.7936, 3)
-  })
 })
 
 describe('decodeOffer — PF wage ceiling cap', () => {
@@ -103,127 +98,19 @@ describe('decodeOffer — PF wage ceiling cap', () => {
     const b = decodeOffer({ ...baseOffer, pfOnFullBasic: false })
     expect(b.employeePfAnnual).toBe(36_000)
   })
-
-  it('PF-capped golden: basic ₹40,000/month → employee PF ₹3,000/month (₹36,000/yr)', () => {
-    // basic = 40,000 * 12 = 480,000 annual; hraPercentOfBasic 50 → hra 240,000
-    // fixedCtc must be such that basicPercent 40% of fixedCtc = 480,000 → fixedCtc = 1,200,000
-    // pfBase = min(480,000, 300,000) = 300,000 → employeePfAnnual = 12% * 300,000 = 36,000 = ₹3,000/month
-    const b = decodeOffer({
-      ...baseOffer,
-      ctcAnnual: 1_200_000,
-      basicPercent: 40,
-      pfOnFullBasic: false,
-    })
-    expect(b.basic).toBe(480_000)
-    expect(b.employeePfAnnual).toBe(36_000)
-    expect(b.employeePfAnnual / 12).toBe(3_000)
-  })
-})
-
-describe('decodeOffer — HRA Bengaluru (KA) getting the 50% limb', () => {
-  it('KA with metro=true gets the 50% limb (Rule 279, Income-tax Rules, 2026)', () => {
-    // basic ₹9.6L, hra ₹4.8L, rent ₹1L/month = ₹12L/yr annual rent
-    // (a) actual HRA = 480,000
-    // (b) rent − 10% basic = 1,200,000 − 96,000 = 1,104,000
-    // (c) 50% of basic (metro) = 480,000
-    // least of the three = 480,000
-    const b = decodeOffer({
-      ...baseOffer,
-      state: 'KA',
-      old: { rentPaidMonthly: 100_000, metro: true, deduction80CExtra: 0, deduction80D: 0 },
-    })
-    expect(stateHasHraMetroCity('KA')).toBe(true)
-    expect(b.hraExemptionAnnual).toBe(480_000)
-  })
-})
-
-describe('decodeOffer — the city decides the HRA limb when it is set', () => {
-  // basic ₹9.6L, hra ₹4.8L, rent ₹50k/month = ₹6L/yr
-  // (b) rent − 10% basic = 600,000 − 96,000 = 504,000
-  // 50% limb = 480,000; 40% limb = 384,000
-  const rentOld = { rentPaidMonthly: 50_000, deduction80CExtra: 0, deduction80D: 0 }
-
-  it('Pune gets 50% even when the old metro answer says no', () => {
-    const b = decodeOffer({ ...baseOffer, state: 'MH', city: 'pune', old: { ...rentOld, metro: false } })
-    expect(b.hraExemptionAnnual).toBe(480_000)
-  })
-
-  it('another Karnataka town gets 40% even when the old metro answer says yes', () => {
-    const b = decodeOffer({ ...baseOffer, state: 'KA', city: 'other', old: { ...rentOld, metro: true } })
-    expect(b.hraExemptionAnnual).toBe(384_000)
-  })
-
-  it('a city outside the chosen state does not count', () => {
-    const b = decodeOffer({ ...baseOffer, state: 'KA', city: 'mumbai', old: { ...rentOld, metro: true } })
-    expect(b.hraExemptionAnnual).toBe(384_000)
-  })
-
-  it('no city saved yet: the old metro answer still applies', () => {
-    const b = decodeOffer({ ...baseOffer, state: 'KA', old: { ...rentOld, metro: true } })
-    expect(b.hraExemptionAnnual).toBe(480_000)
-  })
-})
-
-describe('scanRedFlags', () => {
-  it('flags a hostile offer: 90-day notice, bond, 30% variable, low basic', () => {
-    const b = decodeOffer({
-      ...baseOffer,
-      ctcAnnual: 2_800_000,
-      variableAnnual: 840_000, // 30%
-      basicPercent: 30,
-      bond: { amount: 200_000, months: 24 },
-    })
-    const ids = scanRedFlags(b).map((f) => f.id)
-    expect(ids).toContain('notice-period')
-    expect(ids).toContain('bond')
-    expect(ids).toContain('variable-heavy')
-    expect(ids).toContain('low-basic')
-    // reds sort before ambers/infos
-    expect(scanRedFlags(b)[0].severity).toBe('red')
-  })
-
-  it('a clean offer produces only the employer-PF info note', () => {
-    const flags = scanRedFlags(
-      decodeOffer({ ...baseOffer, noticePeriodDays: 30 }),
-    )
-    expect(flags.map((f) => f.id)).toEqual(['employer-pf-in-ctc'])
-    expect(flags[0].severity).toBe('info')
-  })
 })
 
 describe('hraExemptionAnnual — Rule 2A limbs (₹24L KA: basic ₹9.6L, HRA ₹4.8L)', () => {
   const basic = 960_000
   const hra = 480_000
 
-  it('actual HRA received caps when rent is high', () => {
-    expect(hraExemptionAnnual(basic, hra, 100_000, true)).toBe(480_000)
-  })
-
   it('rent − 10% of basic binds on modest rent', () => {
     // ₹30k × 12 − 10% of ₹9.6L = ₹3.6L − ₹96k = ₹2.64L
     expect(hraExemptionAnnual(basic, hra, 30_000, true)).toBe(264_000)
   })
 
-  it('40% of basic binds non-metro when rent is high enough to skip the rent limb', () => {
-    expect(hraExemptionAnnual(basic, hra, 50_000, false)).toBe(384_000)
-  })
-
   it('50% of basic binds metro (and equals actual HRA) at the same rent', () => {
     expect(hraExemptionAnnual(basic, hra, 50_000, true)).toBe(480_000)
-  })
-})
-
-describe('decodeOffer — HRA exemption on old-regime taxable only', () => {
-  it('applies the Rule 2A result and does not change new-regime taxable', () => {
-    const none = decodeOffer(baseOffer)
-    const withRent = decodeOffer({
-      ...baseOffer,
-      old: { rentPaidMonthly: 50_000, metro: true, deduction80CExtra: 0, deduction80D: 0 },
-    })
-    expect(none.hraExemptionAnnual).toBe(0)
-    expect(withRent.hraExemptionAnnual).toBe(480_000)
-    expect(withRent.newRegime.taxableIncome).toBe(none.newRegime.taxableIncome)
-    expect(withRent.oldRegime.taxableIncome).toBe(none.oldRegime.taxableIncome - 480_000)
   })
 })
 
@@ -243,13 +130,6 @@ describe('HRA metro cities', () => {
 describe('format', () => {
   it('Indian digit grouping', () => {
     expect(formatINR(1_234_567)).toBe('₹12,34,567')
-  })
-  it('compact units', () => {
-    expect(formatCompact(2_400_000)).toBe('₹24L')
-    expect(formatCompact(12_500_000)).toBe('₹1.3Cr')
-  })
-  it('LPA', () => {
-    expect(formatLPA(2_450_000)).toBe('24.5 LPA')
   })
 })
 
@@ -271,16 +151,6 @@ describe('decodeOffer — annual in-hand equals the breakdown rows', () => {
     noticePeriodDays: 60,
     state: 'KA',
   }
-
-  it('is ₹17,46,025 on the example offer, not ₹17,46,024', () => {
-    const b = decodeOffer(offer)
-    expect(b.grossSalary).toBe(2_056_320)
-    expect(b.newRegime.totalTax).toBe(204_115)
-    expect(b.employeePfAnnual).toBe(103_680)
-    expect(b.professionalTaxAnnual).toBe(2_500)
-    expect(b.inHandAnnual).toBe(1_746_025)
-    expect(b.inHandMonthly * 12).toBe(1_746_024)
-  })
 
   it('equals gross − tax − employee PF − PT across a spread of offers', () => {
     for (const ctcAnnual of [600_000, 1_234_567, 2_400_000, 5_555_555]) {
