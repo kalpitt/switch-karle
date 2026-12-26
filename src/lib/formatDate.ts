@@ -7,6 +7,20 @@ export function formatDate(iso: string, lang = 'en'): string {
   return d.toLocaleDateString(localeFor(lang), { day: 'numeric', month: 'short' })
 }
 
+/** A day with its weekday, for a date someone acts on this week: "Fri, 25 Dec". */
+export function formatWeekdayDate(iso: string, lang = 'en'): string {
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleDateString(localeFor(lang), { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+/** The weekday alone: "Tue". */
+export function formatWeekday(iso: string, lang = 'en'): string {
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleDateString(localeFor(lang), { weekday: 'short' })
+}
+
 /** The locale the UI formats dates in. Hindi routes get Devanagari month names. */
 function localeFor(lang: string): string {
   return lang === 'hi' ? 'hi-IN' : 'en-IN'

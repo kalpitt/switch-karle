@@ -17,7 +17,11 @@ import {
 } from '../../data/thisWeek'
 import { nextWeekStart } from '../../engine/week'
 import { downloadBlob } from '../../lib/downloadBlob'
-import { formatLongDate } from '../../lib/formatDate'
+import { formatDate, formatLongDate, formatWeekday } from '../../lib/formatDate'
+import { sameWeek } from '../../engine/week'
+import { dueFollowUps, type DueFollowUp } from '../../tracker/followUp'
+import { load as loadTracker, save as saveTracker, updateApplication } from '../../tracker/store'
+import type { Application } from '../../tracker/types'
 import { THIS_WEEK_ICS_FILENAME, buildDatesIcs } from '../../lib/ics'
 import { todayIso } from '../../lib/today'
 import { toolHref } from '../../lib/toolHref'
@@ -41,10 +45,24 @@ function Body() {
   // first client render show only the list, which is the same either way.
   const [record, setRecord] = useState<ThisWeek | null | undefined>(undefined)
   const [downloaded, setDownloaded] = useState(false)
+  // The tracker's cards, read after hydration like the record above. Only
+  // their follow-up days are shown here; nothing from them is copied.
+  const [cards, setCards] = useState<Application[]>([])
+  const [status, setStatus] = useState('')
 
   useEffect(() => {
     setRecord(loadThisWeek())
+    setCards(loadTracker())
   }, [])
+
+  function followedUp(item: DueFollowUp) {
+    // From storage, not state: the tracker may have changed in another tab.
+    const next = updateApplication(loadTracker(), item.id, { followUpOn: undefined })
+    if (saveTracker(next)) {
+      setCards(next)
+      setStatus(t('this-week.followUps.status.done', { company: item.company }))
+    }
+  }
 
   function start() {
     const next = startRecord(todayIso())
@@ -86,6 +104,11 @@ function Body() {
           {view.done < total && <p className="text-[13px] text-ink-soft">{t('this-week.resets', { date: clears })}</p>}
         </div>
       )}
+
+      <FollowUps items={dueFollowUps(cards, today)} today={today} lang={lang} t={t} onDone={followedUp} />
+      <p role="status" className="sr-only">
+        {status}
+      </p>
 
       <Card className="space-y-3">
         {view == null && (
@@ -137,6 +160,65 @@ function Body() {
 }
 
 type T = (key: string, vars?: Record<string, string | number>) => string
+
+/**
+ * The tracker's follow-ups due by Sunday, overdue first (Kalpit, 2026-12-18).
+ * Each names the company and links to the recruiter follow-up script. Shown
+ * only when there is one, so a week with none looks as it always did.
+ */
+function FollowUps(props: { items: DueFollowUp[]; today: string; lang: Lang; t: T; onDone: (item: DueFollowUp) => void }) {
+  const { items, today, lang, t } = props
+  if (items.length === 0) return null
+  const when = (due: string) => {
+    if (due === today) return t('this-week.followUps.today')
+    const day = sameWeek(due, today) ? formatWeekday(due, lang) : formatDate(due, lang)
+    return t(due < today ? 'this-week.followUps.overdue' : 'this-week.followUps.due', { day })
+  }
+  return (
+    <div data-follow-ups>
+    <Card className="space-y-3">
+      <h2 className="text-[15px] font-semibold">{t('this-week.followUps.title')}</h2>
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item.id} data-follow-up-item={item.company} className="rounded-xl border border-line px-3 py-2.5">
+            <p className="text-[14px] font-bold leading-snug">
+              {t('this-week.followUps.item', { company: item.company })}{' '}
+              <span
+                className={`font-semibold ${item.due < today ? 'text-alarm' : item.due === today ? 'text-saffron-strong' : 'text-ink-soft'}`}
+              >
+                ({when(item.due)})
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={toolHref(lang, 'recruiter-followup')}
+                className="inline-flex min-h-[44px] items-center text-[14px] font-semibold text-saffron-strong underline"
+              >
+                {t('this-week.followUps.script')}
+              </a>
+              <button
+                type="button"
+                data-follow-up-done
+                aria-label={`${t('this-week.followUps.done')}, ${item.company}`}
+                onClick={() => props.onDone(item)}
+                className="min-h-[44px] rounded-xl border border-line bg-card px-3 text-[13px] font-semibold text-ink hover:border-field transition-colors"
+              >
+                {t('this-week.followUps.done')}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[13px] leading-relaxed text-ink-soft">
+        {t('this-week.followUps.note')}{' '}
+        <a href={toolHref(lang, 'tracker')} className="font-semibold text-saffron-strong underline">
+          {t('this-week.followUps.tracker')}
+        </a>
+      </p>
+    </Card>
+    </div>
+  )
+}
 
 /** `ticked` is null before Start: the list reads as a preview, with nothing to tick. */
 function ActionRow(props: {

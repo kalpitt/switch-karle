@@ -740,6 +740,17 @@ follow-up; Interviewing → interview prep, expected CTC. The interview prep lin
 is `interviewPrepHref(app.id, lang)`, so the page fills company and role from
 the card on this device and the URL carries only the card's id.
 
+**Follow-up dates (2026-12-18).** An open card in Applied or Interviewing
+shows one line: "Follow up on [day]?" with "In 7 days" and a date picker
+(`FollowUpLine` in `components/Tracker.tsx`). Nothing is set until a tap. The
+day is `followUpOn` (ISO) on the card in `switchkarle.tracker.v1`; `load()`
+drops a value that is not a real date and keeps the card
+(`withValidFollowUp`). This week reads the board and lists every follow-up due
+by Sunday, overdue first (`dueFollowUps` in `src/tracker/followUp.ts`), each
+linked to the recruiter follow-up script; Done there clears `followUpOn` on
+the card. The This week record itself still holds no company. Rivals and the
+idea copied: `docs/rivals/tracker.md`.
+
 **`src/tracker/store.ts`** owns everything that persists. `save()` returns a
 boolean rather than throwing, because a board that shows unsaved work as saved
 is the worst failure this app has. `load()` validates every entry it reads, not

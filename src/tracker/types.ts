@@ -34,6 +34,11 @@ export interface Application {
   nextAction?: string
   /** ISO yyyy-mm-dd */
   nextActionDate?: string
+  /**
+   * ISO yyyy-mm-dd. The day to chase this company, set from the card in Applied
+   * or Interviewing (`src/tracker/followUp.ts`). Absent until the user taps.
+   */
+  followUpOn?: string
   /** ISO yyyy-mm-dd. When the application was actually sent, which is not when this card was created. */
   appliedOn?: string
   notes?: string
