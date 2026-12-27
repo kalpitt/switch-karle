@@ -207,3 +207,18 @@ test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => 
   await city.selectOption('bengaluru')
   await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
 })
+
+// Same rent sum as above, with an offer saved in the Decoder at 24L with a 4L bonus. A different
+// CTC typed here keeps none of that bonus, so 18L still gives basic 7,20,000 and the same figures.
+// Before, the 4L came off the 18L: ₹2,24,000 and ₹2,80,000 (2026-12-26 hand check).
+test('tax declaration: a saved bonus is not taken off a different CTC', async ({ page }) => {
+  await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
+  await open(page, '/tax-declaration/')
+  await retype(page, 'CTC driving these numbers', '1800000')
+  await retype(page, 'Monthly rent (old-regime HRA)', '40000')
+  const city = page.getByLabel('Work city', { exact: true })
+  await city.selectOption('other')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹2,88,000/year.')).toBeVisible()
+  await city.selectOption('bengaluru')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
+})
