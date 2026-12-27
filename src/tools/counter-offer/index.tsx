@@ -91,6 +91,12 @@ function Body() {
         {!waiting && (
         <>
         <p className="text-[14px] leading-relaxed text-ink-soft">{t('counter-offer.honest')}</p>
+        {/* Why a bigger CTC can show ₹0 more: the saved offer's bonus is yearly, not monthly (2026-12-26). */}
+        {template.variableAnnual > 0 && (draft.outsideCtc === template.ctcAnnual || draft.counterCtc === template.ctcAnnual) && (
+          <p className="text-[14px] leading-relaxed text-ink-soft">
+            {t('counter-offer.bonusNote', { ctc: formatLPA(template.ctcAnnual), bonus: formatINR(template.variableAnnual) })}
+          </p>
+        )}
         {(draft.promisedPromo || draft.teamStay) && (
           <p className="text-[14px] leading-relaxed text-ink-soft">{t('counter-offer.nonRupee')}</p>
         )}

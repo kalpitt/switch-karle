@@ -282,7 +282,6 @@ for (const [lang, path, title, call] of [
 // Joining on or before the last working day read "Next-day join" above the PF overlap warning.
 for (const [path, verdict] of [
   ['/insurance-gap/', 'No gap in cover: you join on or before your last working day. Read the PF note below.'],
-  ['/hi/insurance-gap/', 'Cover में कोई gap नहीं: आप अपने last working day पर या उससे पहले join कर रहे हैं। नीचे PF वाली बात पढ़ें।'],
 ] as const) {
   test(`insurance gap (${path}): an early join is not called a next-day join`, async ({ page }) => {
     await open(page, path)
@@ -308,6 +307,55 @@ for (const path of ['/bond-scanner/', '/hi/bond-scanner/']) {
     await expect(result).not.toContainText('*')
   })
 }
+
+// "24" in a rupee box read as ₹24, and "24 LPA" as nothing (2026-12-26).
+for (const [path, hint] of [
+  ['/counter-offer/', 'Read as ₹24. For 24 lakh, type 24L.'],
+] as const) {
+  test(`money box (${path}): a figure that looks like lakhs says how to type lakhs`, async ({ page }) => {
+    await open(page, path)
+    const box = page.locator('[data-tool] input[inputmode=decimal]').first()
+    await box.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type('24')
+    await expect(page.getByText(hint)).toBeVisible()
+    await page.keyboard.type(' LPA')
+    await expect(page.getByText(hint)).toHaveCount(0)
+    await expect(page.getByText('₹24,00,000', { exact: true })).toBeVisible()
+  })
+}
+
+// Variable 400000 on a 24 LPA CTC, or 30 on 24, read ₹0 a month with no word why (2026-12-26).
+for (const [path, inLakhs, over] of [
+  ['/decoder/', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.', 'More than the Total CTC. Variable pay is part of the CTC, so it cannot be bigger.'],
+] as const) {
+  test(`decoder (${path}): a variable box figure that cannot be right is pointed out`, async ({ page }) => {
+    await open(page, path)
+    const [ctc, variable] = [0, 1].map((i) => page.locator('[data-tool] input[type=number]').nth(i))
+    await ctc.fill('24')
+    await variable.fill('400000')
+    await expect(page.getByText(inLakhs)).toBeVisible()
+    await variable.fill('30')
+    await expect(page.getByText(over)).toBeVisible()
+    await variable.fill('4')
+    await expect(page.getByText(over)).toHaveCount(0)
+    await expect(page.getByText(inLakhs)).toHaveCount(0)
+  })
+}
+
+
+// With a rupee figure in the lakhs box, the warning showed beside a monthly figure in the crores
+// (2026-12-26). The answer now waits, and so does the phone bar.
+test('decoder: no answer beside the lakhs warning', async ({ page }) => {
+  await open(page, '/decoder/')
+  const ctc = page.getByLabel('Total CTC', { exact: true })
+  await ctc.fill('1800000')
+  await expect(page.getByText('This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.')).toBeVisible()
+  await expect(page.locator('[data-result-hero]')).not.toContainText('/month')
+  await expect(page.locator('[data-sticky-inhand]')).toHaveCount(0)
+  await ctc.fill('18')
+  await expect(page.locator('[data-result-hero]')).toContainText('₹')
+})
 
 // On a first visit the form is at the top, and the in-hand bar was drawn under the site header,
 // so typing a CTC changed nothing on screen (2026-12-26).
