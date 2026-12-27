@@ -55,7 +55,11 @@ const ITA_2025_PDF =
 const ITA_2025_ICAI = 'https://resource.cdn.icai.org/87647dtc-aps2139-inceome-tax-act-2025.pdf'
 const IT_RULES_2026 =
   'https://www.incometaxindia.gov.in/documents/81799/11848482/En-Notified-IT-Rules-2026-20-03-2026.pdf'
-const SS_CODE = 'https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf'
+// The Act as published in the Gazette of India, 29 Sep 2020. The IndiaCode PDF it replaced
+// (indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf) redirects to IndiaCode's home
+// page since that site moved to indiacode.gov.in; checked 2026-12-19 that every section cited
+// below (2(88), 53(1)-(3) and Explanation 3, 54, 56(3)-(5), 164) is in this copy.
+const SS_CODE = 'https://egazette.gov.in/WriteReadData/2020/222111.pdf'
 const IR_CODE = 'https://www.labour.gov.in/static/uploads/2025/07/682a44b5426bff2c1f4943ee1b2fd566.pdf'
 const WAGES_CODE = 'https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf'
 

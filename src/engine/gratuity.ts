@@ -58,7 +58,7 @@ export interface GratuityResult {
  *    for every completed year, counting any part of a year IN EXCESS OF SIX
  *    MONTHS as a full year. Exactly six months does NOT bump.
  *
- * VERIFIED: 2026-09-27 | Source: Code on Social Security, 2020 (Act 36 of 2020) https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf §53(1) §53(2) Expl.3 §54(B)(a) and its Explanation, First Schedule item V; commencement S.O. 5319(E) 21-Nov-2025 https://egazette.gov.in/WriteReadData/2025/267882.pdf
+ * VERIFIED: 2026-09-27 | Source: Code on Social Security, 2020 (Act 36 of 2020) https://egazette.gov.in/WriteReadData/2020/222111.pdf (Gazette copy; link changed 2026-12-19, the IndiaCode PDF now redirects to its home page) §53(1) §53(2) Expl.3 §54(B)(a) and its Explanation, First Schedule item V; commencement S.O. 5319(E) 21-Nov-2025 https://egazette.gov.in/WriteReadData/2025/267882.pdf
  *
  * The rupee figure is a FLOOR since 21 November 2025. s.53(2) pays on
  * "wages", and s.2(88) defines wages as basic pay, DA and retaining allowance,
@@ -85,7 +85,7 @@ export interface GratuityResult {
  * 8 May 2026, https://egazette.gov.in/WriteReadData/2026/272366.pdf) set none.
  * ₹20L is S.O. 1420(E) of 29 March 2018 under the repealed Act's s.4(3); it
  * carries over under s.164(2)(a) (below).
- * 2026-10-24 check: s.164(2)(a) of the Code (indiacode PDF above) deems "any
+ * 2026-10-24 check: s.164(2)(a) of the Code (Gazette copy above) deems "any
  * rule, regulation, notification ... made thereunder" under the repealed Acts
  * to be made "under the corresponding provisions of this Code", in force "to
  * the extent they are not contrary" until repealed — which on its words
