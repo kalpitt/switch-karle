@@ -487,6 +487,7 @@ export function MoneyField(props: {
 }) {
   // At rest the figure reads the way results do, in lakh grouping ("24,00,000");
   // while the field has focus it is the plain digits, so editing never fights commas.
+  const t = useT()
   const grouped = (v: number) => (v ? formatINR(v).replace('₹', '') : '')
   const [text, setText] = useState(() => grouped(props.value))
   const [focused, setFocused] = useState(false)
@@ -513,7 +514,11 @@ export function MoneyField(props: {
   // The amount as it will be read, in lakh/crore grouping, under the field. Phones
   // open a digit pad here, so a missing zero is the common slip: this shows it.
   const parsed = parseINRInput(text)
-  const echo = focused && text.trim() !== '' && Number.isFinite(parsed) && parsed > 0 ? formatINR(parsed) : ''
+  const shown = focused && text.trim() !== '' && Number.isFinite(parsed) && parsed > 0
+  // Plain digits under ₹1,000 are almost always lakhs typed without the L ("24" for a 24 LPA
+  // offer read as ₹24, 2026-12-26): say how to type lakhs beside the echo.
+  const lakhsSlip = shown && parsed < 1000 && /^\d+(?:\.\d+)?$/.test(text.trim())
+  const echo = !shown ? '' : lakhsSlip ? t('ui.money.lakhsHint', { amount: formatINR(parsed), n: text.trim() }) : formatINR(parsed)
 
   return (
     <Field

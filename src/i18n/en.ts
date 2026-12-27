@@ -486,6 +486,7 @@ export const en: Record<string, string> = {
   'ui.disclaimer.guide': 'General guidance, not legal advice. Your own letter and policy decide.',
   'ui.money.hint': '12L, 12,00,000 or 1200000',
   'ui.money.placeholder': 'e.g. 12L or 12,00,000',
+  'ui.money.lakhsHint': 'Read as {amount}. For {n} lakh, type {n}L.',
   'ui.money.placeholderMonthly': 'Per month, e.g. 80,000',
   'ui.eg': 'e.g. {v}',
   'wait.notice-tracker': 'Enter the day you resigned (or plan to) and your notice period. Your last working day and your checklist show here.',
