@@ -32,7 +32,9 @@ const EXIT =
 const BY_A_TIME =
   /(?:within|before|prior\s+to)\s+(?:completing\s+|completion\s+of\s+|the\s+end\s+of\s+)?(?:\w+\s+)?(?:months?|years?)|before\s+that|minimum\s+(?:service|period\s+of\s+service|tenure)|lock[\s-]?in|bond\s+period/i
 const PAYMENT =
-  /\b(?:pay|pays|paying|reimburse\w*|refund\w*|repay\w*|compensate\w*|liable)\b.{0,60}(?:\brs\b|₹|\binr\b|rupees|training\s+costs?)|(?:\brs\b|₹|\binr\b)\s?[\d,]+.{0,30}\b(?:shall|will)\s+be\s+(?:payable|recovered|recoverable)\b/i
+  /\b(?:pay|pays|paying|reimburse\w*|refund\w*|repay\w*|compensate\w*|liable)\b.{0,60}(?:\brs\b|₹|\binr\b|rupees|training\s+costs?)|(?:\brs\b|₹|\binr\b)\s?[\d,]+.{0,30}\b(?:(?:shall|will)\s+be|is|are)\s+(?:payable|recovered|recoverable)\b/i
+/** The employer paying the employee ("the company will pay your dues") is not a bond. */
+const EMPLOYER_PAYS = /\b(?:company|employer|organi[sz]ation|we)\s+(?:shall|will|may|would)\s+(?:pay|reimburse|refund)\w*/gi
 const CLAWBACK = /(?:joining|sign[\s-]?on|relocation|retention)\s+(?:bonus|amount|allowance)/i
 
 function sentences(text: string): string[] {
@@ -45,7 +47,7 @@ function sentences(text: string): string[] {
 function minimumServiceClause(t: string): boolean {
   const all = sentences(t)
   return all.some((cur, i) => {
-    if (!PAYMENT.test(cur) || (CLAWBACK.test(cur) && !/train/i.test(cur))) return false
+    if (!PAYMENT.test(cur.replace(EMPLOYER_PAYS, '')) || (CLAWBACK.test(cur) && !/train/i.test(cur))) return false
     const near = `${all[i - 1] ?? ''} ${cur}`
     return EXIT.test(near) && BY_A_TIME.test(near)
   })

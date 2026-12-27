@@ -24,6 +24,7 @@ describe('scanBondClause', () => {
     'Should you leave the organisation before completing 24 months, you will be liable to pay ₹2,00,000.',
     'In case of separation within 3 years, the employee shall refund the training cost of INR 1,00,000.',
     'In the event of resignation before 24 months, an amount of Rs 1,00,000 shall be payable by you.',
+    'If you leave the company before completing 24 months of service, a sum of Rs. 2,00,000 is recoverable.',
   ])('flags a minimum-service clause with a payment: %s', (clause) => {
     expect(scanBondClause(clause).map((f) => f.id)).toContain('training-bond')
   })
@@ -48,6 +49,8 @@ describe('scanBondClause', () => {
     'Employees who resign before completing 1 year will not be paid the retention bonus of Rs. 1,00,000.',
     'If you resign within 6 months, please return your laptop. Your CTC is Rs. 18,00,000.',
     'Maternity leave of 26 weeks is paid. Employees must take leave within 12 months of earning it.',
+    // The company paying the employee is not a bond.
+    'If you resign, the company will pay your dues of Rs. 50,000 within two months.',
   ])('does not flag: %s', (clause) => {
     expect(scanBondClause(clause).map((f) => f.id)).not.toContain('training-bond')
   })
