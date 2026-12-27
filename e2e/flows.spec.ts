@@ -324,3 +324,21 @@ for (const [path, hint] of [
     await expect(page.getByText('₹24,00,000', { exact: true })).toBeVisible()
   })
 }
+
+// Variable 400000 on a 24 LPA CTC, or 30 on 24, read ₹0 a month with no word why (2026-12-26).
+for (const [path, inLakhs, over] of [
+  ['/decoder/', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.', 'More than the Total CTC. Variable pay is part of the CTC, so it cannot be bigger.'],
+] as const) {
+  test(`decoder (${path}): a variable box figure that cannot be right is pointed out`, async ({ page }) => {
+    await open(page, path)
+    const [ctc, variable] = [0, 1].map((i) => page.locator('[data-tool] input[type=number]').nth(i))
+    await ctc.fill('24')
+    await variable.fill('400000')
+    await expect(page.getByText(inLakhs)).toBeVisible()
+    await variable.fill('30')
+    await expect(page.getByText(over)).toBeVisible()
+    await variable.fill('4')
+    await expect(page.getByText(over)).toHaveCount(0)
+    await expect(page.getByText(inLakhs)).toHaveCount(0)
+  })
+}
