@@ -37,6 +37,50 @@ These have been decided. Re-opening them wastes time:
 
 ## Now
 
+- **Five next steps from looking at rivals.** Decided 2026-12-18. Built in
+  this order, one draft pull request each. Each waits for Kalpit's review of
+  the last, done with Gemini at phone width as the stranger look of rule 15.
+  The pass mark is written here before that review. No page names a
+  competitor, and nothing new is stored or sent beyond the device.
+  1. *Look at rivals first.* A rule in `AGENTS.md`: before a new tool or a
+     big change to one, half a page in `docs/rivals/<tool>.md` on the top
+     three rivals, what each does better, the one idea to copy and how ours
+     wins. The first note is the tracker's. Process only, no review.
+  2. *Follow-up dates in the tracker.* A card in Applied or Interviewing
+     offers "Follow up on [date]?" with one tap for "In 7 days", empty until
+     tapped, changeable and clearable. This week lists overdue follow-ups
+     first, by company, linked to the recruiter follow-up script.
+     *Pass mark:* shown a card in Applied, the reviewer finds how to set a
+     reminder to chase it without being told; shown This week with one
+     overdue, the reviewer names the company to chase and where the message
+     is. Both in English and Hindi.
+  3. *Whole offer letter check.* One box to paste the letter's text, "nothing
+     is sent" said above it. A one-line headline ("3 things to ask HR about
+     before you sign"), then each flagged clause in plain words with its
+     clause library entry and source; a bond or payback amount links to the
+     real hike. Rules run on the device, no AI call. No score, no upload, no
+     legal advice. *Pass mark:* on a sample letter with a bond and a
+     non-compete, the headline and both flags show within a second, and the
+     reviewer can say from the first screen what to ask HR and that nothing
+     left the phone.
+  4. *Interview practice round.* "Which round?" (HR, technical, manager),
+     then a prompt for the user's own AI that asks five questions one at a
+     time and gives feedback; HR rounds always include notice period,
+     expected CTC and why you are leaving. Then a five-line self-check kept
+     on the device, linked to the notice and expected CTC scripts. No voice,
+     no recording, no scoring by our AI. *Pass mark:* a fresh visitor gets
+     from "Which round?" to a copied prompt in two taps, and the reviewer can
+     say what to do with it.
+  5. *Say what the in-hand pages check.* Real hike's and Your offer's title,
+     description and one line under the first question say what this checks
+     that most calculators do not ask: how much variable pay is really paid,
+     PF on full or capped basic, and ESOPs. The first screen is otherwise
+     unchanged. *Pass mark:* from the title, description and first screen
+     alone, the reviewer names at least two of the three checks, and the
+     page still opens on its first question.
+  *Why:* Kalpit's UX briefs for the next steps after comparing rivals,
+  2026-12-18. "What you leave behind" was the first and shipped in PR #205.
+
 - **Applying or interviewing, rebuilt.** Decided 2026-12-11. Kalpit's
   decision: Switch Karle stays the guide around the search and lists no jobs.
   The Applying step leads with the callback fixer, not the hike calculator,
