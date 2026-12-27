@@ -487,6 +487,13 @@ actually went and names what survived. A successful erase reloads the page:
 every tool holds its draft in React state and would write it back on the next
 keystroke.
 
+**Tax declaration keeps what is typed there (2026-12-26).** Its key,
+`switchkarle.tax-declaration.v1`, held only the two switches, though the page
+says it saves what is typed. It now also holds `entries` (CTC, basic %, monthly
+rent, state, city), written only once one of them is changed on that page; until
+then the page reads the Decoder's saved offer and saves no copy of it. Erase and
+backup cover it through the `switchkarle.*` prefix.
+
 Scope is `localStorage`. The PWA precache holds site assets, not user input, and
 re-registers on the next load — whether erase should also clear it is open and
 Kalpit's call.
