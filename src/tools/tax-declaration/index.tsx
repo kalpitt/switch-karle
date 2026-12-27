@@ -20,7 +20,7 @@ import { taxDeclaration } from '../../engine/taxDeclaration'
 import { formatINR } from '../../engine/format'
 import { STATE_NAMES } from '../../engine/professionalTax'
 import type { OfferInput, StateCode } from '../../engine/types'
-import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer } from '../../data/defaults'
+import { BLANK_OFFER, DEFAULT_OFFER, hasSavedOffer, loadOffer, offerAtCtc } from '../../data/defaults'
 import { readJson, writeJson } from '../../lib/storage'
 import { cityChoicesFor, cityFromLegacyMetro, cityOnStateChange, isHraMetro, normaliseCity, type CityChoice } from '../../engine/city'
 import { withLang } from '../../lib/langPath'
@@ -77,6 +77,8 @@ function Body() {
   const { lang } = useLang()
   const [draft, setDraft] = useState<Draft>(DEFAULT)
   const [offer, setOffer] = useState<OfferInput>(BLANK_OFFER)
+  // The offer saved in the Decoder, as loaded: its bonus belongs to its own CTC only.
+  const [savedCtc, setSavedCtc] = useState(0)
   const [hydrated, setHydrated] = useState(false)
   // True once the visitor changes a figure here (or did on an earlier visit): only then are this
   // page's own entries saved, so opening it never copies the Decoder's offer into a second key.
@@ -88,6 +90,8 @@ function Body() {
     const saved = readJson<Draft>(STORAGE_KEY, DEFAULT)
     const entries = validEntries(saved.entries) ? saved.entries : undefined
     setOffer(entries ? withEntries(base, entries) : base)
+    // The Decoder's own CTC: its bonus is kept only at that CTC (#236).
+    setSavedCtc(base.ctcAnnual)
     setDraft({ claimingHra: saved.claimingHra ?? DEFAULT.claimingHra, extra80C: saved.extra80C ?? DEFAULT.extra80C })
     setTouched(!!entries)
     setHydrated(true)
@@ -99,8 +103,9 @@ function Body() {
 
   // Nothing typed yet: computed on the default offer so the code below has numbers, but none is shown.
   const result = useMemo(
-    () => taxDeclaration({ offer: offer.ctcAnnual > 0 ? offer : DEFAULT_OFFER, ...draft }),
-    [offer, draft],
+    // A CTC typed here other than the saved one keeps none of the saved bonus (as in #228).
+    () => taxDeclaration({ offer: offer.ctcAnnual > 0 ? offerAtCtc({ ...offer, ctcAnnual: savedCtc }, offer.ctcAnnual) : DEFAULT_OFFER, ...draft }),
+    [offer, draft, savedCtc],
   )
   /** Untouched fixture on first paint = worked example. The money comes from
    *  the Decoder's offer, so both it and the toggles have to be untouched. */
