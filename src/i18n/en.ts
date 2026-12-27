@@ -486,6 +486,7 @@ export const en: Record<string, string> = {
   'ui.disclaimer.guide': 'General guidance, not legal advice. Your own letter and policy decide.',
   'ui.money.hint': '12L, 12,00,000 or 1200000',
   'ui.money.placeholder': 'e.g. 12L or 12,00,000',
+  'ui.money.lakhsHint': 'Read as {amount}. For {n} lakh, type {n}L.',
   'ui.money.placeholderMonthly': 'Per month, e.g. 80,000',
   'ui.eg': 'e.g. {v}',
   'wait.notice-tracker': 'Enter the day you resigned (or plan to) and your notice period. Your last working day and your checklist show here.',
@@ -1037,6 +1038,7 @@ export const en: Record<string, string> = {
   'counter-offer.verdict.out': 'About {bank}/month more in-hand from the outside offer. On paper it is {paper} higher.',
   'counter-offer.verdict.in': 'The counter matches or beats the outside CTC on this simplified structure. The non-rupee reasons still matter.',
   'counter-offer.why': 'In-hand each month: {out} from the outside offer, {counter} from the counter. Both use the same salary structure.',
+  'counter-offer.bonusNote': 'Your saved {ctc} offer includes a {bonus} yearly bonus. It is left out of that offer\'s monthly in-hand, because a bonus is not paid each month.',
   'counter-offer.honest': 'People who take a counter-offer often leave within a year anyway, because the trust is already cracked. We know of no reliable figure for how often, so we do not give one. Treat a counter as a stay-or-go decision, not a bidding war.',
   'counter-offer.nonRupee': 'You turned on a non-rupee reason. If you stay, get the promotion or team change in writing with a date.',
 

@@ -308,6 +308,23 @@ for (const path of ['/bond-scanner/', '/hi/bond-scanner/']) {
   })
 }
 
+// "24" in a rupee box read as ₹24, and "24 LPA" as nothing (2026-12-26).
+for (const [path, hint] of [
+  ['/counter-offer/', 'Read as ₹24. For 24 lakh, type 24L.'],
+] as const) {
+  test(`money box (${path}): a figure that looks like lakhs says how to type lakhs`, async ({ page }) => {
+    await open(page, path)
+    const box = page.locator('[data-tool] input[inputmode=decimal]').first()
+    await box.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type('24')
+    await expect(page.getByText(hint)).toBeVisible()
+    await page.keyboard.type(' LPA')
+    await expect(page.getByText(hint)).toHaveCount(0)
+    await expect(page.getByText('₹24,00,000', { exact: true })).toBeVisible()
+  })
+}
+
 // Variable 400000 on a 24 LPA CTC, or 30 on 24, read ₹0 a month with no word why (2026-12-26).
 for (const [path, inLakhs, over] of [
   ['/decoder/', 'This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.', 'More than the Total CTC. Variable pay is part of the CTC, so it cannot be bigger.'],

@@ -715,6 +715,7 @@ export const hiSuite: Record<string, string> = {
     'Outside offer से लगभग {bank}/month ज़्यादा in-hand मिलता है। कागज़ पर यह {paper} ज़्यादा है।',
   'counter-offer.verdict.in': 'यह counter इस simplified structure पर outside CTC को match या beat करता है। Non-rupee reasons फिर भी matter करते हैं।',
   'counter-offer.why': 'हर महीने हाथ में: बाहर के offer से {out}, counter से {counter}। दोनों में salary का ढाँचा एक जैसा माना गया है।',
+  'counter-offer.bonusNote': 'आपके save किए {ctc} offer में {bonus} का सालाना bonus शामिल है। उस offer की monthly in-hand में यह नहीं गिना गया, क्योंकि bonus हर महीने नहीं मिलता।',
   'counter-offer.honest': 'Counter-offer लेने वाले लोग अक्सर एक साल के अंदर वैसे भी चले जाते हैं, क्योंकि भरोसा पहले ही टूट चुका होता है। ऐसा कितनी बार होता है, इसका कोई भरोसेमंद आंकड़ा हमें नहीं मिला, इसलिए हम कोई आंकड़ा नहीं देते। Counter को stay-or-go decision मानें, bidding war नहीं।',
   'counter-offer.nonRupee': 'एक non-rupee reason on किया गया है। अगर रुकते हैं, तो promotion या team change को date के साथ writing में लें।',
 
