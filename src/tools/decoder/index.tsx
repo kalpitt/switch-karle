@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { decodeOffer } from '../../engine/salary'
 import { scanRedFlags } from '../../engine/redFlags'
-import { DecoderForm } from '../../components/DecoderForm'
+import { DecoderForm, ctcLooksLikeRupees } from '../../components/DecoderForm'
 import { Results } from '../../components/Results'
 import { ShareButton } from '../../components/ShareCard'
 import { AutoFill } from '../../components/AutoFill'
@@ -117,7 +117,9 @@ export default function DecoderTool({ lang = 'en' }: { lang?: Lang }) {
   const breakdown = useMemo(() => decodeOffer(offer), [offer])
   const flags = useMemo(() => scanRedFlags(breakdown), [breakdown])
   const grid = useRef<HTMLDivElement>(null)
-  const waiting = offer.ctcAnnual <= 0
+  // A CTC that reads as a rupee figure gets no answer either: the box says how to type it, and a
+  // monthly figure in the crores beside that told the visitor nothing (2026-12-26).
+  const waiting = offer.ctcAnnual <= 0 || ctcLooksLikeRupees(offer.ctcAnnual)
   const asking = useAsking(waiting, hydrated)
 
   return (

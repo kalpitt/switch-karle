@@ -342,3 +342,17 @@ for (const [path, inLakhs, over] of [
     await expect(page.getByText(inLakhs)).toHaveCount(0)
   })
 }
+
+
+// With a rupee figure in the lakhs box, the warning showed beside a monthly figure in the crores
+// (2026-12-26). The answer now waits, and so does the phone bar.
+test('decoder: no answer beside the lakhs warning', async ({ page }) => {
+  await open(page, '/decoder/')
+  const ctc = page.getByLabel('Total CTC', { exact: true })
+  await ctc.fill('1800000')
+  await expect(page.getByText('This box is in lakhs (LPA). For ₹18,00,000 a year, type 18.')).toBeVisible()
+  await expect(page.locator('[data-result-hero]')).not.toContainText('/month')
+  await expect(page.locator('[data-sticky-inhand]')).toHaveCount(0)
+  await ctc.fill('18')
+  await expect(page.locator('[data-result-hero]')).toContainText('₹')
+})
