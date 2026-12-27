@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { decodeOffer } from '../../engine/salary'
 import { scanRedFlags } from '../../engine/redFlags'
-import { DecoderForm } from '../../components/DecoderForm'
+import { DecoderForm, ctcLooksLikeRupees } from '../../components/DecoderForm'
 import { Results } from '../../components/Results'
 import { ShareButton } from '../../components/ShareCard'
 import { AutoFill } from '../../components/AutoFill'
@@ -58,9 +58,11 @@ function StickyInHand({
   }, [within, below, off])
   if (!show || off) return null
   return (
+    // Above the site header (z-30), which sits at the top of a phone screen until the page scrolls:
+    // on a first visit the form is at the top, so at z-20 the bar was drawn under the header.
     <div
       data-sticky-inhand
-      className="no-print fixed inset-x-0 top-0 z-20 border-b border-line bg-card px-4 py-2 text-[14px] font-semibold leading-snug text-ink shadow-sm md:hidden"
+      className="no-print fixed inset-x-0 top-0 z-40 border-b border-line bg-card px-4 py-2 text-[14px] font-semibold leading-snug text-ink shadow-sm md:hidden"
     >
       <span className="tnum">{t('decoder.stickyLabel', { amount })}</span>
     </div>
@@ -117,7 +119,9 @@ export default function DecoderTool({ lang = 'en' }: { lang?: Lang }) {
   const breakdown = useMemo(() => decodeOffer(offer), [offer])
   const flags = useMemo(() => scanRedFlags(breakdown), [breakdown])
   const grid = useRef<HTMLDivElement>(null)
-  const waiting = offer.ctcAnnual <= 0
+  // A CTC that reads as a rupee figure gets no answer either: the box says how to type it, and a
+  // monthly figure in the crores beside that told the visitor nothing (2026-12-26).
+  const waiting = offer.ctcAnnual <= 0 || ctcLooksLikeRupees(offer.ctcAnnual)
   const asking = useAsking(waiting, hydrated)
 
   return (
