@@ -207,3 +207,61 @@ test('tax declaration: a Bengaluru rent gets the 50% limb', async ({ page }) => 
   await city.selectOption('bengaluru')
   await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
 })
+
+// Same rent sum as above, with an offer saved in the Decoder at 24L with a 4L bonus. A different
+// CTC typed here keeps none of that bonus, so 18L still gives basic 7,20,000 and the same figures.
+// Before, the 4L came off the 18L: ₹2,24,000 and ₹2,80,000 (2026-12-26 hand check).
+test('tax declaration: a saved bonus is not taken off a different CTC', async ({ page }) => {
+  await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
+  await open(page, '/tax-declaration/')
+  await retype(page, 'CTC driving these numbers', '1800000')
+  await retype(page, 'Monthly rent (old-regime HRA)', '40000')
+  const city = page.getByLabel('Work city', { exact: true })
+  await city.selectOption('other')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹2,88,000/year.')).toBeVisible()
+  await city.selectOption('bengaluru')
+  await expect(page.getByText('HRA exemption in the old-regime math: ₹3,60,000/year.')).toBeVisible()
+})
+
+// The page said "saved in this browser", but only its two switches came back after a reload
+// (2026-12-26). What is typed here now stays; a visit that changes nothing saves no copy of the
+// Decoder's offer.
+test('tax declaration: what is typed here is still there after a reload', async ({ page }) => {
+  await page.addInitScript((v) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('switchkarle.decoder.v1', v)
+      sessionStorage.setItem('seeded', '1')
+    }
+  }, SAVED_24L)
+  await open(page, '/tax-declaration/')
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('switchkarle.tax-declaration.v1') ?? '{}'))
+  expect((await stored()).entries).toBeUndefined()
+  await retype(page, 'CTC driving these numbers', '1800000')
+  await retype(page, 'Monthly rent (old-regime HRA)', '40000')
+  await page.getByLabel('Work state', { exact: true }).selectOption('DL')
+  await page.reload()
+  await expect(page.getByLabel('CTC driving these numbers')).toHaveValue('18,00,000')
+  await expect(page.getByLabel('Monthly rent (old-regime HRA)')).toHaveValue('40,000')
+  await expect(page.getByLabel('Work state', { exact: true })).toHaveValue('DL')
+  await expect(page.getByLabel('Work city', { exact: true })).toHaveValue('delhi')
+})
+
+
+// Saved 24L with a 4L bonus, counter 20L: both read ₹1,36,089 a month, so the page says "₹0/month
+// more" for the bigger offer. It now says why: the saved offer's bonus is yearly (2026-12-26).
+for (const [path, note] of [
+  ['/counter-offer/', /Your saved 24 LPA offer includes a ₹4,00,000 yearly bonus\./],
+] as const) {
+  test(`counter-offer (${path}): a saved bonus left out of the monthly figure is named`, async ({ page }) => {
+    await page.addInitScript((v) => localStorage.setItem('switchkarle.decoder.v1', v), SAVED_24L)
+    await open(page, path)
+    const boxes = page.locator('[data-tool] input[inputmode=decimal]')
+    for (const [i, v] of [[0, '1600000'], [1, '2000000'], [2, '2400000']] as const) {
+      await boxes.nth(i).click()
+      await page.keyboard.press('ControlOrMeta+A')
+      await page.keyboard.type(v)
+      await page.keyboard.press('Tab')
+    }
+    await expect(page.getByText(note)).toBeVisible()
+  })
+}
