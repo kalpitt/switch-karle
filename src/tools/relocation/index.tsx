@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { OfferInput, StateCode } from '../../engine/types'
 import { STATE_NAMES } from '../../engine/professionalTax'
-import { cityChoicesFor, cityFromLegacyMetro, isHraMetro, normaliseCity, type CityChoice } from '../../engine/city'
+import { cityChoicesFor, cityFromLegacyMetro, cityOnStateChange, isHraMetro, normaliseCity, type CityChoice } from '../../engine/city'
 import { relocationDelta } from '../../engine/relocation'
 import { formatINR } from '../../engine/format'
 import { IslandRoot } from '../../components/IslandRoot'
@@ -235,7 +235,7 @@ function Body() {
         <Select
           label={t('relocation.fromState')}
           value={draft.fromState}
-          onChange={(v) => set({ fromState: v, fromCity: normaliseCity(v, draft.fromCity) })}
+          onChange={(v) => set({ fromState: v, fromCity: cityOnStateChange(v, draft.fromCity) })}
           options={states}
         />
         <Select label={t('relocation.fromCity')} hint={t('relocation.metroHint')} value={draft.fromCity} onChange={(v) => set({ fromCity: v })} options={cities(draft.fromState)} />
@@ -243,7 +243,7 @@ function Body() {
         <Select
           label={t('relocation.toState')}
           value={draft.toState}
-          onChange={(v) => set({ toState: v, toCity: normaliseCity(v, draft.toCity) })}
+          onChange={(v) => set({ toState: v, toCity: cityOnStateChange(v, draft.toCity) })}
           options={states}
         />
         <Select label={t('relocation.toCity')} hint={t('relocation.metroHint')} value={draft.toCity} onChange={(v) => set({ toCity: v })} options={cities(draft.toState)} />
