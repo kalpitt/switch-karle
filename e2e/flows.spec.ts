@@ -356,3 +356,20 @@ test('decoder: no answer beside the lakhs warning', async ({ page }) => {
   await ctc.fill('18')
   await expect(page.locator('[data-result-hero]')).toContainText('₹')
 })
+
+// On a first visit the form is at the top, and the in-hand bar was drawn under the site header,
+// so typing a CTC changed nothing on screen (2026-12-26).
+test('decoder on a phone: the in-hand bar is on top of the header on a first visit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/decoder/')
+  await page.getByLabel('Total CTC', { exact: true }).fill('24')
+  const bar = page.locator('[data-sticky-inhand]')
+  await expect(bar).toHaveText(/^In your bank ₹[\d,]+\/month$/)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  expect(
+    await bar.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2))
+    }),
+  ).toBe(true)
+})
